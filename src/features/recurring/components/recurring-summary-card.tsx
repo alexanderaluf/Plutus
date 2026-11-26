@@ -96,7 +96,7 @@ export function RecurringSummaryCard({ now }: { now: Date }) {
 
       <View className="border-t border-border">
         {periods.map((period, index) => (
-          <View
+          <View collapsable={false}
             key={period.label}
             className={`flex-row gap-3 py-3 ${index ? "border-t border-border" : ""}`}
           >

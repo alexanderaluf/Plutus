@@ -196,6 +196,10 @@ uninstalling** (also follow the device steps in `docs/storage-upgrades.md`):
 6. Upgrading from the 2026-11-14 builds: confirm that `plutus-fast-index/`
    disappears from the app's files directory a few seconds after launch.
 
+If the app crashes **after** a save succeeded (`addViewAt … already has a
+parent` in `adb logcat -b crash`), the database is fine: read
+[`android-mount-crash-safety.md`](android-mount-crash-safety.md).
+
 If `database is locked` ever appears again, search for a writer that bypasses
 the gate (`withExclusiveTransactionAsync`, `withTransactionAsync`,
 `openDatabase*`, native code touching SQLite) before changing anything else.

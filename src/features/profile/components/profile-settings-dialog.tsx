@@ -60,7 +60,7 @@ export function ProfileSettingsDialog({
               <View className="overflow-hidden rounded-lg border border-border bg-surface-secondary">
                 {settings.map((setting, index) => {
                   return (
-                    <View
+                    <View collapsable={false}
                       key={setting.label}
                       className={`flex-row items-center px-4 py-4 ${
                         index < settings.length - 1

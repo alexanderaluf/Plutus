@@ -211,7 +211,7 @@ function Table({
     >
       <View className="mx-1 overflow-hidden rounded-xl border border-border">
         {[block.header, ...block.rows].map((row, rowIndex) => (
-          <View
+          <View collapsable={false}
             key={rowIndex}
             className={`flex-row ${rowIndex === 0 ? "bg-surface-secondary" : rowIndex % 2 === 0 ? "bg-surface-secondary/40" : ""} ${rowIndex > 0 ? "border-t border-border" : ""}`}
           >

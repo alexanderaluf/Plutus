@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { AIChat } from "@/data/model/ai-chat-record";
 import { useAppLocalization } from "@/localization/localization-provider";
+import { useReorderKey } from "@/shared/lib/use-list-order";
 import { useAppThemeColors } from "@/shared/theme/app-theme";
 import { AppAlert } from "@/shared/ui/app-alert";
 import { Text } from "@/shared/ui/app-text";
@@ -94,6 +95,10 @@ export function ChatHistorySheet({ open, chats, activeId, onClose, onOpenChat, o
 
   const pinned = chats.filter((chat) => chat.pinned);
   const recent = chats.filter((chat) => !chat.pinned);
+  // New messages re-sort chats while the sheet stays mounted. A new key per
+  // reorder remounts rows instead of moving native views, which crashes
+  // Android release builds (see list-order.ts).
+  const rowOrderKey = useReorderKey(chats.map((chat) => chat.id));
   const offscreen = isRTL ? width : -width;
 
   const row = (chat: AIChat) => {
@@ -101,7 +106,7 @@ export function ChatHistorySheet({ open, chats, activeId, onClose, onOpenChat, o
     const isRenaming = renaming?.id === chat.id;
     const busy = pending === chat.id;
     return (
-      <View key={chat.id} className={`rounded-2xl ${chat.id === activeId ? "bg-accent/15" : ""}`}>
+      <View collapsable={false} key={`${rowOrderKey}:${chat.id}`} className={`rounded-2xl ${chat.id === activeId ? "bg-accent/15" : ""}`}>
         {isRenaming ? (
           <View className="flex-row items-center gap-2 px-2 py-2">
             <TextInput

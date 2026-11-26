@@ -2,6 +2,7 @@ import {
   EdgeToEdgeLayout,
   EdgeToEdgeScrollView,
 } from "@/shared/ui/edge-to-edge-layout";
+import { AppAlert } from "@/shared/ui/app-alert";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -19,6 +20,16 @@ export function ManageProfilesScreen() {
   const [profileToDelete, setProfileToDelete] = useState<UserProfile | null>(
     null,
   );
+
+  // Every write is awaited and a failure is shown (AGENTS.md): switching
+  // profiles is a write to the selected-profile record.
+  async function switchProfile(profileId: string) {
+    try {
+      await selectProfile(profileId);
+    } catch {
+      AppAlert.alert(t("common.saveError"));
+    }
+  }
 
   function openEditor(profile?: UserProfile) {
     router.push({
@@ -44,7 +55,7 @@ export function ManageProfilesScreen() {
           onCreate={() => openEditor()}
           onDelete={setProfileToDelete}
           onEdit={openEditor}
-          onSelect={selectProfile}
+          onSelect={(profileId) => void switchProfile(profileId)}
         />
       </EdgeToEdgeScrollView>
       {profileToDelete && (

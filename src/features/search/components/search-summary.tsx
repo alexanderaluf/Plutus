@@ -25,7 +25,7 @@ function Metric({
   // One full-width row per metric: long amounts get the whole line instead of
   // a third of it, so they are never clipped (Android ignores font shrinking).
   return (
-    <View
+    <View collapsable={false}
       className={`min-h-12 flex-row items-center gap-3 px-4 py-2.5 ${
         divider ? "border-b border-border" : ""
       }`}

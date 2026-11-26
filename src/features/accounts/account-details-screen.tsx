@@ -24,6 +24,7 @@ import { IndexedTransactionRow } from "@/features/home/components/transaction-li
 import type { Transaction } from "@/features/home/types";
 import { TransactionDetailSheet } from "@/features/transactions/transaction-detail-sheet";
 import { useAppDate } from "@/shared/lib/use-app-date";
+import { useReorderKey } from "@/shared/lib/use-list-order";
 import { useLocalDayClock } from "@/shared/lib/use-local-day-clock";
 import { useAppThemeColors } from "@/shared/theme/app-theme";
 import { BottomSheet } from "@/shared/ui/app-bottom-sheet";
@@ -276,6 +277,11 @@ export function AccountDetailsScreen() {
     () => createHomeTransactionRows(activity.entries.slice(0, limit)),
     [activity, limit],
   );
+  // A new key per reorder remounts moved rows instead of moving native
+  // views, which crashes Android release builds (see list-order.ts).
+  const rowOrderKey = useReorderKey(
+    useMemo(() => rows.map((row) => `${row.kind}:${row.id}`), [rows]),
+  );
   const loadMore = useCallback(() => {
     if (limit >= activity.entries.length) return;
     setPage({ key: pageKey, limit: limit + TIMELINE_PAGE });
@@ -489,7 +495,7 @@ export function AccountDetailsScreen() {
       <BlurTargetView ref={blurTargetRef} style={{ flex: 1 }}>
         <Animated.FlatList
           data={rows}
-          keyExtractor={(row) => `${row.kind}:${row.id}`}
+          keyExtractor={(row) => `${rowOrderKey}:${row.kind}:${row.id}`}
           renderItem={renderRow}
           initialNumToRender={14}
           maxToRenderPerBatch={10}

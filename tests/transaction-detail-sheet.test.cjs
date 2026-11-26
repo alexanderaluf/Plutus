@@ -107,6 +107,9 @@ function mountSheet(language, nativeRTL) {
         formatDateTime: (date) => new Date(date).toISOString(),
       }),
     },
+    "@/shared/lib/list-order": {
+      listOrderSignature: (ids) => ids.join("|"),
+    },
     "@/shared/lib/use-currency-format": {
       useCurrencyFormat: () => ({
         amountsHidden: false,

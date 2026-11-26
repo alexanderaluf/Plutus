@@ -40,6 +40,7 @@ import {
   CollapsingHeaderSpacer,
   useCollapsingHeader,
 } from "@/shared/ui/collapsing-header";
+import { useReorderKey } from "@/shared/lib/use-list-order";
 import { TAB_HEADER_HEIGHT, TabHeader } from "@/shared/navigation/tab-header";
 import { useTabEntrance } from "@/shared/navigation/tab-entry";
 import {
@@ -175,6 +176,15 @@ function ProfileSearch() {
     () => buildSearchRows(outcome.entries, loaded, groupByDay),
     [outcome.entries, loaded, groupByDay],
   );
+  // A new key per reorder remounts moved rows instead of moving native
+  // views, which crashes Android release builds (see list-order.ts).
+  const rowOrderKey = useReorderKey(
+    useMemo(() => rows.map(rowKey), [rows]),
+  );
+  const keyExtractor = useCallback(
+    (row: SearchRow) => `${rowOrderKey}:${row.key}`,
+    [rowOrderKey],
+  );
   const hasMore = loaded < outcome.total;
   const loadMore = useCallback(() => {
     setLoaded((current) =>
@@ -213,7 +223,11 @@ function ProfileSearch() {
   );
   const renderRow = useCallback(
     ({ item, index }: { item: SearchRow; index: number }) => (
-      <VisibleFadeRow rowKey={item.key} controller={rowFade} rise={ROW_RISE}>
+      <VisibleFadeRow
+        rowKey={keyExtractor(item)}
+        controller={rowFade}
+        rise={ROW_RISE}
+      >
         {/* Remounted on each navbar entry so its entrance replays. */}
         <Reanimated.View key={entryKey} entering={rowEntering(index)}>
         {item.kind === "day" ? (
@@ -240,6 +254,7 @@ function ProfileSearch() {
       onTransactionPress,
       rowEntering,
       entryKey,
+      keyExtractor,
     ],
   );
 
@@ -342,7 +357,7 @@ function ProfileSearch() {
           ref={listRef}
           data={rows}
           renderItem={renderRow}
-          keyExtractor={rowKey}
+          keyExtractor={keyExtractor}
           onViewableItemsChanged={onViewableItemsChanged}
           viewabilityConfig={ROW_VIEWABILITY}
           ListHeaderComponent={header}

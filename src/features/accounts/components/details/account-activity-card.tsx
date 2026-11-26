@@ -9,6 +9,7 @@ import {
   TABULAR,
 } from "@/features/reports/components/report-primitives";
 import { useCurrencyFormat } from "@/shared/lib/use-currency-format";
+import { listOrderSignature } from "@/shared/lib/list-order";
 import { useAppThemeColors } from "@/shared/theme/app-theme";
 import { Text } from "@/shared/ui/app-text";
 import { FilledIcon } from "@/shared/ui/filled-icon";
@@ -125,7 +126,8 @@ export function AccountActivityCard({
         <View className="flex-row flex-wrap gap-2 border-t border-border/70 pt-3">
           {others.map((total) => (
             <View
-              key={total.currencyCode}
+              // Ranked by volume, which a save can change.
+              key={`${listOrderSignature(others.map((item) => item.currencyCode))}:${total.currencyCode}`}
               className="flex-row items-center gap-2 rounded-xl border border-border/60 bg-surface-secondary/75 px-3 py-1.5"
               style={CONTINUOUS}
             >

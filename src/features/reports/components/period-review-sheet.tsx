@@ -9,6 +9,7 @@ import type {
 } from "@/data/selectors/consumption-report-selectors";
 import { useAppLocalization } from "@/localization/localization-provider";
 import { useAppDate } from "@/shared/lib/use-app-date";
+import { listOrderSignature } from "@/shared/lib/list-order";
 import { useCurrencyFormat } from "@/shared/lib/use-currency-format";
 import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
 import { AppBottomSheetPortal } from "@/shared/ui/app-bottom-sheet-portal";
@@ -103,7 +104,7 @@ function SummaryRow({
   showBorder: boolean;
 }) {
   return (
-    <View
+    <View collapsable={false}
       className={`flex-row items-center gap-4 py-3 ${
         showBorder ? "border-b border-border" : ""
       }`}
@@ -393,7 +394,7 @@ export function PeriodReviewSheet({
                       });
                       return (
                         <CategoryChangeRow
-                          key={item.id}
+                          key={`${listOrderSignature(changes.map((change) => change.id))}:${item.id}`}
                           item={item}
                           detail={
                             item.parentLabel

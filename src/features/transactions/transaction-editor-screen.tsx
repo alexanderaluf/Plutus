@@ -24,9 +24,14 @@ function getImagePicker(): ImagePickerModule {
   }
   return cachedImagePicker;
 }
+const categoryOrderId = (category: { id: string }) => category.id;
 import { uuid } from "expo";
 import { BlurTargetView } from "expo-blur";
-import { useLazySheetMount, usePostFrameReady } from "@/shared/lib/use-post-frame-ready";
+import {
+  useLazySheetMount,
+  useLazySheetOpenState,
+  usePostFrameReady,
+} from "@/shared/lib/use-post-frame-ready";
 import { useCalendars } from "expo-localization";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Button } from "heroui-native";
@@ -94,6 +99,7 @@ import {
   BottomSafeAreaGradient,
   TopSafeAreaGradient,
 } from "@/shared/ui/safe-area-gradients";
+import { useStableOrder } from "@/shared/lib/use-list-order";
 import { useBottomSheetInitialPositionFix } from "@/shared/ui/use-bottom-sheet-initial-position-fix";
 
 import { TransactionExtrasSection } from "./components/transaction-extras-section";
@@ -185,9 +191,6 @@ export function TransactionEditorScreen({ editId }: { editId?: string }) {
   const [datePickerMode, setDatePickerMode] = useState<DatePickerMode>(null);
   const postFrameReady = usePostFrameReady();
   const [actionMenuOpen, setActionMenuOpen] = useState(false);
-  const actionMenuMounted = useLazySheetMount(Boolean(sourceId) && actionMenuOpen);
-  const { bindSheet: bindActionSheet, ...actionSheetInitialPositionFix } =
-    useBottomSheetInitialPositionFix(actionMenuMounted ? actionMenuOpen : false);
   const [currencySheetOpen, setCurrencySheetOpen] = useState(false);
   const [currencyRateLoading, setCurrencyRateLoading] = useState(false);
   const [currencyRateError, setCurrencyRateError] = useState("");
@@ -275,9 +278,18 @@ export function TransactionEditorScreen({ editId }: { editId?: string }) {
     () => orderAccountsForPicker(accounts),
     [accounts],
   );
-  const rootCategories = useMemo(
+  const rankedRootCategories = useMemo(
     () => rankRootCategories(document, categories, draft.type),
     [document, categories, draft.type],
+  );
+  // The "most used first" ranking is taken once per type and then frozen for
+  // this screen. A save changes usage counts; re-sorting the still-mounted
+  // chips moved their native views and crashed Android release builds right
+  // after the record was saved ("addViewAt: ... already has a parent").
+  const rootCategories = useStableOrder(
+    rankedRootCategories,
+    categoryOrderId,
+    draft.type,
   );
   const isReady = isTransactionDraftReady({
     draft,
@@ -1121,53 +1133,12 @@ export function TransactionEditorScreen({ editId }: { editId?: string }) {
         </View>
       </KeyboardAvoidingView>
 
-      {actionMenuMounted ? (
-      <BottomSheet isOpen={actionMenuOpen} onOpenChange={setActionMenuOpen}>
-        <AppBottomSheetPortal
-          isOpen={actionMenuOpen}
-          unstable_accessibilityContainerViewIsModal
-        >
-          <BottomSheet.Overlay />
-          <BottomSheet.Content
-            ref={bindActionSheet}
-            containerStyle={actionSheetInitialPositionFix.containerStyle}
-            onChange={actionSheetInitialPositionFix.onChange}
-            topInset={insets.top}
-            contentContainerClassName="px-5 pb-0 pt-2"
-            backgroundClassName="rounded-t-[28px] bg-surface"
-          >
-            <View
-              className="gap-2"
-              style={{ paddingBottom: Math.max(insets.bottom, 16) + 12 }}
-            >
-              <BottomSheet.Title className="px-2 pb-2">
-                {t("transactions.form.saveOptions")}
-              </BottomSheet.Title>
-              <Button
-                variant="ghost"
-                className="h-16 justify-start"
-                onPress={() => persist("another")}
-              >
-                <FilledIcon name="plus" size={24} tone="accent" />
-                <Button.Label>
-                  {t("transactions.form.saveAndAddAnother")}
-                </Button.Label>
-              </Button>
-              <Button
-                variant="ghost"
-                className="h-16 justify-start"
-                onPress={() => persist("template")}
-              >
-                <FilledIcon name="backup" size={24} tone="accent" />
-                <Button.Label>
-                  {t("transactions.form.saveAsTemplate")}
-                </Button.Label>
-              </Button>
-            </View>
-          </BottomSheet.Content>
-        </AppBottomSheetPortal>
-      </BottomSheet>
-      ) : null}
+      <TransactionSaveOptionsSheet
+        isOpen={actionMenuOpen}
+        onOpenChange={setActionMenuOpen}
+        onSaveAnother={() => persist("another")}
+        onSaveTemplate={() => persist("template")}
+      />
 
       <CurrencySelectorSheet
         isOpen={currencySheetOpen}
@@ -1298,3 +1269,91 @@ const styles = StyleSheet.create({
   actionPressed: { opacity: 0.78 },
   actionDisabled: { opacity: 0.5 },
 });
+
+/**
+ * "Save and add another" / "Save as template". Mounted on first open so the
+ * editor's first frame stays light, then opened one layout frame later: a
+ * freshly mounted Gorhom sheet on Android drops its first snap command.
+ * (It used to be gated on an existing source record, so it never opened while
+ * creating a transaction.)
+ */
+function TransactionSaveOptionsSheet(props: TransactionSaveOptionsSheetProps) {
+  const mounted = useLazySheetMount(props.isOpen);
+  if (!mounted) return null;
+  return <MountedTransactionSaveOptionsSheet {...props} />;
+}
+
+type TransactionSaveOptionsSheetProps = {
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSaveAnother: () => void;
+  onSaveTemplate: () => void;
+};
+
+function MountedTransactionSaveOptionsSheet({
+  isOpen,
+  onOpenChange,
+  onSaveAnother,
+  onSaveTemplate,
+}: TransactionSaveOptionsSheetProps) {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const { effectiveIsOpen, openAfterLayout, canDismiss } =
+    useLazySheetOpenState(isOpen);
+  const { bindSheet, ...initialPositionFix } =
+    useBottomSheetInitialPositionFix(effectiveIsOpen);
+
+  return (
+    <BottomSheet
+      isOpen={effectiveIsOpen}
+      onOpenChange={(open) => {
+        if (canDismiss(open)) onOpenChange(open);
+      }}
+    >
+      <AppBottomSheetPortal
+        isOpen={effectiveIsOpen}
+        unstable_accessibilityContainerViewIsModal
+      >
+        <BottomSheet.Overlay />
+        <BottomSheet.Content
+          ref={bindSheet}
+          containerStyle={initialPositionFix.containerStyle}
+          onChange={initialPositionFix.onChange}
+          topInset={insets.top}
+          contentContainerClassName="px-5 pb-0 pt-2"
+          backgroundClassName="rounded-t-[28px] bg-surface"
+        >
+          <View
+            className="gap-2"
+            onLayout={openAfterLayout}
+            style={{ paddingBottom: Math.max(insets.bottom, 16) + 12 }}
+          >
+            <BottomSheet.Title className="px-2 pb-2">
+              {t("transactions.form.saveOptions")}
+            </BottomSheet.Title>
+            <Button
+              variant="ghost"
+              className="h-16 justify-start"
+              onPress={onSaveAnother}
+            >
+              <FilledIcon name="plus" size={24} tone="accent" />
+              <Button.Label>
+                {t("transactions.form.saveAndAddAnother")}
+              </Button.Label>
+            </Button>
+            <Button
+              variant="ghost"
+              className="h-16 justify-start"
+              onPress={onSaveTemplate}
+            >
+              <FilledIcon name="backup" size={24} tone="accent" />
+              <Button.Label>
+                {t("transactions.form.saveAsTemplate")}
+              </Button.Label>
+            </Button>
+          </View>
+        </BottomSheet.Content>
+      </AppBottomSheetPortal>
+    </BottomSheet>
+  );
+}

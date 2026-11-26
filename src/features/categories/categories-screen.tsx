@@ -2,6 +2,7 @@ import {
   EdgeToEdgeFlatList,
   EdgeToEdgeLayout,
 } from "@/shared/ui/edge-to-edge-layout";
+import { useReorderKey } from "@/shared/lib/use-list-order";
 import { BottomSafeAreaGradient } from "@/shared/ui/safe-area-gradients";
 import Animated from "react-native-reanimated";
 import { BlurTargetView } from "expo-blur";
@@ -244,6 +245,17 @@ export function CategoriesScreen() {
   );
   const summary = summarizeMonth(roots, totals);
   const sortedRoots = sortCategories(roots, sort, totals);
+  // Sorting by amount re-ranks mounted cards (and their sub-rows) after a
+  // save. A new key per reorder remounts them instead of moving native views,
+  // which crashes Android release builds (see list-order.ts).
+  const rowOrderKey = useReorderKey(
+    sortedRoots.flatMap((root) => [
+      root.id,
+      ...sortCategories(children.get(root.id) ?? [], sort, totals).map(
+        (child) => `${root.id}/${child.id}`,
+      ),
+    ]),
+  );
   // Header, then the summary card, then each category card. Switching the
   // expense/income/transfer selector replays the summary and the cards.
   const { rowKey, rowEntering } = useListEntrance(2, {
@@ -296,7 +308,7 @@ export function CategoriesScreen() {
           <BlurTargetView ref={blurTargetRef} style={{ flex: 1 }}>
             <EdgeToEdgeFlatList
               data={sortedRoots}
-              keyExtractor={(item) => item.id}
+              keyExtractor={(item) => `${rowOrderKey}:${item.id}`}
               contentContainerStyle={{
                 paddingTop: contentInsets.top + 8,
                 paddingHorizontal: 16,

@@ -2,6 +2,7 @@ import {
   BottomSheetScrollView,
   BottomSheet,
 } from "@/shared/ui/app-bottom-sheet";
+import { listOrderSignature } from "@/shared/lib/list-order";
 import { useRouter } from "expo-router";
 import { Button, useThemeColor } from "heroui-native";
 
@@ -343,6 +344,8 @@ export function TransactionDetailSheet({
   ]
     .filter((item) => item !== null)
     .sort((a, b) => a.time - b.time);
+  // Editing the date can swap these entries; remount instead of moving.
+  const historyOrder = listOrderSignature(history.map((item) => item.key));
 
   const accounts = selectAccounts(document);
   const accountFor = (id: string) =>
@@ -941,7 +944,7 @@ export function TransactionDetailSheet({
                     <Section title={t("transactions.details.history")}>
                       {history.map((item, index) => (
                         <View
-                          key={item.key}
+                          key={`${historyOrder}:${item.key}`}
                           className="gap-3"
                           style={{ flexDirection: row }}
                         >

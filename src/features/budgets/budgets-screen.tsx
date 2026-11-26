@@ -1,4 +1,5 @@
 import { BottomSafeAreaGradient } from "@/shared/ui/safe-area-gradients";
+import { useReorderKey } from "@/shared/lib/use-list-order";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "expo-router";
 import { BlurTargetView } from "expo-blur";
@@ -162,6 +163,9 @@ export function BudgetsScreen() {
       };
     },
   );
+  // A new key per reorder remounts moved rows instead of moving native
+  // views, which crashes Android release builds (see list-order.ts).
+  const rowOrderKey = useReorderKey(budgets.map((b) => b.id));
   const { headerHidden, onScroll, scrollY } = useCollapsingHeader();
   // Totals, the count row, then each budget. The type selector replays all.
   const { rowKey, rowEntering } = useListEntrance(2, {
@@ -173,7 +177,7 @@ export function BudgetsScreen() {
       <BlurTargetView ref={target} style={{ flex: 1 }}>
         <Animated.FlatList
           data={budgets}
-          keyExtractor={(b) => `${b.id}:${rowKey}`}
+          keyExtractor={(b) => `${b.id}:${rowKey}:${rowOrderKey}`}
           extraData={expandedId}
           contentContainerStyle={{
             paddingHorizontal: 16,

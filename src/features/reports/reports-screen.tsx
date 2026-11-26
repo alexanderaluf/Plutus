@@ -12,6 +12,7 @@ import { useCategoryClock } from "@/features/categories/use-category-clock";
 import { useProfiles } from "@/features/profile/profile-provider";
 import { TransactionMonthSelector } from "@/features/home/components/transaction-month-selector";
 import { Text } from "@/shared/ui/app-text";
+import { useReorderKey } from "@/shared/lib/use-list-order";
 import { GlassSegmentedControl } from "@/shared/ui/glass-segmented-control";
 import { TabPage } from "@/shared/ui/tab-page";
 import { TAB_HEADER_HEIGHT, TabHeader } from "@/shared/navigation/tab-header";
@@ -112,6 +113,14 @@ function ProfileReports() {
     ],
   );
 
+  // Slices are ranked by amount, so a save can re-rank them while this tab
+  // stays mounted. A new key per reorder remounts the breakdown instead of
+  // moving native views, which crashes Android release builds
+  // (see list-order.ts).
+  const sliceOrderKey = useReorderKey(
+    useMemo(() => flow.slices.map((slice) => slice.id), [flow.slices]),
+  );
+
   return (
     <>
       <TabPage
@@ -148,7 +157,10 @@ function ProfileReports() {
             </View>
           ) : null}
         </View>
-        <SpendingBreakdown key={`pie:${periodKey}`} flow={flow} />
+        <SpendingBreakdown
+          key={`pie:${periodKey}:${sliceOrderKey}`}
+          flow={flow}
+        />
         <View className="gap-3">
           <CashFlowCard flow={flow} />
           <PeriodCompareRow onPress={openReview} />

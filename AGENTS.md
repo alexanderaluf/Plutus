@@ -35,6 +35,27 @@ save after a store update, and the rules that prevent it. In short, never:
 `database is locked` regression tests) enforces these rules and must pass.
 If a task seems to require breaking one, stop and ask the maintainer.
 
+# MANDATORY: Android mount-crash safety (lists and save flows)
+
+Every AI model and contributor **must read `docs/android-mount-crash-safety.md`
+in full** before changing any create, edit or delete flow, any rendered list,
+sort or ranking, or any `View` whose props depend on state.
+
+Android release builds crashed right after a successful save with
+`IllegalStateException: addViewAt: failed to insert view … The specified child
+already has a parent` (November 2026). In short, never:
+
+1. re-sort rows that are already on screen without `useReorderKey` /
+   `listOrderSignature` in their keys (`src/shared/lib/use-list-order.ts`);
+2. re-rank a picker the user is on: freeze it with `useStableOrder`;
+3. let a plain `View` switch between flattened and real with state
+   (conditional `pointerEvents`, opacity, border, background, …): give it
+   `collapsable={false}`;
+4. leave a write un-awaited or its failure unhandled.
+
+`tests/list-order.test.cjs` and `node scripts/audit-view-flattening.cjs`
+enforce these rules and must pass.
+
 # Local-First Data Architecture
 
 Before changing startup, persisted schemas, database paths, or profile creation,

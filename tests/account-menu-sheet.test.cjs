@@ -120,6 +120,10 @@ function mountScreen(
         formatDateTime: (date) => new Date(date).toISOString(),
       }),
     },
+    "@/shared/lib/use-list-order": {
+      useReorderKey: () => "o0",
+      useStableOrder: (items) => items,
+    },
     "@/shared/lib/use-currency-format": {
       useCurrencyFormat: () => ({
         amountsHidden: false,

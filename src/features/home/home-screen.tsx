@@ -11,6 +11,7 @@ import {
 } from "react";
 
 import { useAmountVisibility } from "@/shared/lib/use-currency-format";
+import { useReorderKey } from "@/shared/lib/use-list-order";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
@@ -231,6 +232,18 @@ export function HomeScreen() {
       return createHomeTransactionRows(transactions);
     return sectionData?.rows.slice(0, sectionLimit) ?? EMPTY_ROWS;
   }, [isSectionPending, section, transactions, sectionData, sectionLimit]);
+  // Edited dates or a re-ranked budget re-sort rows that are already
+  // mounted; a new key per reorder remounts them instead of moving native
+  // views, which crashes Android release builds (see list-order.ts).
+  const rowIds = useMemo(
+    () => rows.map((row) => `${row.kind}:${row.id}`),
+    [rows],
+  );
+  const rowOrderKey = useReorderKey(rowIds);
+  const keyExtractor = useCallback(
+    (row: HomeRow) => `${rowOrderKey}:${row.kind}:${row.id}`,
+    [rowOrderKey],
+  );
   const totalRows =
     section === "transactions"
       ? monthTransactionCount
@@ -272,7 +285,7 @@ export function HomeScreen() {
   const renderRow = useCallback(
     ({ item, index }: { item: HomeRow; index: number }) => (
       <VisibleFadeRow
-        rowKey={`${item.kind}:${item.id}`}
+        rowKey={keyExtractor(item)}
         controller={rowFade}
         style={[
           item.kind !== "category" &&
@@ -341,6 +354,7 @@ export function HomeScreen() {
       expandedBudgetId,
       rowEntering,
       rowKey,
+      keyExtractor,
     ],
   );
   const onPreviousMonth = useCallback(() => {
@@ -445,7 +459,7 @@ export function HomeScreen() {
             key={activeProfile.id}
             data={rows}
             renderItem={renderRow}
-            keyExtractor={(row) => `${row.kind}:${row.id}`}
+            keyExtractor={keyExtractor}
             onViewableItemsChanged={onViewableItemsChanged}
             viewabilityConfig={ROW_VIEWABILITY}
             initialNumToRender={10}

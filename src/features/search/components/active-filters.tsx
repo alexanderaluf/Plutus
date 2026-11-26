@@ -9,6 +9,7 @@ import {
   type SearchFilters,
 } from "@/data/selectors/search-selectors";
 import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
+import { listOrderSignature } from "@/shared/lib/list-order";
 import { Text } from "@/shared/ui/app-text";
 import { FilledIcon } from "@/shared/ui/filled-icon";
 import { RecordIcon } from "@/shared/ui/record-icon";
@@ -137,6 +138,9 @@ export function CategoryShortcuts({
     .filter((item) => item.depth === 0)
     .sort((a, b) => b.count - a.count)
     .slice(0, 10);
+  // Counts change with every save while the Search tab stays mounted; the
+  // order in the key remounts re-ranked chips instead of moving them.
+  const order = listOrderSignature(top.map((item) => item.id));
   if (!top.length) return null;
 
   return (
@@ -152,7 +156,7 @@ export function CategoryShortcuts({
           const color = item.color ?? theme.accent;
           return (
             <FilterPill
-              key={item.id}
+              key={`${order}:${item.id}`}
               compact
               label={item.label}
               trailingCount={item.count}

@@ -457,7 +457,7 @@ export function ChangeProposalCard({
       {!editing && rows.length > 0 && (
         <View className="mx-4 rounded-2xl bg-background px-3.5">
           {rows.map((row, index) => (
-            <View key={row.field} className={index ? "border-t border-border" : ""}>
+            <View collapsable={false} key={row.field} className={index ? "border-t border-border" : ""}>
               <FieldRow field={row.field} before={row.before} after={row.after} proposal={proposal} format={format} />
             </View>
           ))}

@@ -2,6 +2,7 @@ import {
   EdgeToEdgeLayout,
   EdgeToEdgeScrollView,
 } from "@/shared/ui/edge-to-edge-layout";
+import { useReorderKey } from "@/shared/lib/use-list-order";
 import { queryScopedTransactionsAsync } from "@/data/database/fast-store-client";
 import { getDocumentWindowState } from "@/data/database/month-index";
 import { useLocalData } from "@/data/local-data-provider";
@@ -124,6 +125,11 @@ export function BudgetDetailsScreen({ id }: { id: string }) {
     () => selectBudgets(scopedDocument, now).find((b) => b.id === id),
     [scopedDocument, now, id],
   );
+  // A new key per reorder remounts moved rows instead of moving native
+  // views, which crashes Android release builds (see list-order.ts).
+  const rowOrderKey = useReorderKey(
+    useMemo(() => budget?.transactions.map((t) => t.id) ?? [], [budget]),
+  );
   const [sheet, setSheet] = useState<"delete" | null>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
@@ -198,7 +204,7 @@ export function BudgetDetailsScreen({ id }: { id: string }) {
     <View style={{ flex: 1, backgroundColor: c.background }}>
       <Animated.FlatList
         data={b.transactions}
-        keyExtractor={(t) => t.id}
+        keyExtractor={(t) => `${rowOrderKey}:${t.id}`}
         contentContainerStyle={{
           paddingHorizontal: 16,
           paddingBottom: 100 + insets.bottom,

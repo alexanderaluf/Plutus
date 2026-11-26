@@ -3,6 +3,7 @@ import {
   EdgeToEdgeScrollView,
   EdgeToEdgeHeaderScrollView,
 } from "@/shared/ui/edge-to-edge-layout";
+import { useStableOrder } from "@/shared/lib/use-list-order";
 import { BottomSafeAreaGradient } from "@/shared/ui/safe-area-gradients";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "expo-router";
@@ -102,6 +103,8 @@ const SECTION_LAYOUT = LinearTransition.duration(240)
 // Panels revealed by an in-form choice use the page entrance.
 const SECTION_ENTER = slotEntrance(0);
 
+const budgetCategoryId = (category: { id: string }) => category.id;
+
 export function BudgetEditorScreen({ editId }: { editId?: string }) {
   const { t, i18n } = useTranslation();
   const labels = useBudgetLabels();
@@ -133,9 +136,18 @@ export function BudgetEditorScreen({ editId }: { editId?: string }) {
   // A single tracked category lends its look until the person picks one.
   const appearanceChosen = useRef(!!editId);
   const allCategories = useMemo(() => selectCategories(document), [document]);
-  const categoryOptions = useMemo(
+  const rankedCategoryOptions = useMemo(
     () => budgetCategoryOptions(document, allCategories, draft.transactionType),
     [document, allCategories, draft.transactionType],
+  );
+  // "Most used first" is taken once per type and then frozen for this screen:
+  // a write elsewhere (e.g. a processed recurring payment) would otherwise
+  // re-rank the mounted chips, and moving native views crashes Android
+  // release builds (see src/shared/lib/list-order.ts).
+  const categoryOptions = useStableOrder(
+    rankedCategoryOptions,
+    budgetCategoryId,
+    draft.transactionType,
   );
   const categories = categoryOptions;
   const accounts = selectAccounts(document);
@@ -292,6 +304,7 @@ export function BudgetEditorScreen({ editId }: { editId?: string }) {
       headerDock={
         <EntranceView
           slot={0}
+          collapsable={false}
           pointerEvents={busy ? "none" : "auto"}
           style={styles.typeDock}
         >
@@ -342,6 +355,11 @@ export function BudgetEditorScreen({ editId }: { editId?: string }) {
                 >
                 {/* Hero: what it is called, and the one number that matters. */}
                 <View
+                  // Toggling pointerEvents flips whether Fabric can flatten
+                  // this view. Unflattening it mid-save reparents every child
+                  // at once and crashes the Android mounting layer with
+                  // "addViewAt: ... the specified child already has a parent".
+                  collapsable={false}
                   pointerEvents={busy ? "none" : "auto"}
                   style={[
                     styles.hero,
@@ -1006,7 +1024,7 @@ function SelectPill({
         />
       ) : null}
       {children ? (
-        <View
+        <View collapsable={false}
           style={[
             styles.pillIcon,
             {

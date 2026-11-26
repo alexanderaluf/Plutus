@@ -117,7 +117,7 @@ function ToggleRow({
   showBorder?: boolean;
 }) {
   return (
-    <View className={showBorder ? "border-b border-border" : ""}>
+    <View collapsable={false} className={showBorder ? "border-b border-border" : ""}>
       <Pressable
         accessibilityRole="switch"
         accessibilityState={{ checked: value, disabled }}

@@ -60,6 +60,7 @@ function FadingLegend({
   return (
     <Animated.View
       style={[style, animatedStyle]}
+      collapsable={false}
       pointerEvents={hidden ? "none" : "auto"}
       accessibilityElementsHidden={hidden}
       importantForAccessibility={hidden ? "no-hide-descendants" : "auto"}

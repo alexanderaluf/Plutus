@@ -236,6 +236,10 @@ function screenHarness(document, insets, sizes = {}) {
         formatDateTime: (date) => new Date(date).toISOString(),
       }),
     },
+    "@/shared/lib/use-list-order": {
+      useReorderKey: () => "o0",
+      useStableOrder: (items) => items,
+    },
     "@/shared/lib/use-currency-format": {
       useAmountVisibility: () => ({ hidden: false, toggle: async () => {} }),
       useAmountsHidden: () => false,

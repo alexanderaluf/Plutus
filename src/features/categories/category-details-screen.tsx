@@ -2,6 +2,7 @@ import {
   EdgeToEdgeFlatList,
   EdgeToEdgeLayout,
 } from "@/shared/ui/edge-to-edge-layout";
+import { useReorderKey } from "@/shared/lib/use-list-order";
 import Animated from "react-native-reanimated";
 import { categoryEntrance, categoryLayout } from "./components/category-motion";
 import { CategoryDeleteSheet } from "./components/category-delete-sheet";
@@ -119,6 +120,9 @@ export function CategoryDetailsScreen() {
           transaction.timestamp >= start.getTime() &&
           transaction.timestamp < end.getTime())),
   );
+  // A new key per reorder remounts moved rows instead of moving native
+  // views, which crashes Android release builds (see list-order.ts).
+  const rowOrderKey = useReorderKey(visible.map((item) => item.id));
   // Header, chips, period row, then the transactions. Choosing another
   // sub-category, period length or period replays the transactions.
   const { rowKey, rowEntering } = useListEntrance(3, {
@@ -292,7 +296,7 @@ export function CategoryDetailsScreen() {
             <>
               <EdgeToEdgeFlatList
                 data={visible}
-                keyExtractor={(item) => `${item.id}:${rowKey}`}
+                keyExtractor={(item) => `${item.id}:${rowKey}:${rowOrderKey}`}
                 initialNumToRender={16}
                 maxToRenderPerBatch={14}
                 updateCellsBatchingPeriod={16}

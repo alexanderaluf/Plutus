@@ -180,7 +180,7 @@ function LedgerRow({
       onPress={onPress}
       style={({ pressed }) => ({ opacity: pressed ? 0.68 : 1 })}
     >
-      <View
+      <View collapsable={false}
         className="flex-row items-center gap-3 px-4 py-3.5"
         style={account.isExcluded ? { opacity: 0.62 } : undefined}
       >
@@ -343,7 +343,7 @@ function CashWalletCard({
         />
       </View>
 
-      <View
+      <View collapsable={false}
         className="flex-row items-center gap-3 px-4 py-3.5"
         style={account.isExcluded ? { opacity: 0.62 } : undefined}
       >
@@ -517,7 +517,7 @@ function CreditListCard({
         }}
       />
 
-      <View
+      <View collapsable={false}
         className="gap-3 p-4"
         style={account.isExcluded ? { opacity: 0.65 } : undefined}
       >
@@ -758,7 +758,7 @@ function SavingsListCard({
         />
       </View>
 
-      <View
+      <View collapsable={false}
         className="gap-3 p-4"
         style={account.isExcluded ? { opacity: 0.62 } : undefined}
       >

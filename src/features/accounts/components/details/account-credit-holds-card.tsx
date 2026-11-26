@@ -8,6 +8,7 @@ import {
   TABULAR,
 } from "@/features/reports/components/report-primitives";
 import { colorForeground } from "@/shared/icons/colors";
+import { listOrderSignature } from "@/shared/lib/list-order";
 import { useAppDate } from "@/shared/lib/use-app-date";
 import { useCurrencyFormat } from "@/shared/lib/use-currency-format";
 import { useAppThemeColors } from "@/shared/theme/app-theme";
@@ -59,7 +60,11 @@ export function AccountCreditHoldsCard({
         <HeldTotal total={total} currencyCode={currencyCode} />
       </View>
       {items.map((hold) => (
-        <View key={hold.recurringId} className="gap-4">
+        // Holds are ordered by end date, which an edit can change.
+        <View
+          key={`${listOrderSignature(items.map((item) => item.recurringId))}:${hold.recurringId}`}
+          className="gap-4"
+        >
           <FormDivider />
           <HoldRow hold={hold} cardCurrency={currencyCode} />
         </View>

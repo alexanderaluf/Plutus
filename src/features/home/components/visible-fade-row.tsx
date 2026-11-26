@@ -27,5 +27,7 @@ export function VisibleFadeRow({
     [controller, rowKey],
   );
 
+  // flattening-audit: every caller passes layout-only style (margins), so
+  // this wrapper is always flattened and never flips.
   return <View style={style}>{children}</View>;
 }

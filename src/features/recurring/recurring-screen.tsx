@@ -23,6 +23,7 @@ import { useProfiles } from "@/features/profile/profile-provider";
 import { TransactionDetailSheet } from "@/features/transactions/transaction-detail-sheet";
 import { useAppLocalization } from "@/localization/localization-provider";
 import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
+import { useReorderKey } from "@/shared/lib/use-list-order";
 import { Text } from "@/shared/ui/app-text";
 import {
   CollapsingHeader,
@@ -170,6 +171,13 @@ export function RecurringScreen() {
             items: active.filter((r) => !attention.includes(r)),
           },
         ].filter((s) => s.items.length);
+  // A new key per reorder remounts moved rows instead of moving native
+  // views, which crashes Android release builds (see list-order.ts).
+  const rowOrderKey = useReorderKey([
+    ...attention.map((item) => item.id),
+    ...rest.flatMap((section) => section.items.map((item) => item.id)),
+    ...archived.map((item) => `archived:${item.id}`),
+  ]);
   const groupTitle: Record<Exclude<UpcomingGroup, "attention">, string> = {
     week: t("recurring.nextWeek"),
     month: t("recurring.laterThisMonth"),
@@ -188,7 +196,7 @@ export function RecurringScreen() {
     const soon = item.next ? relativeDay(item.next, now) : null;
     return (
       <RecurringRow
-        key={item.id}
+        key={`${rowOrderKey}:${item.id}`}
         badge={item}
         title={item.name}
         subtitle={scheduleSubtitle(item)}
@@ -281,7 +289,7 @@ export function RecurringScreen() {
                   >
                     {attention.map((item) => (
                       <RecurringDueCard
-                        key={item.id}
+                        key={`${rowOrderKey}:${item.id}`}
                         item={item}
                         now={now}
                         dueCount={
@@ -342,7 +350,7 @@ export function RecurringScreen() {
               <RecurringSection>
                 {archived.map((item) => (
                   <RecurringRow
-                    key={item.id}
+                    key={`${rowOrderKey}:${item.id}`}
                     badge={item}
                     title={item.name}
                     subtitle={scheduleSubtitle(item)}

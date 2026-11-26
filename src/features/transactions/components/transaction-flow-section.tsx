@@ -295,7 +295,10 @@ export function TransactionCategoryCard({
         onAdd={onAddCategory}
       >
         {rootCategories.length > 0 ? (
-          <View style={styles.categoryWrap}>
+          // Keep the chips' parent a real native view: a style-only View is
+          // flattened, and keyed chip moves are then re-parented into the
+          // card, which the Android mounting layer can fail on.
+          <View collapsable={false} style={styles.categoryWrap}>
             {rootCategories.map((root) => {
               const selected = root.id === selectedRootId;
               const hasChildren = categoryHasChildren(categories, root.id);
