@@ -34,6 +34,7 @@ function mountSheet(language, nativeRTL) {
   const button = Object.assign(primitive("Button"), { Label: primitive("Button.Label") });
   const animation = { duration: () => ({ reduceMotion: () => undefined }) };
   const mocks = {
+    "@/shared/lib/haptics": { haptics: { action() {}, commit() {}, destructive() {} } },
     react: {
       useState(initial) {
         const index = cursor++;

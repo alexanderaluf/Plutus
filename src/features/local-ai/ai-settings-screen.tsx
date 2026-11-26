@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, View } from "react-native";
 import { useLocalData } from "@/data/local-data-provider";
 import { ProfileScreenHeader } from "@/features/profile/components/profile-screen-header";
 import { AppAlert } from "@/shared/ui/app-alert";
+import { haptics } from "@/shared/lib/haptics";
 import { Text } from "@/shared/ui/app-text";
 import { EdgeToEdgeLayout, EdgeToEdgeScrollView } from "@/shared/ui/edge-to-edge-layout";
 import { FilledIcon } from "@/shared/ui/filled-icon";
@@ -40,6 +41,7 @@ export function AISettingsScreen() {
     { text: t("localAI.cancel"), style: "cancel" },
     { text: t("localAI.deleteModel"), style: "destructive", onPress: () => void run(async () => {
       await download.remove(key);
+      haptics.destructive();
       const other = key === "E2B" ? "E4B" : "E2B";
       if (selected === key && download.states[other]?.status === "installed") {
         await updateDocument((current) => ({ ...current, _local: { ...current._local, aiModelKey: other } }));
@@ -84,6 +86,7 @@ export function AISettingsScreen() {
                   <Pressable accessibilityRole="button" disabled={pending || chosen} onPress={() => void run(async () => {
                     await updateDocument((current) => ({ ...current, _local: { ...current._local, aiModelKey: key } }));
                     await chatgpt.selectModel(null);
+                    haptics.commit();
                   })} className="min-h-12 flex-1 items-center justify-center rounded-2xl bg-accent px-3" style={{ opacity: chosen ? 0.5 : 1 }}>
                     <Text className="font-manrope-bold text-background">{t(chosen ? "localAI.selectedModel" : "localAI.settings.useModel")}</Text>
                   </Pressable>

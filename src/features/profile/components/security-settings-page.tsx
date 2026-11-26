@@ -33,6 +33,7 @@ import {
   type PinSheetMode,
 } from "@/features/security/components/pin-setup-sheet";
 import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
+import { haptics } from "@/shared/lib/haptics";
 import { Text } from "@/shared/ui/app-text";
 import { DateTimePopover } from "@/shared/ui/date-time-popover";
 import { EdgeToEdgeScrollView } from "@/shared/ui/edge-to-edge-layout";
@@ -342,6 +343,7 @@ export function SecuritySettingsPage() {
           },
         },
       }));
+      haptics.commit();
     } catch {
       setError(t("security.settings.saveError"));
     }

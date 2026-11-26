@@ -31,6 +31,7 @@ import {
   EdgeToEdgeHeaderScrollView,
   EdgeToEdgeLayout,
 } from "@/shared/ui/edge-to-edge-layout";
+import { haptics } from "@/shared/lib/haptics";
 import { FilledIcon } from "@/shared/ui/filled-icon";
 import { BottomSafeAreaGradient } from "@/shared/ui/safe-area-gradients";
 import { Text } from "@/shared/ui/app-text";
@@ -549,6 +550,10 @@ function LocalAIChatScreen() {
       ? await proposals.execute(proposalId, updateDocument)
       : proposals.cancel(proposalId);
     setProposalState((current) => ({ ...current, [proposalId]: { result } }));
+    if (confirm && result.status === "completed") {
+      if (proposal.operation === "delete") haptics.destructive();
+      else haptics.commit();
+    }
     setProposalVersion((value) => value + 1);
     const history = [
       ...transcript(messagesRef.current, cloudSelected),
@@ -704,6 +709,7 @@ function LocalAIChatScreen() {
       await selectModel(key === "E2B" ? "E4B" : "E2B");
     }
     await download.remove(key);
+    haptics.destructive();
   };
 
   const newChat = async () => {
@@ -747,14 +753,19 @@ function LocalAIChatScreen() {
 
   const deleteChat = async (saved: AIChat) => {
     await removeRecord("aiChats", saved.id);
+    haptics.destructive();
     if (chat.current.id === saved.id) await newChat();
   };
 
-  const renameChat = (saved: AIChat, title: string) =>
-    updateDocument((current) => renameAIChat(current, saved.id, title, new Date().toISOString()));
+  const renameChat = async (saved: AIChat, title: string) => {
+    await updateDocument((current) => renameAIChat(current, saved.id, title, new Date().toISOString()));
+    haptics.commit();
+  };
 
-  const togglePinnedChat = (saved: AIChat) =>
-    updateDocument((current) => setAIChatPinned(current, saved.id, !saved.pinned, new Date().toISOString()));
+  const togglePinnedChat = async (saved: AIChat) => {
+    await updateDocument((current) => setAIChatPinned(current, saved.id, !saved.pinned, new Date().toISOString()));
+    haptics.commit();
+  };
 
   const thinkingStage: ThinkingStage | null =
     voice.state.type === "transcribing" ||

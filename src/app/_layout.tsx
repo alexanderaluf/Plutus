@@ -12,6 +12,7 @@ import {
   type Theme,
 } from "expo-router";
 import { SQLiteProvider } from "expo-sqlite";
+import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import * as SystemUI from "expo-system-ui";
 import { HeroUINativeProvider } from "heroui-native";
@@ -42,6 +43,8 @@ import {
   AppBottomSheetPortalLayer,
 } from "@/shared/ui/app-bottom-sheet-portal";
 import { AppAlertHost } from "@/shared/ui/app-alert";
+import { LaunchAnimation } from "@/shared/ui/launch-animation";
+import { LaunchAppGate } from "@/shared/ui/launch-gate";
 
 const ROOT_BACKGROUNDS = {
   dark: "#000000",
@@ -50,6 +53,15 @@ const ROOT_BACKGROUNDS = {
 
 // Android's large-screen threshold; tablets and unfolded foldables may rotate.
 const PHONE_MAX_SHORT_SIDE = 600;
+
+// Hold the native splash until the launch animation has drawn its first
+// frame (identical to the splash), so the hand-over is invisible. Must run at
+// module scope, before the first render.
+void SplashScreen.preventAutoHideAsync().catch(() => undefined);
+// No cross-fade: the launch animation's first frame is identical to the
+// native splash, so the hand-over must be instant. (Android otherwise fades
+// the splash out over 400 ms on top of the animation.)
+SplashScreen.setOptions({ duration: 0, fade: false });
 
 function applyPhonePortraitLock(screen: ScaledSize) {
   const lock =
@@ -159,13 +171,17 @@ export default function RootLayout() {
                   <AppLockProvider>
                     <AppBottomSheetPortalLayer>
                       <View style={{ flex: 1 }}>
-                        <OnboardingGate>
-                          <ProfileProvider>
-                            <AppNavigation />
-                            <NotificationNavigation />
-                            <WidgetNavigation />
-                          </ProfileProvider>
-                        </OnboardingGate>
+                        {/* Screens mount under the minted coin, not during
+                            the launch animation (see launch-gate.tsx). */}
+                        <LaunchAppGate>
+                          <OnboardingGate>
+                            <ProfileProvider>
+                              <AppNavigation />
+                              <NotificationNavigation />
+                              <WidgetNavigation />
+                            </ProfileProvider>
+                          </OnboardingGate>
+                        </LaunchAppGate>
                         <AppBottomSheetPortalHost />
                       </View>
                     </AppBottomSheetPortalLayer>
@@ -177,6 +193,7 @@ export default function RootLayout() {
         </StorageBoundary>
         <AppAlertHost />
       </SafeAreaProvider>
+      <LaunchAnimation />
     </GestureHandlerRootView>
   );
 }

@@ -13,6 +13,10 @@ import {
   planDailyNotifications,
   type NotificationText,
 } from "./daily-notification-plan";
+import {
+  NOTIFICATION_SOUND,
+  usesCurrentSound,
+} from "./notification-sound";
 
 // The plan builds keys from its kinds; every key exists in the en catalog.
 const translate = i18n.t.bind(i18n) as unknown as NotificationText["t"];
@@ -39,6 +43,9 @@ async function ensureChannels(Notifications: NotificationsModule) {
       lockscreenVisibility: Notifications.AndroidNotificationVisibility.PRIVATE,
       enableVibrate: true,
       showBadge: false,
+      // No `sound` key on purpose: the channel then plays the phone's default
+      // notification sound. A channel's sound is fixed once it exists; see
+      // notification-sound.ts before changing it.
     });
 }
 
@@ -102,7 +109,8 @@ export function syncDailyNotifications(
           !desired.some(
             (n) =>
               n.identifier === request.identifier &&
-              n.signature === request.content.data?.signature,
+              n.signature === request.content.data?.signature &&
+              usesCurrentSound(request.content.data),
           )
         )
           await Notifications.cancelScheduledNotificationAsync(
@@ -118,7 +126,8 @@ export function syncDailyNotifications(
           existing.some(
             (n) =>
               n.identifier === request.identifier &&
-              n.content.data?.signature === request.signature,
+              n.content.data?.signature === request.signature &&
+              usesCurrentSound(n.content.data),
           )
         )
           continue;
@@ -127,10 +136,12 @@ export function syncDailyNotifications(
           content: {
             title: request.title,
             body: request.body,
-            sound: false,
+            // The phone's default notification sound (see notification-sound.ts).
+            sound: NOTIFICATION_SOUND,
             data: {
               kind: request.kind,
               signature: request.signature,
+              sound: NOTIFICATION_SOUND,
               url: request.url,
             },
           },

@@ -1,4 +1,5 @@
 import { AppAlert } from "@/shared/ui/app-alert";
+import { haptics } from "@/shared/lib/haptics";
 import { Button } from "heroui-native";
 import type { TFunction } from "i18next";
 import { useState } from "react";
@@ -171,6 +172,7 @@ export function BackupManagement() {
       } else {
         await replaceDocument(imported.document);
       }
+      haptics.commit();
       AppAlert.alert(
         t("backup.importComplete"),
         imported.format === "csv"

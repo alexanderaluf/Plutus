@@ -24,6 +24,7 @@ import { IndexedTransactionRow } from "@/features/home/components/transaction-li
 import type { Transaction } from "@/features/home/types";
 import { TransactionDetailSheet } from "@/features/transactions/transaction-detail-sheet";
 import { useAppDate } from "@/shared/lib/use-app-date";
+import { haptics } from "@/shared/lib/haptics";
 import { useReorderKey } from "@/shared/lib/use-list-order";
 import { useLocalDayClock } from "@/shared/lib/use-local-day-clock";
 import { useAppThemeColors } from "@/shared/theme/app-theme";
@@ -449,6 +450,7 @@ export function AccountDetailsScreen() {
       await updateDocument((current) =>
         deleteAccountFromDocument(current, id, new Date().toISOString()),
       );
+      haptics.destructive();
       menuRequested.current = false;
       setIsMenuOpen(false);
       setMenu(null);

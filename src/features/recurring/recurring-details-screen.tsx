@@ -1,4 +1,5 @@
 import { AppAlert } from "@/shared/ui/app-alert";
+import { haptics } from "@/shared/lib/haptics";
 import { useRouter } from "expo-router";
 import { Button } from "heroui-native";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
@@ -590,6 +591,8 @@ export function RecurringDetailsScreen({ id }: { id: string }) {
                 ),
         };
       });
+      if (action === "delete") haptics.destructive();
+      else haptics.commit();
       if (action === "delete") {
         if (router.canGoBack()) router.back();
         else router.replace("/recurring");

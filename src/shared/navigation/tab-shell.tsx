@@ -9,7 +9,8 @@ import {
   useTabTrigger,
   type TabSlotProps,
 } from "expo-router/ui";
-import { useRef } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Freeze } from "react-freeze";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View, type ViewInstance } from "react-native";
 import { Screen } from "react-native-screens";
@@ -39,20 +40,54 @@ const renderTab: NonNullable<TabSlotProps["renderFn"]> = (
 ) => {
   // Lazy: a tab is mounted on its first visit, then kept.
   if (!loaded && !isFocused) return null;
+  // The Screen must stay a direct child of the native ScreenContainer, and it
+  // must never be frozen itself: react-native-screens' `freezeOnBlur` wraps the
+  // Screen (including its `style`) in DelayedFreeze, whose flag lags one tick.
+  // Switching away, back and away again within that tick froze a tab on the
+  // stale flag before `display: "none"` was committed, so two tabs stayed
+  // visible and split the height. Only the page content is frozen here
+  // (TabContentFreeze), so the Screen's visibility style always commits.
   return (
     <Screen
       key={descriptor.route.key}
       enabled={detachInactiveScreens}
       activityState={isFocused ? 2 : 0}
-      freezeOnBlur
+      freezeOnBlur={false}
       style={[styles.screen, isFocused ? styles.focused : styles.unfocused]}
     >
-      <AmountPrivacyPage id={descriptor.route.key ?? descriptor.route.name}>
-        {descriptor.render()}
-      </AmountPrivacyPage>
+      <TabContentFreeze frozen={!isFocused}>
+        <AmountPrivacyPage id={descriptor.route.key ?? descriptor.route.name}>
+          {descriptor.render()}
+        </AmountPrivacyPage>
+      </TabContentFreeze>
     </Screen>
   );
 };
+
+/**
+ * Freezes a hidden tab's content one tick after it is hidden, so the hide
+ * commits first. Unlike react-native-screens' DelayedFreeze it never freezes
+ * on a flag left over from an earlier blur: the settled flag is cleared as
+ * soon as the tab is shown, and it only counts while the tab is still hidden.
+ */
+function TabContentFreeze({
+  frozen,
+  children,
+}: {
+  frozen: boolean;
+  children: ReactNode;
+}) {
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    if (!frozen) {
+      setSettled(false);
+      return;
+    }
+    const id = setTimeout(() => setSettled(true), 0);
+    return () => clearTimeout(id);
+  }, [frozen]);
+  return <Freeze freeze={frozen && settled}>{children}</Freeze>;
+}
 
 export function TabShell() {
   return (

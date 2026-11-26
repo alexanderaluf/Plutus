@@ -195,6 +195,7 @@ function mountManageProfilesScreen() {
   new Function("require", "module", "exports", code)(
     (name) => {
       const mocks = {
+        "@/shared/lib/haptics": { haptics: { action() {}, commit() {}, destructive() {} } },
         react: {
           useState(initial) {
             const index = cursor++;

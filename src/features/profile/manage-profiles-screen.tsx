@@ -2,6 +2,7 @@ import {
   EdgeToEdgeLayout,
   EdgeToEdgeScrollView,
 } from "@/shared/ui/edge-to-edge-layout";
+import { haptics } from "@/shared/lib/haptics";
 import { AppAlert } from "@/shared/ui/app-alert";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -26,6 +27,7 @@ export function ManageProfilesScreen() {
   async function switchProfile(profileId: string) {
     try {
       await selectProfile(profileId);
+      haptics.commit();
     } catch {
       AppAlert.alert(t("common.saveError"));
     }

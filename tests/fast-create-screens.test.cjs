@@ -625,6 +625,7 @@ test("TransactionEditorScreen and AccountCreateScreen stage below-the-fold secti
       useSafeAreaInsets: () => ({ top: 20, bottom: 20, left: 0, right: 0 }),
     },
     "expo": { uuid: { v4: () => "uuid-1" } },
+    "@/shared/lib/haptics": { haptics: { action() {}, commit() {}, destructive() {} } },
     "expo-blur": { BlurTargetView: "BlurTargetView" },
     "expo-localization": { useCalendars: () => [{ uses24hourClock: true }] },
     "expo-router": {

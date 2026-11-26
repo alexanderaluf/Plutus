@@ -3,6 +3,7 @@ import {
   EdgeToEdgeScrollView,
   EdgeToEdgeHeaderScrollView,
 } from "@/shared/ui/edge-to-edge-layout";
+import { haptics } from "@/shared/lib/haptics";
 import { useStableOrder } from "@/shared/lib/use-list-order";
 import { BottomSafeAreaGradient } from "@/shared/ui/safe-area-gradients";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -257,6 +258,7 @@ export function BudgetEditorScreen({ editId }: { editId?: string }) {
           !!editId,
         ),
       );
+      haptics.commit();
       router.replace({ pathname: "/budgets/[id]", params: { id: budgetId } });
     } catch (reason) {
       setError(

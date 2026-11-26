@@ -69,6 +69,7 @@ function mount({
     loadFullDocument: async () => document,
   };
   const mocks = {
+    "@/shared/lib/haptics": { haptics: { action() {}, commit() {}, destructive() {} } },
     react: {
       useState(initial) {
         const index = cursor++;

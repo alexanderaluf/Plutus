@@ -1,4 +1,5 @@
 import { AppAlert } from "@/shared/ui/app-alert";
+import { haptics } from "@/shared/lib/haptics";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocalData } from "@/data/local-data-provider";
@@ -61,6 +62,7 @@ export function useRecurringActions() {
           occurrenceKey(item.record),
           activeProfileId,
         );
+      haptics.commit();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : t("recurring.error"));
     } finally {
@@ -93,6 +95,7 @@ export function useRecurringActions() {
     setError("");
     try {
       const result = await processDueRecurringPayments(activeProfileId);
+      if (result.processed > 0) haptics.commit();
       if (result.error)
         setError(
           t("recurring.processAllPartial", {

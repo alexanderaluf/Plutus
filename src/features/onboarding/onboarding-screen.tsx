@@ -1,4 +1,5 @@
 import { AppAlert } from "@/shared/ui/app-alert";
+import { haptics } from "@/shared/lib/haptics";
 import {
   TopSafeAreaGradient,
   BottomSafeAreaGradient,
@@ -238,6 +239,7 @@ export function OnboardingScreen({
         await replaceDocument(next);
         committed = true;
         commitStagedAttachments();
+        haptics.commit();
       } catch (error) {
         discardStagedAttachments();
         if (committed) await replaceDocument(previous);
@@ -288,6 +290,7 @@ export function OnboardingScreen({
           sample,
         ),
       );
+      haptics.commit();
     } catch (error) {
       fail(error);
     } finally {

@@ -18,6 +18,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { haptics } from "@/shared/lib/haptics";
 import { Text } from "@/shared/ui/app-text";
 import { FilledIcon, type FilledIconName } from "@/shared/ui/filled-icon";
 import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
@@ -202,7 +203,10 @@ export function BottomNavigation({
         <Pressable
           accessibilityLabel={actionLabels[activeItem]}
           accessibilityRole="button"
-          onPress={() => onActionPress(activeItem)}
+          onPress={() => {
+            haptics.action();
+            onActionPress(activeItem);
+          }}
           style={({ pressed }) => [
             styles.actionButton,
             { backgroundColor: colors.accent },

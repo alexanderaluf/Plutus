@@ -1,4 +1,5 @@
 import { EdgeToEdgeScrollView } from "@/shared/ui/edge-to-edge-layout";
+import { haptics } from "@/shared/lib/haptics";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
@@ -24,6 +25,7 @@ export function LanguageSettingsPage() {
         ...current,
         _local: { ...current._local, appLanguage: language },
       }));
+      haptics.commit();
     } catch {
       setError(t("common.saveError"));
     }

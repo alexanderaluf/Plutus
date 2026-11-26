@@ -194,6 +194,12 @@ export function HomeScreen() {
   );
   const onViewableItemsChanged = useCallback(
     ({ viewableItems }: { viewableItems: ListViewToken[] }) => {
+      console.log(
+        "[HOMEDBG] viewable",
+        viewableItems.length,
+        viewableItems[0]?.index,
+        viewableItems[viewableItems.length - 1]?.index,
+      );
       rowFade.update(viewableItems);
     },
     [rowFade],
@@ -240,6 +246,9 @@ export function HomeScreen() {
     [rows],
   );
   const rowOrderKey = useReorderKey(rowIds);
+  useEffect(() => {
+    console.log("[HOMEDBG] state", section, "rows", rows.length, "total", totalRows, "pending", isSectionPending, "orderKey", rowOrderKey);
+  });
   const keyExtractor = useCallback(
     (row: HomeRow) => `${rowOrderKey}:${row.kind}:${row.id}`,
     [rowOrderKey],
@@ -467,6 +476,10 @@ export function HomeScreen() {
             windowSize={5}
             updateCellsBatchingPeriod={50}
             onEndReached={loadMoreItems}
+            onLayout={(e) => console.log("[HOMEDBG] layout", Math.round(e.nativeEvent.layout.height))}
+            onContentSizeChange={(w, h) => console.log("[HOMEDBG] content", Math.round(h), "rows", rows.length)}
+            onScrollEndDrag={(e) => console.log("[HOMEDBG] dragEnd", Math.round(e.nativeEvent.contentOffset.y), Math.round(e.nativeEvent.contentSize.height), Math.round(e.nativeEvent.layoutMeasurement.height))}
+            onMomentumScrollEnd={(e) => console.log("[HOMEDBG] momentumEnd", Math.round(e.nativeEvent.contentOffset.y), Math.round(e.nativeEvent.contentSize.height), Math.round(e.nativeEvent.layoutMeasurement.height))}
             onEndReachedThreshold={0.5}
             removeClippedSubviews={false}
             contentInsetAdjustmentBehavior="never"

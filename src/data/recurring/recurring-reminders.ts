@@ -3,6 +3,10 @@ import { Platform } from "react-native";
 import { i18n } from "@/localization/i18n";
 import type { BackupDocument } from "../model/backup-document";
 import { identity } from "../model/category-record";
+import {
+  NOTIFICATION_SOUND,
+  usesCurrentSound,
+} from "../notifications/notification-sound";
 import { nextOccurrence, occurrenceKey } from "../model/recurring-record";
 
 const CHANNEL = "recurring-reminders";
@@ -15,7 +19,7 @@ export async function loadNotifications() {
   if (isRunningInExpoGo() || Platform.OS === 'web') return null;
   if (!notificationModule) notificationModule = import('expo-notifications').then(Notifications => {
     Notifications.setNotificationHandler({
-      handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
+      handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
     });
     return Notifications;
   }).catch(error => { notificationModule = null; throw error; });
@@ -26,6 +30,8 @@ async function channel(Notifications: NotificationsModule) {
     await Notifications.setNotificationChannelAsync(CHANNEL, {
       name: i18n.t("recurring.reminder"),
       importance: Notifications.AndroidImportance.DEFAULT,
+      // No `sound` key on purpose: the phone's default notification sound
+      // (fixed once the channel exists; see notification-sound.ts).
     });
 }
 export async function requestRecurringReminderPermission() {
@@ -94,7 +100,8 @@ export function syncRecurringReminders(
           !desired.some(
             (n) =>
               n.identifier === request.identifier &&
-              n.signature === request.content.data?.signature,
+              n.signature === request.content.data?.signature &&
+              usesCurrentSound(request.content.data),
           )
         )
           await Notifications.cancelScheduledNotificationAsync(
@@ -114,7 +121,8 @@ export function syncRecurringReminders(
           existing.some(
             (n) =>
               n.identifier === request.identifier &&
-              n.content.data?.signature === request.signature,
+              n.content.data?.signature === request.signature &&
+              usesCurrentSound(n.content.data),
           )
         )
           continue;
@@ -123,9 +131,12 @@ export function syncRecurringReminders(
           content: {
             title: request.name,
             body: i18n.t("recurring.reminderBody"),
+            // The phone's default notification sound (see notification-sound.ts).
+            sound: NOTIFICATION_SOUND,
             data: {
               recurringId: request.id,
               signature: request.signature,
+              sound: NOTIFICATION_SOUND,
               url: `/recurring/${request.id}`,
             },
           },

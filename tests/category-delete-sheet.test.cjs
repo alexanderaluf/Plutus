@@ -30,6 +30,7 @@ function mountSheet(
   );
   const button = Object.assign(() => {}, { Label: "Label" });
   const mocks = {
+    "@/shared/lib/haptics": { haptics: { action() {}, commit() {}, destructive() {} } },
     react: {
       useState(initial) {
         const index = cursor++;

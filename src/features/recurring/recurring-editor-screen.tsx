@@ -1,4 +1,5 @@
 import { useAppDate } from "@/shared/lib/use-app-date";
+import { haptics } from "@/shared/lib/haptics";
 import { useLocalData } from "@/data/local-data-provider";
 import { references } from "@/data/model/category-record";
 import {
@@ -277,6 +278,7 @@ export function RecurringEditorScreen({ editId }: { editId?: string }) {
           !!editId,
         ),
       );
+      haptics.commit();
       // Catch-up is awaited by its provider and reports errors without undoing the saved schedule.
       await reconcileRecurringPayments().catch(() => undefined);
       back();

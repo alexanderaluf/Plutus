@@ -1,4 +1,5 @@
 import { AppAlert } from "@/shared/ui/app-alert";
+import { haptics } from "@/shared/lib/haptics";
 import { useCollapsingHeader } from "@/shared/ui/collapsing-header";
 import {
   BottomSafeAreaGradient,
@@ -315,6 +316,7 @@ export function AccountCreateScreen({ editId }: { editId?: string }) {
           ? updateAccountInDocument(current, draftToSave, editId, now)
           : addAccountToDocument(current, draftToSave, profileId, id, now);
       });
+      haptics.commit();
       if (editId) router.back();
       else router.dismissTo("/accounts");
     } catch (reason) {

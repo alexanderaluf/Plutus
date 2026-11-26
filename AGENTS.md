@@ -207,6 +207,12 @@ When creating or editing data:
 - Await writes and show an error when they fail. Do not report success before the
   returned promise resolves.
 - Do not log complete backup documents, personal data, or attachment contents.
+- Play a haptic **after** a user-initiated write resolves, never before and
+  never for a failed write: `haptics.commit()` for any create, edit or other
+  change, `haptics.destructive()` for any delete
+  (`src/shared/lib/haptics.ts`). Only the navbar quick-action button plays
+  `haptics.action()`. Background writes (autosave, recurring catch-up,
+  migrations) play nothing. `tests/haptics.test.cjs` lists every flow.
 
 ## Schema Migrations
 

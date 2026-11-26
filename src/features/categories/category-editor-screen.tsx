@@ -2,6 +2,7 @@ import {
   TopSafeAreaGradient,
   BottomSafeAreaGradient,
 } from "@/shared/ui/safe-area-gradients";
+import { haptics } from "@/shared/lib/haptics";
 import { BlurTargetView } from "expo-blur";
 import Reanimated, {
   Easing,
@@ -222,6 +223,7 @@ export function CategoryEditorScreen({ editId }: { editId?: string }) {
           !!editId,
         );
       });
+      haptics.commit();
       if (router.canGoBack()) router.back();
       else router.replace("/categories");
     } catch (reason) {

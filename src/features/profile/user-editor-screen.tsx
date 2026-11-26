@@ -1,4 +1,5 @@
 import { AppAlert } from "@/shared/ui/app-alert";
+import { haptics } from "@/shared/lib/haptics";
 import {
   EdgeToEdgeLayout,
   EdgeToEdgeScrollView,
@@ -171,6 +172,7 @@ export function UserEditorScreen() {
             : current._local.mainCurrency,
         },
       }));
+      haptics.commit();
       router.back();
     } catch {
       AppAlert.alert(

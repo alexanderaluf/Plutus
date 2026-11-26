@@ -99,6 +99,7 @@ import {
   BottomSafeAreaGradient,
   TopSafeAreaGradient,
 } from "@/shared/ui/safe-area-gradients";
+import { haptics } from "@/shared/lib/haptics";
 import { useStableOrder } from "@/shared/lib/use-list-order";
 import { useBottomSheetInitialPositionFix } from "@/shared/ui/use-bottom-sheet-initial-position-fix";
 
@@ -620,6 +621,7 @@ export function TransactionEditorScreen({ editId }: { editId?: string }) {
             new Date().toISOString(),
           );
         });
+        haptics.commit();
         router.dismissTo("/");
         return;
       }
@@ -713,6 +715,7 @@ export function TransactionEditorScreen({ editId }: { editId?: string }) {
           : saved;
       });
       attachmentCommitted = true;
+      haptics.commit();
       if (
         sourceDraft?.receiptPath &&
         sourceDraft.receiptPath !== preparedDraft.receiptPath

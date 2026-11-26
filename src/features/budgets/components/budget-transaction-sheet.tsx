@@ -6,6 +6,7 @@ import { useLocalData } from "@/data/local-data-provider";
 import { addBudgetTransaction } from "@/data/model/budget-record";
 import type { Budget } from "@/data/selectors/budget-selectors";
 import { Text } from "@/shared/ui/app-text";
+import { haptics } from "@/shared/lib/haptics";
 import {
   selectAccounts,
   selectCategories,
@@ -69,6 +70,7 @@ export function BudgetTransactionSheet({
           new Date().toISOString(),
         ),
       );
+      haptics.commit();
       onClose();
     } catch (reason) {
       setError(

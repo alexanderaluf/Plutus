@@ -2,6 +2,7 @@ import {
   EdgeToEdgeLayout,
   EdgeToEdgeScrollView,
 } from "@/shared/ui/edge-to-edge-layout";
+import { haptics } from "@/shared/lib/haptics";
 import { useReorderKey } from "@/shared/lib/use-list-order";
 import { queryScopedTransactionsAsync } from "@/data/database/fast-store-client";
 import { getDocumentWindowState } from "@/data/database/month-index";
@@ -170,6 +171,8 @@ export function BudgetDetailsScreen({ id }: { id: string }) {
                 ),
         };
       });
+      if (action === "delete") haptics.destructive();
+      else haptics.commit();
       if (action === "delete") {
         setSheet(null);
         router.replace("/budgets");

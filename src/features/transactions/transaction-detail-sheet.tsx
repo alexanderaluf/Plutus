@@ -2,6 +2,7 @@ import {
   BottomSheetScrollView,
   BottomSheet,
 } from "@/shared/ui/app-bottom-sheet";
+import { haptics } from "@/shared/lib/haptics";
 import { listOrderSignature } from "@/shared/lib/list-order";
 import { useRouter } from "expo-router";
 import { Button, useThemeColor } from "heroui-native";
@@ -447,6 +448,7 @@ export function TransactionDetailSheet({
           new Date().toISOString(),
         ),
       );
+      haptics.destructive();
       if (transaction.receiptPath) {
         try {
           deleteAttachment(transaction.receiptPath);

@@ -1,5 +1,6 @@
 import { Button } from "heroui-native";
 import { BottomSheet } from "@/shared/ui/app-bottom-sheet";
+import { haptics } from "@/shared/lib/haptics";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, View } from "react-native";
@@ -63,6 +64,7 @@ export function ProfileDeleteSheet({
     setError("");
     try {
       await deleteProfile(profile.id);
+      haptics.destructive();
       closeSheet();
     } catch {
       saving.current = false;

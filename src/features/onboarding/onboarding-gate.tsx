@@ -1,4 +1,5 @@
 import { AppAlert } from "@/shared/ui/app-alert";
+import { haptics } from "@/shared/lib/haptics";
 import { useState, type PropsWithChildren } from "react";
 import { View } from "react-native";
 import { Button } from "heroui-native";
@@ -28,6 +29,7 @@ export function OnboardingGate({ children }: PropsWithChildren) {
         onReset={async () => {
           await replaceDocument(createDefaultBackup());
           clearLocalAttachmentStorage();
+          haptics.destructive();
         }}
       />
     );
@@ -49,6 +51,7 @@ export function OnboardingGate({ children }: PropsWithChildren) {
                   throw new Error(t("onboarding.retry"));
                 return createDefaultBackup();
               });
+              haptics.destructive();
             } catch {
               AppAlert.alert(t("onboarding.failed"), t("onboarding.retry"));
             } finally {

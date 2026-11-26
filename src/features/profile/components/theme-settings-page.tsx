@@ -1,4 +1,5 @@
 import { EdgeToEdgeScrollView } from "@/shared/ui/edge-to-edge-layout";
+import { haptics } from "@/shared/lib/haptics";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
@@ -34,6 +35,7 @@ export function ThemeSettingsPage() {
         ...current,
         _local: { ...current._local, themeMode: mode },
       }));
+      haptics.commit();
     } catch {
       setError("appearance");
     }
@@ -47,6 +49,7 @@ export function ThemeSettingsPage() {
         ...current,
         _local: { ...current._local, accentColor: nextAccent },
       }));
+      haptics.commit();
     } catch {
       setError("accent");
     }
