@@ -55,11 +55,21 @@ function mountSheet(language, nativeRTL) {
       View: "View", Text: "NativeText", Image: "Image", Pressable: "Pressable",
       I18nManager: native, Platform: { OS: "android" },
       StyleSheet: { create: (styles) => styles, flatten },
+      useWindowDimensions: () => ({ width: 390, height: 844 }),
     },
     "react-i18next": { useTranslation: () => ({ t: translate, i18n }) },
     "react-native-reanimated": {
       __esModule: true, default: { View: "Animated.View" },
       FadeIn: animation, FadeOut: animation, ReduceMotion: { System: "system" },
+      Easing: { inOut: (f) => f, out: (f) => f, cubic: (x) => x, quad: (x) => x, bezier: () => (x) => x },
+      useAnimatedStyle: () => ({}),
+      useReducedMotion: () => false,
+      useSharedValue: (value) => ({ get: () => value, set: () => {} }),
+      withTiming: (value) => value,
+    },
+    "@gorhom/bottom-sheet": {
+      useBottomSheetTimingConfigs: () => ({}),
+      useBottomSheetSpringConfigs: (configs) => configs,
     },
     "react-native-safe-area-context": {
       useSafeAreaInsets: () => ({ top: 24, bottom: 24 }),

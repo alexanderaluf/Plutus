@@ -103,6 +103,7 @@ function detent(point: string | number): PresentationDetent {
 
 function SheetContent({
   children,
+  index,
   snapPoints,
   enableDynamicSizing = true,
   enablePanDownToClose = true,
@@ -135,7 +136,11 @@ function SheetContent({
     ...(!fitToContents
       ? [
           presentationDetents(detents, {
-            selection: detents[0],
+            // The selected detent follows `index`. Changing it while the
+            // sheet is presented resizes the sheet with the native animation
+            // (replacing the whole detent set would jump instead).
+            selection:
+              detents[Math.min(detents.length - 1, Math.max(0, index ?? 0))],
             onSelectionChange: (selected) => {
               const index = detents.findIndex(
                 (item) => JSON.stringify(item) === JSON.stringify(selected),

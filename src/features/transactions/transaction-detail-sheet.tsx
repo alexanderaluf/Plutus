@@ -15,12 +15,16 @@ import {
   Pressable,
   StyleSheet,
   View,
+  useWindowDimensions,
 } from "react-native";
 import { useTranslation } from "react-i18next";
+import { useBottomSheetSpringConfigs } from "@gorhom/bottom-sheet";
 import Animated, {
-  FadeIn,
-  FadeOut,
-  ReduceMotion,
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -43,7 +47,10 @@ import { Text } from "@/shared/ui/app-text";
 import { AppBottomSheetPortal } from "@/shared/ui/app-bottom-sheet-portal";
 import { FilledIcon, type FilledIconName } from "@/shared/ui/filled-icon";
 import { RecordIcon } from "@/shared/ui/record-icon";
-import { useBottomSheetInitialPositionFix } from "@/shared/ui/use-bottom-sheet-initial-position-fix";
+import {
+  useBottomSheetInitialPositionFix,
+  type SheetPositionHandle,
+} from "@/shared/ui/use-bottom-sheet-initial-position-fix";
 import {
   RecurringPaymentSnapshot,
   type SheetDirection,
@@ -59,6 +66,79 @@ const EDIT_THRESHOLD_MS = 60_000;
  * rows and text mirror explicitly from the active language — exactly once,
  * whatever the native layout direction is.
  */
+/** Details ⇄ delete confirmation (≈0.77 s each way; see switchContent). */
+// The resize carries the whole transition; the old content fades out during
+// its first half and the new content fades in during its landing.
+const CONTENT_FADE_OUT_MS = 280;
+const SHEET_RESIZE_MS = 700;
+const CONTENT_FADE_IN_MS = 150;
+/**
+ * Android resizes the sheet with the same motion iOS uses for sheet detents:
+ * a critically damped spring (no overshoot) that starts briskly and glides to
+ * rest. `duration` is perceptual; the full settle takes about 1.5× as long,
+ * which matches SHEET_RESIZE_MS. iOS animates its native sheet itself. The
+ * new content starts fading in during that glide, CONTENT_OVERLAP_MS before
+ * the resize ends, so it arrives as the sheet settles.
+ */
+const SHEET_RESIZE_SPRING = {
+  duration: 450,
+  dampingRatio: 1,
+  overshootClamping: true,
+} as const;
+const CONTENT_OVERLAP_MS = 400;
+/**
+ * The resize starts one frame after the fade-out: iOS must first offer both
+ * detents before it can animate from one to the other.
+ */
+const SHEET_RESIZE_DELAY_MS = 16;
+
+const IS_ANDROID = Platform.OS === "android";
+const DELETE_INDEX = 0;
+const DETAILS_INDEX = 1;
+/** Gorhom's drag handle above the content. */
+const SHEET_HANDLE_HEIGHT = 28;
+/** Short (delete confirmation) and tall (details) sizes, ascending. */
+const SHEET_SNAP_POINTS = ["38%", "85%"];
+
+type GorhomSheet = SheetPositionHandle & {
+  snapToIndex: (index: number, animationConfigs?: object) => void;
+};
+
+/**
+ * Snap points for the two contents without ever changing the sheet's own
+ * height mid-transition:
+ * - Android (Gorhom) sizes its container to the largest snap point, so
+ *   swapping "85%" for "38%" shrank the container at once while it was still
+ *   positioned high: an empty sheet floated mid-screen, then slid down. Both
+ *   sizes therefore stay registered and the sheet slides between them.
+ * - iOS (SwiftUI detents) only animates a change of the selected detent, not
+ *   a replaced detent set. Both detents are offered during the transition and
+ *   the selection moves; otherwise only the current one, so the user cannot
+ *   drag between sizes.
+ */
+function sheetSize(fitsDelete: boolean, transitioning: boolean) {
+  if (IS_ANDROID) return { snapPoints: SHEET_SNAP_POINTS, index: DETAILS_INDEX };
+  if (transitioning)
+    return {
+      snapPoints: SHEET_SNAP_POINTS,
+      index: fitsDelete ? DELETE_INDEX : DETAILS_INDEX,
+    };
+  return {
+    snapPoints: [SHEET_SNAP_POINTS[fitsDelete ? DELETE_INDEX : DETAILS_INDEX]],
+    index: 0,
+  };
+}
+
+/**
+ * Button labels stay on one line at every screen size and language: the text
+ * scales down (to 70%) instead of wrapping under its icon.
+ */
+const ONE_LINE_LABEL = {
+  numberOfLines: 1,
+  adjustsFontSizeToFit: true,
+  minimumFontScale: 0.7,
+} as const;
+
 function useSheetDirection() {
   const { i18n } = useTranslation();
   const isRTL = i18n.dir(i18n.resolvedLanguage ?? i18n.language) === "rtl";
@@ -245,12 +325,55 @@ export function TransactionDetailSheet({
   const { document, updateDocument } = useLocalData();
   const { activeProfile } = useProfiles();
   const [isOpen, setIsOpen] = useState(Platform.OS === "ios");
+  // Android (Gorhom) keeps both sizes as snap points for the sheet's whole
+  // life and opens at the tall one; see SHEET_SNAP_POINTS.
   const { bindSheet, ...initialPositionFix } =
-    useBottomSheetInitialPositionFix(isOpen);
+    useBottomSheetInitialPositionFix(isOpen, IS_ANDROID ? DETAILS_INDEX : 0);
+  const sheetRef = useRef<GorhomSheet | null>(null);
+  const { height: windowHeight } = useWindowDimensions();
+  // Visible height at the short snap point, below the drag handle.
+  const deleteVisibleHeight = Math.round(
+    windowHeight * (Number.parseFloat(SHEET_SNAP_POINTS[DELETE_INDEX]) / 100) -
+      SHEET_HANDLE_HEIGHT,
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Which content is mounted, and which size the sheet has. They change at
+  // different moments of the details ⇄ delete transition (see switchContent).
   const [deleteConfirmationVisible, setDeleteConfirmationVisible] =
     useState(false);
+  const [sheetFitsDelete, setSheetFitsDelete] = useState(false);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  const transitioning = useRef(false);
+  const pendingFadeIn = useRef(false);
+  const transitionTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const reduceMotion = useReducedMotion();
+  const contentOpacity = useSharedValue(1);
+  // Keeps the confirmation still on screen while the sheet grows on Cancel.
+  // Android: Gorhom's live sheet position, and where it was when Cancel was
+  // pressed (-1: not pinned); the content is moved by the difference.
+  const sheetPosition = useSharedValue(0);
+  const deleteAnchor = useSharedValue(-1);
+  const pinDeleteStyle = useAnimatedStyle(() => {
+    const anchor = deleteAnchor.get();
+    return {
+      transform: [
+        { translateY: IS_ANDROID && anchor >= 0 ? anchor - sheetPosition.get() : 0 },
+      ],
+    };
+  });
+  // iOS: the sheet grows from its top while its bottom stays put, so the
+  // confirmation is anchored to the bottom at the height it had when resting.
+  const [deleteAreaHeight, setDeleteAreaHeight] = useState<number | null>(null);
+  const freezeDeleteArea = useRef(false);
+  const contentStyle = useAnimatedStyle(() => ({
+    opacity: contentOpacity.get(),
+  }));
+  const resizeAnimation = useBottomSheetSpringConfigs(
+    reduceMotion
+      ? { ...SHEET_RESIZE_SPRING, duration: 120 }
+      : SHEET_RESIZE_SPRING,
+  );
   const opened = useRef(Platform.OS === "ios");
   const openingFrame = useRef<number | null>(null);
   const receiptUri = (() => {
@@ -407,15 +530,96 @@ export function TransactionDetailSheet({
     });
   }
 
-  function requestDelete() {
+  function later(task: () => void, ms: number) {
+    transitionTimers.current.push(setTimeout(task, ms));
+  }
+
+  useEffect(() => {
+    const timers = transitionTimers.current;
+    return () => {
+      for (const timer of timers) clearTimeout(timer);
+    };
+  }, []);
+
+  /**
+   * Details ⇄ delete confirmation:
+   * 1. the sheet starts resizing to the other content's size (eased in and
+   *    out) and, at the same time, the current content fades out over the
+   *    first half of the resize;
+   * 2. CONTENT_OVERLAP_MS before the resize ends, the other content mounts
+   *    (invisible) and fades in while the sheet lands.
+   * Under one second each way; taps are ignored until it has finished.
+   */
+  function switchContent(toDelete: boolean) {
+    if (transitioning.current || busy) return;
+    if (toDelete === deleteConfirmationVisible) return;
+    transitioning.current = true;
+    setIsTransitioning(true);
     setError("");
-    setDeleteConfirmationVisible(true);
+    if (toDelete) {
+      freezeDeleteArea.current = false;
+      deleteAnchor.set(-1);
+    } else {
+      // Cancel: pin the confirmation where it is for the rest of its fade.
+      freezeDeleteArea.current = true;
+      if (IS_ANDROID) deleteAnchor.set(sheetPosition.get());
+    }
+    contentOpacity.set(
+      withTiming(0, {
+        duration: reduceMotion ? 0 : CONTENT_FADE_OUT_MS,
+        easing: Easing.out(Easing.quad),
+      }),
+    );
+    later(() => {
+      setSheetFitsDelete(toDelete);
+      // Android: slide the (full-height) sheet to the other snap point with
+      // the iOS sheet spring. iOS: the selected detent changes via `index`
+      // and the system animates it.
+      if (IS_ANDROID)
+        sheetRef.current?.snapToIndex(
+          toDelete ? DELETE_INDEX : DETAILS_INDEX,
+          resizeAnimation,
+        );
+      later(
+        () => {
+          pendingFadeIn.current = true;
+          // The confirmation is invisible by now; release the pin.
+          if (!toDelete) deleteAnchor.set(-1);
+          setDeleteConfirmationVisible(toDelete);
+        },
+        reduceMotion
+          ? 120
+          : Math.max(CONTENT_FADE_OUT_MS, SHEET_RESIZE_MS - CONTENT_OVERLAP_MS),
+      );
+    }, SHEET_RESIZE_DELAY_MS);
+  }
+
+  // Step 3: once the new content has committed, fade it in.
+  useEffect(() => {
+    if (!pendingFadeIn.current) return;
+    pendingFadeIn.current = false;
+    const fadeIn = reduceMotion ? 0 : CONTENT_FADE_IN_MS;
+    const frame = requestAnimationFrame(() => {
+      contentOpacity.set(
+        withTiming(1, { duration: fadeIn, easing: Easing.out(Easing.cubic) }),
+      );
+      later(() => {
+        transitioning.current = false;
+        setIsTransitioning(false);
+      }, fadeIn);
+    });
+    return () => cancelAnimationFrame(frame);
+    // Runs when the mounted content changes; the rest is read from refs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deleteConfirmationVisible]);
+
+  function requestDelete() {
+    switchContent(true);
   }
 
   function cancelDelete() {
     if (busy) return;
-    setError("");
-    setDeleteConfirmationVisible(false);
+    switchContent(false);
   }
 
   function transactionDeleteError(reason: unknown) {
@@ -513,10 +717,22 @@ export function TransactionDetailSheet({
       >
         <BottomSheet.Overlay isCloseOnPress={!busy} />
         <BottomSheet.Content
-          ref={bindSheet}
+          ref={(instance: GorhomSheet | null) => {
+            sheetRef.current = instance;
+            bindSheet(instance);
+          }}
           containerStyle={initialPositionFix.containerStyle}
-          onChange={initialPositionFix.onChange}
-          snapPoints={[deleteConfirmationVisible ? "38%" : "85%"]}
+          onChange={(index: number) => {
+            initialPositionFix.onChange(index);
+            // Android has both sizes as snap points: a drag must not leave the
+            // details at the short size or the confirmation at the tall one.
+            if (!IS_ANDROID || transitioning.current || index < 0) return;
+            if (!deleteConfirmationVisible && index === DELETE_INDEX) close();
+            else if (deleteConfirmationVisible && index === DETAILS_INDEX)
+              sheetRef.current?.snapToIndex(DELETE_INDEX);
+          }}
+          {...sheetSize(sheetFitsDelete, isTransitioning)}
+          animatedPosition={sheetPosition}
           enableDynamicSizing={false}
           enableOverDrag={false}
           enablePanDownToClose={!busy}
@@ -532,16 +748,43 @@ export function TransactionDetailSheet({
             onLayout={openAfterLayout}
             style={[styles.fill, { direction: nativeDirection }]}
           >
+            <Animated.View
+              collapsable={false}
+              pointerEvents={isTransitioning ? "none" : "auto"}
+              style={[styles.fill, contentStyle]}
+            >
             {deleteConfirmationVisible ? (
+              <View
+                collapsable={false}
+                style={[
+                  styles.fill,
+                  // iOS: anchored to the sheet's bottom edge (see below).
+                  { justifyContent: IS_ANDROID ? "flex-start" : "flex-end" },
+                ]}
+                onLayout={(event) => {
+                  if (IS_ANDROID || freezeDeleteArea.current) return;
+                  const { height } = event.nativeEvent.layout;
+                  setDeleteAreaHeight((current) =>
+                    current === height ? current : height,
+                  );
+                }}
+              >
               <Animated.View
-                entering={FadeIn.duration(180).reduceMotion(
-                  ReduceMotion.System,
-                )}
-                exiting={FadeOut.duration(120).reduceMotion(
-                  ReduceMotion.System,
-                )}
-                className="flex-1 justify-center gap-5 px-5"
-                style={{ paddingBottom: Math.max(insets.bottom, 16) + 12 }}
+                className="justify-center gap-5 px-5"
+                style={[
+                  // Android keeps the tall container and shows only its top
+                  // part at the short snap point, so the content takes exactly
+                  // that visible height. iOS resizes the sheet itself; the
+                  // content keeps its resting height at the bottom, so it does
+                  // not ride up while the sheet grows on Cancel.
+                  IS_ANDROID
+                    ? { height: deleteVisibleHeight }
+                    : deleteAreaHeight !== null
+                      ? { height: deleteAreaHeight }
+                      : styles.fill,
+                  { paddingBottom: Math.max(insets.bottom, 16) + 12 },
+                  pinDeleteStyle,
+                ]}
               >
                 <View className="items-center gap-2">
                   <BottomSheet.Title
@@ -579,7 +822,10 @@ export function TransactionDetailSheet({
                     isDisabled={busy}
                     onPress={cancelDelete}
                   >
-                    <Button.Label style={{ writingDirection }}>
+                    <Button.Label
+                      {...ONE_LINE_LABEL}
+                      style={[styles.buttonLabel, { writingDirection }]}
+                    >
                       {t("transactions.details.cancel")}
                     </Button.Label>
                   </Button>
@@ -596,7 +842,10 @@ export function TransactionDetailSheet({
                       name="delete"
                       size={20}
                     />
-                    <Button.Label style={{ writingDirection }}>
+                    <Button.Label
+                      {...ONE_LINE_LABEL}
+                      style={[styles.buttonLabel, { writingDirection }]}
+                    >
                       {busy
                         ? t("transactions.details.deleting")
                         : t("transactions.details.delete")}
@@ -604,6 +853,7 @@ export function TransactionDetailSheet({
                   </Button>
                 </View>
               </Animated.View>
+              </View>
             ) : (
               <>
                 <BottomSheetScrollView
@@ -1000,31 +1250,37 @@ export function TransactionDetailSheet({
                 >
                   <Button
                     variant="danger-soft"
-                    className="flex-1"
+                    className="flex-1 px-3"
                     style={{ flexDirection: row }}
                     isDisabled={busy}
                     onPress={requestDelete}
                   >
                     <FilledIcon name="delete" size={20} tone="danger" />
-                    <Button.Label style={{ writingDirection }}>
+                    <Button.Label
+                      {...ONE_LINE_LABEL}
+                      style={[styles.buttonLabel, { writingDirection }]}
+                    >
                       {t("transactions.details.delete")}
                     </Button.Label>
                   </Button>
                   <Button
                     variant="secondary"
-                    className="flex-1"
+                    className="flex-1 px-3"
                     style={{ flexDirection: row }}
                     isDisabled={busy}
                     onPress={copy}
                   >
                     <FilledIcon name="copy" size={20} tone="accent" />
-                    <Button.Label style={{ writingDirection }}>
+                    <Button.Label
+                      {...ONE_LINE_LABEL}
+                      style={[styles.buttonLabel, { writingDirection }]}
+                    >
                       {t("transactions.details.copy")}
                     </Button.Label>
                   </Button>
                   <Button
                     variant="primary"
-                    className="flex-[1.3]"
+                    className="flex-1 px-3"
                     style={{ flexDirection: row }}
                     isDisabled={busy}
                     onPress={edit}
@@ -1034,13 +1290,17 @@ export function TransactionDetailSheet({
                       size={20}
                       tone="accent-foreground"
                     />
-                    <Button.Label style={{ writingDirection }}>
+                    <Button.Label
+                      {...ONE_LINE_LABEL}
+                      style={[styles.buttonLabel, { writingDirection }]}
+                    >
                       {t("transactions.details.edit")}
                     </Button.Label>
                   </Button>
                 </View>
               </>
             )}
+            </Animated.View>
           </View>
         </BottomSheet.Content>
       </AppBottomSheetPortal>
@@ -1050,6 +1310,8 @@ export function TransactionDetailSheet({
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  // Lets the label shrink beside its icon instead of pushing it out.
+  buttonLabel: { flexShrink: 1 },
   heroName: {
     alignSelf: "stretch",
     marginTop: 14,
