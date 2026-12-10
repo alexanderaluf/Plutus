@@ -71,22 +71,6 @@ import {
 import { usePostFrameReady } from "@/shared/lib/use-post-frame-ready";
 import type { IconSelection } from "@/shared/ui/record-icon";
 
-type IconPickerProps = {
-  selected: IconSelection;
-  onSelect: (icon: IconSelection) => void;
-  onClose: () => void;
-};
-
-let cachedIconPicker: ComponentType<IconPickerProps> | null = null;
-function LazyIconPicker(props: IconPickerProps) {
-  if (!cachedIconPicker) {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    cachedIconPicker = require("@/shared/ui/icon-picker")
-      .IconPicker as ComponentType<IconPickerProps>;
-  }
-  const Picker = cachedIconPicker;
-  return <Picker {...props} />;
-}
 import { ACCOUNT_COLORS, colorForeground } from "./account-options";
 import {
   AccountCurrencyChangeSheet,
@@ -106,26 +90,34 @@ import {
 } from "@/shared/ui/form-ui";
 import { AccountIcon } from "./components/account-icon";
 import { CardCompanyLogo } from "./components/card-company-logo";
-type SavingsDetailsFormProps = import("react").ComponentProps<
-  typeof import("./components/savings-details-form").SavingsDetailsForm
->;
-
-let cachedSavingsDetailsForm: ComponentType<SavingsDetailsFormProps> | null =
-  null;
-function LazySavingsDetailsForm(props: SavingsDetailsFormProps) {
-  if (!cachedSavingsDetailsForm) {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    cachedSavingsDetailsForm = require("./components/savings-details-form")
-      .SavingsDetailsForm as ComponentType<SavingsDetailsFormProps>;
-  }
-  const Form = cachedSavingsDetailsForm;
-  return <Form {...props} />;
-}
 import {
   createInitialAccountDraft,
   defaultIcons,
 } from "./lib/initial-account-draft";
 
+type IconPickerProps = {
+  selected: IconSelection;
+  onSelect: (icon: IconSelection) => void;
+  onClose: () => void;
+};
+
+function LazyIconPicker(props: IconPickerProps) {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const Picker = require("@/shared/ui/icon-picker")
+    .IconPicker as ComponentType<IconPickerProps>;
+  return <Picker {...props} />;
+}
+
+type SavingsDetailsFormProps = import("react").ComponentProps<
+  typeof import("./components/savings-details-form").SavingsDetailsForm
+>;
+
+function LazySavingsDetailsForm(props: SavingsDetailsFormProps) {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const Form = require("./components/savings-details-form")
+    .SavingsDetailsForm as ComponentType<SavingsDetailsFormProps>;
+  return <Form {...props} />;
+}
 
 /** The add button names the kind of account it creates through its icon. */
 const actionIcons: Record<AccountType, FilledIconName> = {

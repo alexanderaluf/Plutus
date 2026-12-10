@@ -3,6 +3,7 @@ const path = require("node:path");
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const ts = require("typescript");
+const { Children, Fragment, isValidElement } = require("react");
 const { jsx } = require("react/jsx-runtime");
 
 const sourceRoot = path.resolve(__dirname, "../src");
@@ -118,6 +119,9 @@ function createHarness(platform = "android") {
   let dirty = false;
 
   const react = {
+    Children,
+    Fragment,
+    isValidElement,
     useState(initial) {
       const i = cursor++;
       if (!(i in slots)) {
@@ -603,6 +607,16 @@ test("TransactionEditorScreen and AccountCreateScreen stage below-the-fold secti
       FadeIn: (() => {
         const chain = {
           duration: () => chain,
+          easing: () => chain,
+          reduceMotion: () => chain,
+        };
+        return chain;
+      })(),
+      FadeInDown: (() => {
+        const chain = {
+          duration: () => chain,
+          delay: () => chain,
+          withInitialValues: () => chain,
           easing: () => chain,
           reduceMotion: () => chain,
         };

@@ -5,26 +5,6 @@ import {
 } from "@/shared/ui/page-entrance";
 import type { DateTimePickerProps } from "@expo/ui/community/datetime-picker";
 
-type ImagePickerModule = typeof import("expo-image-picker");
-let cachedDateTimePicker: ComponentType<DateTimePickerProps> | null = null;
-function LazyDateTimePicker(props: DateTimePickerProps) {
-  if (!cachedDateTimePicker) {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    cachedDateTimePicker = require("@expo/ui/community/datetime-picker")
-      .DateTimePicker as ComponentType<DateTimePickerProps>;
-  }
-  const Picker = cachedDateTimePicker;
-  return <Picker {...props} />;
-}
-let cachedImagePicker: ImagePickerModule | null = null;
-function getImagePicker(): ImagePickerModule {
-  if (!cachedImagePicker) {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    cachedImagePicker = require("expo-image-picker") as ImagePickerModule;
-  }
-  return cachedImagePicker;
-}
-const categoryOrderId = (category: { id: string }) => category.id;
 import { uuid } from "expo";
 import { BlurTargetView } from "expo-blur";
 import {
@@ -127,6 +107,21 @@ import {
   resolveUses24HourClock,
 } from "./transaction-form-helpers";
 
+function LazyDateTimePicker(props: DateTimePickerProps) {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const Picker = require("@expo/ui/community/datetime-picker")
+    .DateTimePicker as ComponentType<DateTimePickerProps>;
+  return <Picker {...props} />;
+}
+
+type ImagePickerModule = typeof import("expo-image-picker");
+
+function getImagePicker(): ImagePickerModule {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  return require("expo-image-picker") as ImagePickerModule;
+}
+
+const categoryOrderId = (category: { id: string }) => category.id;
 type SaveMode = "transaction" | "another" | "template";
 type DatePickerMode = "date" | "time" | null;
 

@@ -78,11 +78,11 @@ function TabContentFreeze({
   children: ReactNode;
 }) {
   const [settled, setSettled] = useState(false);
+  if (!frozen && settled) {
+    setSettled(false);
+  }
   useEffect(() => {
-    if (!frozen) {
-      setSettled(false);
-      return;
-    }
+    if (!frozen) return;
     const id = setTimeout(() => setSettled(true), 0);
     return () => clearTimeout(id);
   }, [frozen]);

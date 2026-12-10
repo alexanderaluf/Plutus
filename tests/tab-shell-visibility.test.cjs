@@ -44,7 +44,7 @@ test("the Screen is never frozen, so its visibility style always commits", () =>
 test("the content freeze never freezes on a stale flag", () => {
   const shell = read("src/shared/navigation/tab-shell.tsx");
   const freeze = shell.slice(shell.indexOf("function TabContentFreeze"), shell.indexOf("export function TabShell"));
-  assert.match(freeze, /if \(!frozen\) \{\s*setSettled\(false\);/, "showing a tab clears the settled flag");
+  assert.match(freeze, /if \(!frozen && settled\) \{\s*setSettled\(false\);/, "showing a tab clears the settled flag");
   assert.match(freeze, /<Freeze freeze=\{frozen && settled\}>/, "a shown tab is never frozen");
 });
 

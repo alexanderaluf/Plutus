@@ -3,14 +3,15 @@ import {
   type PropsWithChildren,
   useCallback,
   useContext,
+  useLayoutEffect,
   useMemo,
   useRef,
 } from "react";
 
 import {
   deleteAttachment,
-    getAttachmentFile,
-    persistAttachment,
+  getAttachmentFile,
+  persistAttachment,
 } from "@/data/attachments/attachment-store";
 import { useLocalData } from "@/data/local-data-provider";
 import type { JsonObject } from "@/data/model/json";
@@ -36,15 +37,14 @@ export function ProfileProvider({ children }: PropsWithChildren) {
   const { document, loadFullDocument, replaceDocument, updateDocument } =
     useLocalData();
   const documentRef = useRef(document);
-  documentRef.current = document;
+  useLayoutEffect(() => {
+    documentRef.current = document;
+  }, [document]);
 
   const profiles = useMemo(
     () => document.users.map(profileFromRecord),
     [document.users],
   );
-  const profilesLengthRef = useRef(profiles.length);
-  profilesLengthRef.current = profiles.length;
-
   const activeProfileId = useMemo(() => {
     const selectedRecord = document.users.find(
       (record) => record.isSelected === true,
@@ -98,8 +98,9 @@ export function ProfileProvider({ children }: PropsWithChildren) {
       const id = `profile-${Date.now()}`;
       const now = new Date().toISOString();
       const { image, attachment } = await persistImage(values.imageUri);
+      const profileCount = documentRef.current.users.length;
       const record: JsonObject = {
-        id: documentRef.current.users.length + 1,
+        id: profileCount + 1,
         uuid: id,
         name: values.name,
         email: values.email,
@@ -108,7 +109,7 @@ export function ProfileProvider({ children }: PropsWithChildren) {
         currencyName: values.currencyName,
         currencySymbol: values.currencySymbol,
         initials: getProfileInitials(values.name),
-        color: getProfileColor(profilesLengthRef.current),
+        color: getProfileColor(profileCount),
         image,
         isSelected: true,
         createdAt: now,

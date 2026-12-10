@@ -7,14 +7,12 @@ import { Platform } from "react-native";
  * to `true` on the very next animation frame (~16ms) to mount secondary sections.
  */
 export function usePostFrameReady(enabled = true): boolean {
-  const [ready, setReady] = useState(!enabled);
+  const [ready, setReady] = useState(
+    !enabled || typeof requestAnimationFrame !== "function",
+  );
 
   useEffect(() => {
-    if (!enabled || ready) return;
-    if (typeof requestAnimationFrame !== "function") {
-      setReady(true);
-      return;
-    }
+    if (!enabled || ready || typeof requestAnimationFrame !== "function") return;
     const frameId = requestAnimationFrame(() => {
       setReady(true);
     });
