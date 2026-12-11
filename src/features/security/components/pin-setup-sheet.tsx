@@ -7,6 +7,7 @@ import { useAppLocalization } from "@/localization/localization-provider";
 import { BottomSheet } from "@/shared/ui/app-bottom-sheet";
 import { AppBottomSheetPortal } from "@/shared/ui/app-bottom-sheet-portal";
 import { Text } from "@/shared/ui/app-text";
+import { Keycap } from "@/shared/ui/clerk/surfaces";
 import { useBottomSheetInitialPositionFix } from "@/shared/ui/use-bottom-sheet-initial-position-fix";
 
 import { useAppLock } from "../app-lock-provider";
@@ -105,6 +106,9 @@ function PinSheetBody({
       style={{ paddingBottom: insets.bottom + 24 }}
     >
       <View className="items-center gap-2">
+        <View className="mb-2">
+          <Keycap icon="lock" size={48} iconSize={22} />
+        </View>
         <BottomSheet.Title className="text-center">{title}</BottomSheet.Title>
         <BottomSheet.Description className="text-center">
           {description}
@@ -119,13 +123,11 @@ function PinSheetBody({
           {blocked ? t("security.lock.cooldownShort") : error || " "}
         </Text>
       </View>
-      <View className="rounded-[28px] bg-background px-3 py-4">
-        <PinKeypad
-          disabled={blocked}
-          onDigit={addDigit}
-          onDelete={() => setPin((value) => value.slice(0, -1))}
-        />
-      </View>
+      <PinKeypad
+        disabled={blocked}
+        onDigit={addDigit}
+        onDelete={() => setPin((value) => value.slice(0, -1))}
+      />
     </View>
   );
 }
@@ -187,8 +189,8 @@ export function PinSetupSheet({
           enableOverDrag={false}
           contentContainerClassName="h-full px-0 pb-0 pt-1"
           contentContainerProps={{ style: { direction } }}
-          backgroundClassName="rounded-t-[28px] bg-surface"
-          handleIndicatorClassName="w-10 bg-muted/40"
+          backgroundClassName="rounded-t-[22px] bg-overlay"
+          handleIndicatorClassName="h-1 w-9 bg-muted/40"
         >
           <PinSheetBody
             key={`${session}:${mode}`}

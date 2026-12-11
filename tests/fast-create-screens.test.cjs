@@ -63,6 +63,21 @@ function resolveSrcFile(absBase) {
   return null;
 }
 
+// The Clerk kit is presentation only; these tests check mounting behaviour.
+const stub = new Proxy({}, { get: (_, key) => key });
+const CLERK_STUBS = {
+  "@/shared/ui/clerk/backgrounds": stub,
+  "@/shared/ui/clerk/controls": stub,
+  "@/shared/ui/clerk/editor": {
+    EditorHero: "EditorHero",
+    IconTileButton: "IconTileButton",
+    choicePillStyle: () => ({}),
+  },
+  "@/shared/ui/clerk/sheet": stub,
+  "@/shared/ui/clerk/tray-list": stub,
+  "@/shared/ui/clerk/surfaces": stub,
+};
+
 function loadComponent(relative, mocks) {
   const cache = new Map();
 
@@ -399,10 +414,10 @@ test("CurrencySelectorSheet, AccountCurrencyChangeSheet, and DateTimePopover mou
         Input: "I",
         ClearButton: "CB",
       }),
-      Button,
       useBottomSheetAwareHandlers: () => ({}),
       useThemeColor: () => ["#fff", "#888"],
     },
+    "@/shared/ui/clerk/button": { Button, ActionButton: "ActionButton" },
     "@/shared/ui/app-bottom-sheet": {
       BottomSheet,
       BottomSheetFlatList: "FlatList",
@@ -411,6 +426,7 @@ test("CurrencySelectorSheet, AccountCurrencyChangeSheet, and DateTimePopover mou
       AppBottomSheetPortal: (p) => jsx("Portal", p),
     },
     "@/shared/ui/app-text": { Text: "Text" },
+    ...CLERK_STUBS,
     "@/shared/ui/filled-icon": { FilledIcon: "FilledIcon" },
     "@/shared/ui/use-bottom-sheet-initial-position-fix": {
       useBottomSheetInitialPositionFix: () => ({
@@ -667,6 +683,7 @@ test("TransactionEditorScreen and AccountCreateScreen stage below-the-fold secti
       },
     ),
     "heroui-native": { Button },
+    "@/shared/ui/clerk/button": { Button, ActionButton: "ActionButton" },
     "@/data/local-data-provider": {
       useLocalData: () => ({
         document: doc,
@@ -708,6 +725,7 @@ test("TransactionEditorScreen and AccountCreateScreen stage below-the-fold secti
       AppBottomSheetPortal: "Portal",
     },
     "@/shared/ui/app-text": { Text: "Text" },
+    ...CLERK_STUBS,
     "@/shared/ui/collapsing-header": {
       useCollapsingHeader: () => ({
         headerHidden: false,

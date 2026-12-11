@@ -247,61 +247,61 @@ private struct WidgetThemePalette {
   let isDark: Bool
 
   var surfaceTop: Color {
-    isDark ? Color(red: 0.07, green: 0.10, blue: 0.09) : Color(red: 0.95, green: 0.97, blue: 0.96)
+    isDark ? Color(red: 0.12, green: 0.12, blue: 0.14) : Color.white
   }
   var surfaceBottom: Color {
-    isDark ? Color(red: 0.04, green: 0.06, blue: 0.05) : Color(red: 0.89, green: 0.94, blue: 0.91)
+    isDark ? Color(red: 0.09, green: 0.09, blue: 0.11) : Color(red: 0.97, green: 0.97, blue: 0.97)
   }
   var border: Color {
-    isDark ? Color(red: 0.15, green: 0.20, blue: 0.19) : Color(red: 0.77, green: 0.84, blue: 0.80)
+    isDark ? Color(red: 0.18, green: 0.18, blue: 0.21) : Color(red: 0.89, green: 0.89, blue: 0.91)
   }
   var innerSurface: Color {
-    isDark ? Color(red: 0.09, green: 0.13, blue: 0.13) : Color.white
+    isDark ? Color(red: 0.15, green: 0.15, blue: 0.18) : Color.white
   }
   var innerBorder: Color {
-    isDark ? Color(red: 0.15, green: 0.21, blue: 0.20) : Color(red: 0.84, green: 0.89, blue: 0.86)
+    isDark ? Color(red: 0.20, green: 0.20, blue: 0.24) : Color(red: 0.91, green: 0.91, blue: 0.93)
   }
   var pillBackground: Color {
-    isDark ? Color(red: 0.12, green: 0.17, blue: 0.16) : Color(red: 0.86, green: 0.91, blue: 0.88)
+    isDark ? Color(red: 0.15, green: 0.15, blue: 0.18) : Color(red: 0.96, green: 0.96, blue: 0.96)
   }
   var badgeBackground: Color {
-    isDark ? Color(red: 0.10, green: 0.21, blue: 0.23) : Color(red: 0.83, green: 0.92, blue: 0.93)
+    isDark ? Color(red: 0.17, green: 0.15, blue: 0.28) : Color(red: 0.94, green: 0.92, blue: 1.00)
   }
   var foreground: Color {
-    isDark ? Color(red: 0.96, green: 0.97, blue: 0.96) : Color(red: 0.07, green: 0.13, blue: 0.10)
+    isDark ? Color.white : Color(red: 0.07, green: 0.07, blue: 0.09)
   }
   var muted: Color {
-    isDark ? Color(red: 0.58, green: 0.65, blue: 0.62) : Color(red: 0.32, green: 0.40, blue: 0.36)
+    isDark ? Color(red: 0.58, green: 0.58, blue: 0.63) : Color(red: 0.37, green: 0.37, blue: 0.43)
   }
   var accent: Color {
-    isDark ? Color(red: 0.44, green: 0.82, blue: 0.92) : Color(red: 0.03, green: 0.49, blue: 0.55)
+    isDark ? Color(red: 0.59, green: 0.52, blue: 1.00) : Color(red: 0.42, green: 0.28, blue: 1.00)
   }
   var progressTrack: Color {
-    isDark ? Color(red: 0.13, green: 0.19, blue: 0.18) : Color(red: 0.81, green: 0.87, blue: 0.83)
+    isDark ? Color(red: 0.08, green: 0.08, blue: 0.09) : Color(red: 0.93, green: 0.93, blue: 0.95)
   }
   var progressStart: Color {
-    isDark ? Color(red: 0.20, green: 0.83, blue: 0.60) : Color(red: 0.03, green: 0.49, blue: 0.55)
+    isDark ? Color(red: 0.42, green: 0.28, blue: 1.00) : Color(red: 0.42, green: 0.28, blue: 1.00)
   }
   var progressEnd: Color {
-    isDark ? Color(red: 0.44, green: 0.82, blue: 0.92) : Color(red: 0.13, green: 0.53, blue: 0.36)
+    isDark ? Color(red: 0.59, green: 0.52, blue: 1.00) : Color(red: 0.59, green: 0.52, blue: 1.00)
   }
   var incomeText: Color {
-    isDark ? Color(red: 0.43, green: 0.91, blue: 0.72) : Color(red: 0.09, green: 0.47, blue: 0.29)
+    isDark ? Color(red: 0.29, green: 0.87, blue: 0.50) : Color(red: 0.08, green: 0.50, blue: 0.24)
   }
   var incomeButtonBg: Color {
-    isDark ? Color(red: 0.09, green: 0.20, blue: 0.16) : Color(red: 0.86, green: 0.95, blue: 0.90)
+    isDark ? Color(red: 0.09, green: 0.19, blue: 0.12) : Color(red: 0.92, green: 0.97, blue: 0.94)
   }
   var incomeButtonBorder: Color {
-    isDark ? Color(red: 0.14, green: 0.33, blue: 0.26) : Color(red: 0.66, green: 0.87, blue: 0.76)
+    isDark ? Color(red: 0.15, green: 0.31, blue: 0.18) : Color(red: 0.76, green: 0.91, blue: 0.82)
   }
   var expenseText: Color {
-    isDark ? Color(red: 0.99, green: 0.64, blue: 0.69) : Color(red: 0.75, green: 0.24, blue: 0.19)
+    isDark ? Color(red: 1.00, green: 0.39, blue: 0.41) : Color(red: 0.81, green: 0.17, blue: 0.19)
   }
   var expenseButtonBg: Color {
-    isDark ? Color(red: 0.21, green: 0.11, blue: 0.11) : Color(red: 0.98, green: 0.89, blue: 0.87)
+    isDark ? Color(red: 0.22, green: 0.10, blue: 0.11) : Color(red: 0.99, green: 0.93, blue: 0.93)
   }
   var expenseButtonBorder: Color {
-    isDark ? Color(red: 0.35, green: 0.17, blue: 0.18) : Color(red: 0.92, green: 0.73, blue: 0.71)
+    isDark ? Color(red: 0.36, green: 0.16, blue: 0.18) : Color(red: 0.96, green: 0.81, blue: 0.82)
   }
 }
 
@@ -485,11 +485,11 @@ struct PlutusWidgetEntryView: View {
           .padding(.horizontal, 12)
           .padding(.vertical, 10)
           .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
+            RoundedRectangle(cornerRadius: 13, style: .continuous)
               .fill(palette.innerSurface)
           )
           .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
+            RoundedRectangle(cornerRadius: 13, style: .continuous)
               .stroke(palette.innerBorder, lineWidth: 1)
           )
         }
@@ -511,11 +511,11 @@ struct PlutusWidgetEntryView: View {
             .frame(maxWidth: .infinity)
             .frame(height: 40)
             .background(
-              RoundedRectangle(cornerRadius: 14, style: .continuous)
+              RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill(palette.incomeButtonBg)
             )
             .overlay(
-              RoundedRectangle(cornerRadius: 14, style: .continuous)
+              RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .stroke(palette.incomeButtonBorder, lineWidth: 1)
             )
           }
@@ -533,11 +533,11 @@ struct PlutusWidgetEntryView: View {
             .frame(maxWidth: .infinity)
             .frame(height: 40)
             .background(
-              RoundedRectangle(cornerRadius: 14, style: .continuous)
+              RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill(palette.expenseButtonBg)
             )
             .overlay(
-              RoundedRectangle(cornerRadius: 14, style: .continuous)
+              RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .stroke(palette.expenseButtonBorder, lineWidth: 1)
             )
           }

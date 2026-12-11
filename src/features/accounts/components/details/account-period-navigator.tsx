@@ -1,9 +1,10 @@
 import { useTranslation } from "react-i18next";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import { useAppThemeColors } from "@/shared/theme/app-theme";
+import { elevation } from "@/shared/theme/elevation";
 import { Text } from "@/shared/ui/app-text";
-import { FilledIcon } from "@/shared/ui/filled-icon";
+import { IconKey } from "@/shared/ui/clerk/controls";
 
 /**
  * Steps through periods of the granularity chosen in the bottom dock. One
@@ -26,67 +27,50 @@ export function AccountPeriodNavigator({
 }) {
   const { t } = useTranslation();
   const theme = useAppThemeColors();
-  // FilledIcon already mirrors the chevron in RTL; "previous" turns it back
-  // toward the reading start.
-  const backFlip = { transform: [{ scaleX: -1 }] };
-
-  const arrow = (
-    direction: "previous" | "next",
-    enabled: boolean,
-    onPress: () => void,
-  ) => (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={t(
-        direction === "previous"
-          ? "accounts.details.previousPeriod"
-          : "accounts.details.nextPeriod",
-      )}
-      accessibilityState={{ disabled: !enabled }}
-      disabled={!enabled}
-      hitSlop={4}
-      onPress={onPress}
-      className="size-11 items-center justify-center rounded-full"
-      style={({ pressed }) => ({
-        backgroundColor: theme.surfaceSecondary,
-        opacity: !enabled ? 0.3 : pressed ? 0.6 : 1,
-      })}
-    >
-      <FilledIcon
-        name="chevron-right"
-        size={22}
-        style={direction === "previous" ? backFlip : undefined}
-      />
-    </Pressable>
-  );
 
   return (
     <View
-      className="min-h-[56px] flex-row items-center rounded-full border border-border bg-surface p-1.5"
-      style={{ borderCurve: "continuous" }}
+      className="min-h-[52px] flex-row items-center p-1.5"
+      style={[
+        {
+          backgroundColor: theme.surface,
+          borderRadius: 14,
+          borderCurve: "continuous",
+        },
+        elevation("raised", theme.isDark),
+      ]}
     >
-      {showArrows ? arrow("previous", true, onPrevious) : null}
+      {showArrows ? (
+        <IconKey
+          accessibilityLabel={t("accounts.details.previousPeriod")}
+          icon="chevron-left"
+          onPress={onPrevious}
+        />
+      ) : null}
       <View
         accessible
         accessibilityLabel={`${title}, ${subtitle}`}
         accessibilityLiveRegion="polite"
-        className="min-w-0 flex-1 items-center px-2 py-1"
+        className="min-w-0 flex-1 items-center px-2"
       >
         <Text
           numberOfLines={1}
-          className="text-center font-manrope-bold text-[15px] leading-[20px] text-foreground"
+          className="text-center font-manrope-semibold text-[14.5px] leading-[19px] text-foreground"
         >
           {title}
         </Text>
-        <Text
-          numberOfLines={1}
-          className="text-center font-sans text-[12px] leading-[16px] text-muted"
-          style={{ fontVariant: ["tabular-nums"] }}
-        >
+        <Text numberOfLines={1} tone="secondary" variant="monoSm">
           {subtitle}
         </Text>
       </View>
-      {showArrows ? arrow("next", canGoNext, onNext) : null}
+      {showArrows ? (
+        <IconKey
+          accessibilityLabel={t("accounts.details.nextPeriod")}
+          disabled={!canGoNext}
+          icon="chevron-right"
+          onPress={onNext}
+        />
+      ) : null}
     </View>
   );
 }

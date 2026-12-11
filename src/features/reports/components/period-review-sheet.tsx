@@ -18,6 +18,9 @@ import {
   BottomSheetScrollView,
 } from "@/shared/ui/app-bottom-sheet";
 import { Text } from "@/shared/ui/app-text";
+import { ClerkEmptyState } from "@/shared/ui/clerk/controls";
+import { SheetGroup, SheetHeader } from "@/shared/ui/clerk/sheet";
+import { Hairline, Keycap, RecordTile } from "@/shared/ui/clerk/surfaces";
 import { FilledIcon, type FilledIconName } from "@/shared/ui/filled-icon";
 import { RecordIcon } from "@/shared/ui/record-icon";
 import { useBottomSheetInitialPositionFix } from "@/shared/ui/use-bottom-sheet-initial-position-fix";
@@ -54,10 +57,14 @@ function SectionHeading({
   description?: string;
 }) {
   return (
-    <View className="gap-0.5 pb-1 pt-5">
-      <Text className="font-manrope-bold text-base text-accent">{title}</Text>
+    <View className="gap-0.5 px-1 pb-2 pt-5">
+      <Text accessibilityRole="header" tone="secondary" variant="overline">
+        {title}
+      </Text>
       {description ? (
-        <Text className="font-sans text-xs text-muted">{description}</Text>
+        <Text style={{ fontSize: 12.5 }} tone="secondary" variant="caption">
+          {description}
+        </Text>
       ) : null}
     </View>
   );
@@ -70,16 +77,19 @@ function ChangePill({ change }: { change: Change }) {
       ? theme.success
       : change.tone === "danger"
         ? theme.danger
-        : theme.muted;
+        : theme.foregroundSecondary;
 
   return (
     <View
-      className="flex-row items-center gap-1 rounded-full px-2.5 py-1"
-      style={{ backgroundColor: colorWithAlpha(color, 0.14) }}
+      className="flex-row items-center gap-1 rounded-full border px-2 py-0.5"
+      style={{
+        backgroundColor: colorWithAlpha(color, 0.1),
+        borderColor: colorWithAlpha(color, 0.26),
+      }}
     >
-      <FilledIcon color={color} name={change.icon} size={14} />
+      <FilledIcon color={color} name={change.icon} size={12} />
       <Text
-        className="font-manrope-bold text-xs"
+        className="font-manrope-semibold text-xs"
         style={{ color, writingDirection: "ltr" }}
       >
         {change.label}
@@ -104,26 +114,27 @@ function SummaryRow({
   showBorder: boolean;
 }) {
   return (
-    <View collapsable={false}
-      className={`flex-row items-center gap-4 py-3 ${
-        showBorder ? "border-b border-border" : ""
-      }`}
-    >
-      <View className="size-10 items-center justify-center">
-        <FilledIcon name={icon} size={24} tone="muted" />
+    <View>
+      {showBorder ? <Hairline inset={60} /> : null}
+      <View className="flex-row items-center gap-3 px-3 py-3">
+        <Keycap icon={icon} size={36} />
+        <View className="min-w-0 flex-1">
+          <Text style={{ fontSize: 12.5 }} tone="secondary" variant="caption">
+            {label}
+          </Text>
+          <Text
+            selectable
+            style={{ fontVariant: ["tabular-nums"] }}
+            variant="cardTitle"
+          >
+            {value}
+          </Text>
+          <Text style={{ fontSize: 12.5 }} tone="secondary" variant="caption">
+            {detail}
+          </Text>
+        </View>
+        {change ? <ChangePill change={change} /> : null}
       </View>
-      <View className="min-w-0 flex-1 gap-0.5">
-        <Text className="font-sans text-sm text-muted">{label}</Text>
-        <Text
-          selectable
-          className="font-manrope-semibold text-base text-foreground"
-          style={{ fontVariant: ["tabular-nums"] }}
-        >
-          {value}
-        </Text>
-        <Text className="font-sans text-xs text-muted">{detail}</Text>
-      </View>
-      {change ? <ChangePill change={change} /> : null}
     </View>
   );
 }
@@ -144,43 +155,39 @@ function CategoryChangeRow({
   showBorder: boolean;
 }) {
   return (
-    <View
-      accessible
-      accessibilityLabel={accessibilityLabel}
-      className={`flex-row items-center py-3 ${
-        showBorder ? "border-b border-border" : ""
-      }`}
-    >
-      <View
-        className="size-11 items-center justify-center rounded-xl"
-        style={{ backgroundColor: colorWithAlpha(item.color, 0.18) }}
-      >
-        <RecordIcon
-          color={item.color}
-          name={item.icon}
-          pathData={item.iconPath}
-          size={21}
-        />
-      </View>
-      <View className="ms-3 min-w-0 flex-1 gap-0.5">
-        <Text
-          numberOfLines={1}
-          className="font-manrope-semibold text-[14px] text-foreground"
-        >
-          {item.label}
-        </Text>
-        <Text numberOfLines={1} className="font-sans text-xs text-muted">
-          {detail}
-        </Text>
-      </View>
-      <View className="ms-2 items-end gap-1">
-        <Text
-          className="font-manrope-bold text-[14px] text-foreground"
-          style={{ fontVariant: ["tabular-nums"], writingDirection: "ltr" }}
-        >
-          {current}
-        </Text>
-        <ChangePill change={change} />
+    <View accessible accessibilityLabel={accessibilityLabel}>
+      {showBorder ? <Hairline inset={60} /> : null}
+      <View className="flex-row items-center gap-3 px-3 py-2.5">
+        <RecordTile color={item.color} size={36}>
+          <RecordIcon
+            color={item.color}
+            name={item.icon}
+            pathData={item.iconPath}
+            size={17}
+          />
+        </RecordTile>
+        <View className="min-w-0 flex-1">
+          <Text numberOfLines={1} variant="bodyMedium">
+            {item.label}
+          </Text>
+          <Text
+            numberOfLines={1}
+            style={{ fontSize: 12.5 }}
+            tone="secondary"
+            variant="caption"
+          >
+            {detail}
+          </Text>
+        </View>
+        <View className="items-end gap-1">
+          <Text
+            style={{ fontVariant: ["tabular-nums"], writingDirection: "ltr" }}
+            variant="bodyMedium"
+          >
+            {current}
+          </Text>
+          <ChangePill change={change} />
+        </View>
       </View>
     </View>
   );
@@ -197,13 +204,13 @@ export function PeriodReviewSheet({
 }) {
   const { t, i18n } = useTranslation();
   const { direction } = useAppLocalization();
-  const theme = useAppThemeColors();
   const insets = useSafeAreaInsets();
   const { bindSheet, ...initialPositionFix } =
     useBottomSheetInitialPositionFix(isOpen);
   const { formatDayMonth } = useAppDate();
-  const { formatCurrency, amountsHidden } = useCurrencyFormat();
-  const money = (value: number) => formatCurrency(value, review.currencyCode);
+  const { formatBalance, amountsHidden } = useCurrencyFormat();
+  // Net can be negative; every other amount here is positive.
+  const money = (value: number) => formatBalance(value, review.currencyCode);
   const signedMoney = (value: number) =>
     `${value > 0 ? "+" : "−"}${money(Math.abs(value))}`;
   const percentFormat = new Intl.NumberFormat(i18n.resolvedLanguage, {
@@ -312,48 +319,38 @@ export function PeriodReviewSheet({
           enableOverDrag={false}
           contentContainerClassName="h-full px-0 pb-0 pt-1"
           contentContainerProps={{ style: { direction } }}
-          backgroundClassName="rounded-t-[28px] bg-surface"
-          handleIndicatorClassName="w-10 bg-muted/40"
+          backgroundClassName="rounded-t-[22px] bg-overlay"
+          handleIndicatorClassName="h-1 w-9 bg-muted/40"
         >
           <BottomSheetScrollView
             style={{ flex: 1 }}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{
-              paddingHorizontal: 20,
+              paddingHorizontal: 16,
               paddingTop: 8,
               paddingBottom: insets.bottom + 24,
             }}
           >
-            <View className="flex-row items-center gap-4 border-b border-border pb-5">
-              <View
-                className="size-16 items-center justify-center rounded-2xl"
-                style={{ backgroundColor: colorWithAlpha(theme.accent, 0.18) }}
-              >
-                <FilledIcon color={theme.accent} name="query-stats" size={32} />
-              </View>
-              <View className="min-w-0 flex-1 gap-1">
-                <BottomSheet.Title numberOfLines={1}>
-                  {t("reports.review.title")}
-                </BottomSheet.Title>
-                <BottomSheet.Description numberOfLines={2}>
-                  {t("reports.review.comparedTo", {
-                    current: currentRange,
-                    previous: previousRange,
-                  })}
-                </BottomSheet.Description>
-              </View>
-            </View>
+            <SheetHeader
+              description={t("reports.review.comparedTo", {
+                current: currentRange,
+                previous: previousRange,
+              })}
+              icon="query-stats"
+              title={t("reports.review.title")}
+            />
 
             {!review.hasActivity ? (
-              <View className="items-center gap-3 px-4 py-12">
-                <FilledIcon name="query-stats" size={32} tone="muted" />
-                <Text className="text-center font-sans text-sm text-muted">
-                  {t("reports.review.empty")}
-                </Text>
+              <View className="pt-5">
+                <ClerkEmptyState
+                  description={t("reports.review.empty")}
+                  icon="query-stats"
+                />
               </View>
             ) : (
               <>
                 <SectionHeading title={t("reports.review.summary")} />
+                <SheetGroup>
                 {summary.map((item, index) => (
                   <SummaryRow
                     key={item.icon}
@@ -362,13 +359,15 @@ export function PeriodReviewSheet({
                     value={money(item.value.current)}
                     detail={previousDetail(item.value)}
                     change={percentChange(item.value, item.higherIsBetter)}
-                    showBorder={index < summary.length - 1}
+                    showBorder={index > 0}
                   />
                 ))}
+                </SheetGroup>
 
                 {review.projectedSpend !== null ? (
                   <>
                     <SectionHeading title={t("reports.review.paceTitle")} />
+                    <SheetGroup>
                     <SummaryRow
                       icon="clock"
                       label={t("reports.review.paceDescription")}
@@ -379,6 +378,7 @@ export function PeriodReviewSheet({
                       change={paceSummary?.change ?? null}
                       showBorder={false}
                     />
+                    </SheetGroup>
                   </>
                 ) : null}
 
@@ -388,6 +388,7 @@ export function PeriodReviewSheet({
                       title={t("reports.review.changesTitle")}
                       description={t("reports.review.changesDescription")}
                     />
+                    <SheetGroup>
                     {changes.map((item, index) => {
                       const before = t("reports.review.previous", {
                         amount: money(item.previous),
@@ -416,14 +417,15 @@ export function PeriodReviewSheet({
                               previous: money(item.previous),
                             },
                           )}
-                          showBorder={index < changes.length - 1}
+                          showBorder={index > 0}
                         />
                       );
                     })}
+                    </SheetGroup>
                   </>
                 ) : null}
 
-                <Text className="pt-5 font-sans text-xs leading-5 text-muted">
+                <Text className="px-1 pt-4 font-sans text-[12.5px] leading-[18px] text-foreground-secondary">
                   {review.isPartial
                     ? t("reports.review.partialNote")
                     : t("reports.review.fullNote")}

@@ -1,19 +1,27 @@
-import { Button } from "heroui-native";
+import { Button } from "@/shared/ui/clerk/button";
 import { Children, Fragment, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, View } from "react-native";
 import type { Recurring } from "@/data/selectors/recurring-selectors";
 import { useAppDate } from "@/shared/lib/use-app-date";
 import { useCurrencyFormat } from "@/shared/lib/use-currency-format";
-import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
+import { useAppThemeColors } from "@/shared/theme/app-theme";
 import { Text } from "@/shared/ui/app-text";
+import { TopGlow } from "@/shared/ui/clerk/backgrounds";
+import {
+  ClerkShellCard,
+  CodePill,
+  Hairline,
+  SectionLabel,
+  TrayCard,
+} from "@/shared/ui/clerk/surfaces";
 import { FilledIcon, type FilledIconName } from "@/shared/ui/filled-icon";
-import { CONTINUOUS, TABULAR } from "@/shared/ui/form-ui";
+import { TABULAR } from "@/shared/ui/form-ui";
 import { relativeDay } from "../lib/recurring-list-helpers";
 import type { RecurringAction } from "../use-recurring-actions";
 import { BusyButtonLabel, RecurringBadge } from "./recurring-ui";
 
-const BADGE = 44;
+const BADGE = 40;
 
 /**
  * A signed, coloured amount. The sign and colour carry income vs expense, so
@@ -39,17 +47,17 @@ export function RecurringAmount({
       numberOfLines={1}
       adjustsFontSizeToFit={size === "xl"}
       minimumFontScale={0.6}
-      className={`font-manrope-bold ${
+      className={`font-manrope-semibold ${
         size === "xl"
-          ? "text-[34px] leading-[42px]"
+          ? "text-[32px] leading-[39px] tracking-[-1px]"
           : size === "lg"
-            ? "text-[17px]"
-            : "text-[15px]"
+            ? "text-[16px]"
+            : "text-[14.5px]"
       }`}
       style={{
         ...TABULAR,
         writingDirection: "ltr",
-        color: muted ? c.muted : type === 1 ? c.success : c.danger,
+        color: muted ? c.muted : type === 1 ? c.success : c.foreground,
       }}
     >
       {formatSignedCurrency(type === 1 ? amount : -amount, currencyCode)}
@@ -86,61 +94,26 @@ export function RecurringSection({
   bare?: boolean;
   children: ReactNode;
 }) {
-  const c = useAppThemeColors();
   const rows = Children.toArray(children);
+  const pill = count != null ? <CodePill>{count}</CodePill> : null;
+  if (bare)
+    return (
+      <View className="gap-2.5">
+        {title || action ? (
+          <SectionLabel trailing={action ?? pill}>{title ?? ""}</SectionLabel>
+        ) : null}
+        {rows}
+      </View>
+    );
   return (
-    <View className="gap-2.5">
-      {(title || action) && (
-        <View className="min-h-9 flex-row items-center gap-2 px-1">
-          {title ? (
-            <Text
-              accessibilityRole="header"
-              className="font-manrope-bold text-[15px] text-foreground"
-            >
-              {title}
-            </Text>
-          ) : null}
-          {count != null && (
-            <View
-              className="min-w-6 items-center rounded-full px-2 py-0.5"
-              style={{ backgroundColor: c.surfaceSecondary }}
-            >
-              <Text
-                className="font-manrope-bold text-xs text-muted"
-                style={TABULAR}
-              >
-                {count}
-              </Text>
-            </View>
-          )}
-          <View className="flex-1" />
-          {action}
-        </View>
-      )}
-      {bare ? (
-        <View className="gap-2.5">{rows}</View>
-      ) : (
-        <View
-          className="overflow-hidden rounded-[24px] border border-border bg-surface"
-          style={CONTINUOUS}
-        >
-          {rows.map((row, index) => (
-            <Fragment key={index}>
-              {index > 0 && (
-                <View
-                  style={{
-                    height: StyleSheet.hairlineWidth,
-                    backgroundColor: c.border,
-                    marginStart: 16 + BADGE + 12,
-                  }}
-                />
-              )}
-              {row}
-            </Fragment>
-          ))}
-        </View>
-      )}
-    </View>
+    <TrayCard title={title} trailing={action ?? pill}>
+      {rows.map((row, index) => (
+        <Fragment key={index}>
+          {index > 0 ? <Hairline inset={14 + BADGE + 12} /> : null}
+          {row}
+        </Fragment>
+      ))}
+    </TrayCard>
   );
 }
 
@@ -170,7 +143,7 @@ export function RecurringRow({
 }) {
   const c = useAppThemeColors();
   const captionColor = {
-    muted: c.muted,
+    muted: c.foregroundSecondary,
     accent: c.accent,
     success: c.success,
     danger: c.danger,
@@ -184,26 +157,26 @@ export function RecurringRow({
         flexDirection: "row",
         alignItems: "center",
         gap: 12,
-        paddingHorizontal: 16,
-        paddingVertical: 13,
-        minHeight: 70,
+        paddingHorizontal: 14,
+        paddingVertical: 11,
+        minHeight: 64,
         backgroundColor: pressed ? c.surfaceSecondary : "transparent",
       })}
     >
       <RecurringBadge item={badge} size={BADGE} muted={muted} />
-      <View className="min-w-0 flex-1 gap-1">
+      <View className="min-w-0 flex-1 gap-0.5">
         <Text
           numberOfLines={1}
-          className="font-manrope-semibold text-base"
+          variant="cardTitle"
           style={{ color: muted ? c.muted : c.foreground }}
         >
           {title}
         </Text>
         <View className="flex-row items-center gap-1">
           {subtitleIcon && (
-            <FilledIcon name={subtitleIcon} size={14} tone="muted" />
+            <FilledIcon name={subtitleIcon} size={13} tone="muted" />
           )}
-          <Text numberOfLines={1} className="shrink text-[13px] text-muted">
+          <Text numberOfLines={1} className="shrink text-[12.5px] leading-[17px] text-foreground-secondary">
             {subtitle}
           </Text>
         </View>
@@ -213,7 +186,7 @@ export function RecurringRow({
         {caption ? (
           <Text
             numberOfLines={1}
-            className="font-manrope-semibold text-[13px]"
+            className="font-manrope-medium text-[12.5px] leading-[17px]"
             style={{ color: captionColor }}
           >
             {caption}
@@ -274,14 +247,43 @@ export function RecurringDueCard({
       : formatDate(item.next)
     : "";
   return (
-    <View
-      className="gap-3 rounded-[24px] p-3"
-      style={{
-        ...CONTINUOUS,
-        borderWidth: 1,
-        borderColor: colorWithAlpha(tone, 0.32),
-        backgroundColor: colorWithAlpha(tone, c.isDark ? 0.1 : 0.06),
-      }}
+    <ClerkShellCard
+      background={<TopGlow color={tone} intensity={c.isDark ? 0.7 : 0.45} />}
+      footer={
+        configurable ? (
+          <View className="flex-row gap-2 pb-1">
+            <Button
+              variant="secondary"
+              size="sm"
+              className="flex-1"
+              isDisabled={disabled}
+              accessibilityState={{ busy: busyAction === "skip" }}
+              onPress={onSkip}
+            >
+              <BusyButtonLabel
+                label={t("recurring.skip")}
+                busy={busyAction === "skip"}
+                spinnerColor={c.accent}
+              />
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              className="flex-[2]"
+              isDisabled={disabled}
+              accessibilityState={{ busy: busyAction === "process" }}
+              onPress={onProcess}
+            >
+              <BusyButtonLabel
+                label={t("recurring.process")}
+                busy={busyAction === "process"}
+                spinnerColor="#ffffff"
+              />
+            </Button>
+          </View>
+        ) : undefined
+      }
+      innerClassName=""
     >
       <Pressable
         accessibilityRole="button"
@@ -291,27 +293,23 @@ export function RecurringDueCard({
           flexDirection: "row",
           alignItems: "center",
           gap: 12,
-          paddingHorizontal: 4,
-          paddingTop: 4,
+          padding: 14,
         })}
       >
         <RecurringBadge item={item} size={BADGE} />
-        <View className="min-w-0 flex-1 gap-1">
-          <Text
-            numberOfLines={1}
-            className="font-manrope-semibold text-base text-foreground"
-          >
+        <View className="min-w-0 flex-1 gap-0.5">
+          <Text numberOfLines={1} variant="cardTitle">
             {item.name}
           </Text>
           <View className="flex-row items-center gap-1">
             <FilledIcon
+              color={tone}
               name={configurable ? "clock" : "pencil"}
-              size={14}
-              tone={configurable ? "danger" : "accent"}
+              size={13}
             />
             <Text
               numberOfLines={2}
-              className="shrink font-manrope-semibold text-[13px]"
+              className="shrink font-manrope-medium text-[12.5px] leading-[17px]"
               style={{ color: tone }}
             >
               {configurable
@@ -328,36 +326,6 @@ export function RecurringDueCard({
           type={item.type}
         />
       </Pressable>
-      {configurable && (
-        <View className="flex-row gap-2">
-          <Button
-            variant="secondary"
-            className="flex-1"
-            isDisabled={disabled}
-            accessibilityState={{ busy: busyAction === "skip" }}
-            onPress={onSkip}
-          >
-            <BusyButtonLabel
-              label={t("recurring.skip")}
-              busy={busyAction === "skip"}
-              spinnerColor={c.accent}
-            />
-          </Button>
-          <Button
-            variant="primary"
-            className="flex-[2]"
-            isDisabled={disabled}
-            accessibilityState={{ busy: busyAction === "process" }}
-            onPress={onProcess}
-          >
-            <BusyButtonLabel
-              label={t("recurring.process")}
-              busy={busyAction === "process"}
-              spinnerColor={c.accentForeground}
-            />
-          </Button>
-        </View>
-      )}
-    </View>
+    </ClerkShellCard>
   );
 }

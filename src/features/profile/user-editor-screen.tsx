@@ -5,7 +5,7 @@ import {
   EdgeToEdgeScrollView,
 } from "@/shared/ui/edge-to-edge-layout";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Button, Input } from "heroui-native";
+import { ActionButton } from "@/shared/ui/clerk/button";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -15,7 +15,7 @@ import {
   Pressable,
   View,
 } from "react-native";
-import { useAppThemeColors } from "@/shared/theme/app-theme";
+import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
 
 import { useLocalData } from "@/data/local-data-provider";
 import {
@@ -24,7 +24,10 @@ import {
 } from "@/data/model/backup-document";
 import { formatAppDate } from "@/data/model/onboarding";
 import { Text } from "@/shared/ui/app-text";
-import { FilledIcon } from "@/shared/ui/filled-icon";
+import { CheckRing, ListRow } from "@/shared/ui/clerk/controls";
+import { choicePillStyle } from "@/shared/ui/clerk/editor";
+import { Hairline, Keycap, TrayCard } from "@/shared/ui/clerk/surfaces";
+import { FieldInput, FormCard, FormField } from "@/shared/ui/form-ui";
 
 import { CurrencySelectorSheet } from "./components/currency-selector-sheet";
 import { ProfilePhotoPicker } from "./components/profile-photo-picker";
@@ -61,32 +64,45 @@ function ChoiceChip({
   selected: boolean;
   wide?: boolean;
 }) {
+  const theme = useAppThemeColors();
   return (
     <Pressable
       accessibilityRole="radio"
       accessibilityState={{ checked: selected, disabled }}
       disabled={disabled}
       onPress={onPress}
-      className={`items-center justify-center rounded-2xl border px-4 py-3 ${
-        wide ? "w-full flex-row justify-between" : "min-w-[52px]"
-      } ${selected ? "border-accent bg-accent" : "border-border bg-surface"}`}
+      className={
+        wide
+          ? "min-h-12 w-full flex-row items-center justify-between gap-3 px-3.5"
+          : "size-10 items-center justify-center rounded-[10px]"
+      }
+      style={
+        wide
+          ? {
+              backgroundColor: selected
+                ? colorWithAlpha(theme.accentSolid, theme.isDark ? 0.14 : 0.06)
+                : "transparent",
+            }
+          : choicePillStyle(theme, selected)
+      }
     >
       <Text
-        className={`font-manrope-semibold text-base ${
-          selected ? "text-accent-foreground" : "text-foreground"
-        }`}
+        className={wide ? "flex-1" : undefined}
+        style={{
+          color:
+            selected || wide ? theme.foreground : theme.foregroundSecondary,
+          fontVariant: ["tabular-nums"],
+        }}
+        variant="bodyMedium"
       >
         {label}
       </Text>
       {detail ? (
-        <Text
-          className={`font-sans text-sm ${
-            selected ? "text-accent-foreground" : "text-muted"
-          }`}
-        >
+        <Text tone="secondary" variant="monoSm">
           {detail}
         </Text>
       ) : null}
+      {wide ? <CheckRing checked={selected} /> : null}
     </Pressable>
   );
 }
@@ -193,28 +209,27 @@ export function UserEditorScreen() {
         <EdgeToEdgeLayout
           header={<ProfileScreenHeader title={t("profile.editor.title")} />}
           footer={
-            <View className="px-5 pb-2 pt-3">
-              <Button
-                isDisabled={!canSubmit || isSaving}
-                size="lg"
-                className="h-[50px] rounded-full bg-accent"
-                onPress={handleSubmit}
-              >
-                <Button.Label className="font-manrope-bold text-base text-accent-foreground">
-                  {isSaving
+            <View className="px-4 pb-2 pt-3">
+              <ActionButton
+                busy={isSaving}
+                disabled={!canSubmit}
+                icon={isEditing ? "check" : "plus"}
+                label={
+                  isSaving
                     ? t("profile.editor.saving")
                     : isEditing
                       ? t("profile.editor.update")
-                      : t("profile.editor.add")}
-                </Button.Label>
-              </Button>
+                      : t("profile.editor.add")
+                }
+                onPress={handleSubmit}
+              />
             </View>
           }
         >
           <EdgeToEdgeScrollView
       entrance
             className="flex-1"
-            contentContainerClassName="gap-8 px-5 pb-8 pt-6"
+            contentContainerClassName="gap-5 px-4 pb-8 pt-4"
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
           >
@@ -225,37 +240,34 @@ export function UserEditorScreen() {
               onChange={setImageUri}
             />
 
-            <View className="gap-3">
-              <Text className="font-manrope-medium text-[15px] text-foreground">
-                {t("profile.editor.nameQuestion")}
-              </Text>
-              <View className="relative justify-center">
-                <FilledIcon
-                  tone="muted"
-                  name="account"
-                  size={20}
-                  style={{
-                    position: "absolute",
-                    start: 18,
-                    zIndex: 2,
-                  }}
-                />
-                <Input
+            <FormCard>
+              <FormField label={t("profile.editor.nameQuestion")}>
+                <FieldInput
                   autoCapitalize="words"
-                  className="h-[52px] border border-border bg-transparent ps-14 text-left font-manrope-semibold text-base"
                   placeholder={t("profile.editor.namePlaceholder")}
                   value={name}
                   onChangeText={setName}
                 />
-              </View>
-            </View>
+              </FormField>
+            </FormCard>
 
-            <View className="gap-3">
-              <Text className="font-manrope-semibold text-base text-accent">
-                {t("profile.editor.currency")}
-              </Text>
-              <Pressable
-                accessibilityRole="button"
+            <TrayCard
+              footer={
+                <Text
+                  style={{ fontSize: 12.5 }}
+                  tone="secondary"
+                  variant="caption"
+                >
+                  {t(
+                    isEditing
+                      ? "profile.editor.savedOnDeviceEdit"
+                      : "profile.editor.savedOnDeviceCreate",
+                  )}
+                </Text>
+              }
+              title={t("profile.editor.currency")}
+            >
+              <ListRow
                 accessibilityLabel={
                   currency && currencyDisplayName
                     ? t("profile.editor.mainCurrencyAccessibility", {
@@ -264,56 +276,33 @@ export function UserEditorScreen() {
                       })
                     : t("profile.editor.chooseMainCurrency")
                 }
-                accessibilityState={{
-                  expanded: isCurrencyOpen,
-                  disabled: isSaving,
-                }}
                 disabled={isSaving}
-                className="min-h-[64px] flex-row items-center rounded-2xl border border-border px-4"
+                leading={
+                  currency ? (
+                    <Keycap size={36}>
+                      <Text numberOfLines={1} adjustsFontSizeToFit variant="cardTitle">
+                        {currency.symbol}
+                      </Text>
+                    </Keycap>
+                  ) : undefined
+                }
                 onPress={() => {
                   Keyboard.dismiss();
                   setIsCurrencyOpen(true);
                 }}
-              >
-                {currency ? (
-                  <View className="size-9.5 items-center justify-center rounded-full bg-accent">
-                    <Text
-                      numberOfLines={1}
-                      adjustsFontSizeToFit
-                      className="px-1 font-manrope-bold text-base text-accent-foreground"
-                    >
-                      {currency.symbol}
-                    </Text>
-                  </View>
-                ) : null}
-                <View className={`${currency ? "ms-4" : "ms-1"} flex-1`}>
-                  <Text className="font-manrope-semibold text-base text-foreground">
-                    {currencyDisplayName ?? t("profile.editor.currency")}
-                  </Text>
-                  <Text className="mt-0.5 font-sans text-sm leading-5 text-muted">
-                    {currency?.code ??
-                      t("profile.editor.chooseCurrencyDescription")}
-                  </Text>
-                </View>
-                <FilledIcon name="chevron-right" size={24} tone="muted" />
-              </Pressable>
-              <Text className="font-sans text-sm leading-5 text-muted">
-                {t(
-                  isEditing
-                    ? "profile.editor.savedOnDeviceEdit"
-                    : "profile.editor.savedOnDeviceCreate",
-                )}
-              </Text>
-            </View>
+                subtitle={
+                  currency?.code ??
+                  t("profile.editor.chooseCurrencyDescription")
+                }
+                title={currencyDisplayName ?? t("profile.editor.currency")}
+              />
+            </TrayCard>
 
-            <View className="gap-3">
-              <Text className="font-manrope-semibold text-base text-accent">
-                {t("onboarding.date")}
-              </Text>
-              <View className="gap-2">
-                {DATE_FORMATS.map((format) => (
+            <TrayCard title={t("onboarding.date")}>
+              {DATE_FORMATS.map((format, index) => (
+                <View key={format}>
+                  {index > 0 ? <Hairline inset={14} /> : null}
                   <ChoiceChip
-                    key={format}
                     detail={formatAppDate(DATE_SAMPLE, format)}
                     disabled={isSaving}
                     label={format}
@@ -321,15 +310,12 @@ export function UserEditorScreen() {
                     selected={format === dateFormat}
                     wide
                   />
-                ))}
-              </View>
-            </View>
+                </View>
+              ))}
+            </TrayCard>
 
-            <View className="gap-3">
-              <Text className="font-manrope-semibold text-base text-accent">
-                {t("onboarding.month")}
-              </Text>
-              <View className="flex-row flex-wrap gap-2">
+            <TrayCard title={t("onboarding.month")}>
+              <View className="flex-row flex-wrap gap-2 p-3.5">
                 {MONTH_DAYS.map((day) => (
                   <ChoiceChip
                     key={day}
@@ -340,25 +326,22 @@ export function UserEditorScreen() {
                   />
                 ))}
               </View>
-            </View>
+            </TrayCard>
 
-            <View className="gap-3">
-              <Text className="font-manrope-semibold text-base text-accent">
-                {t("onboarding.week")}
-              </Text>
-              <View className="gap-2">
-                {WEEKDAY_KEYS.map((day, dayIndex) => (
+            <TrayCard title={t("onboarding.week")}>
+              {WEEKDAY_KEYS.map((day, dayIndex) => (
+                <View key={day}>
+                  {dayIndex > 0 ? <Hairline inset={14} /> : null}
                   <ChoiceChip
-                    key={day}
                     disabled={isSaving}
                     label={t(`onboarding.${day}`)}
                     onPress={() => setWeekStartDay(dayIndex)}
                     selected={dayIndex === weekStartDay}
                     wide
                   />
-                ))}
-              </View>
-            </View>
+                </View>
+              ))}
+            </TrayCard>
           </EdgeToEdgeScrollView>
         </EdgeToEdgeLayout>
       </KeyboardAvoidingView>

@@ -1,5 +1,5 @@
 import { Switch as HeroSwitch } from "heroui-native";
-import type { PropsWithChildren, ReactNode, Ref } from "react";
+import { useState, type PropsWithChildren, type ReactNode, type Ref } from "react";
 import {
   Platform,
   Pressable,
@@ -13,12 +13,16 @@ import {
 
 import { useAppLocalization } from "@/localization/localization-provider";
 
-import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
+import { useAppThemeColors } from "@/shared/theme/app-theme";
+import { elevation } from "@/shared/theme/elevation";
+import { fontFamily } from "@/shared/theme/typography";
 import { Text } from "@/shared/ui/app-text";
-import { FilledIcon, type FilledIconName } from "@/shared/ui/filled-icon";
+import { AccentDot } from "@/shared/ui/clerk/controls";
+import { ClerkCard, Keycap } from "@/shared/ui/clerk/surfaces";
+import type { FilledIconName } from "@/shared/ui/filled-icon";
 
-// One visual system for the account form: bordered surface cards like the
-// Home and Accounts tabs, quiet labels, and inputs one step darker than the card.
+// One visual system for every editor: Clerk cards, quiet medium labels, and
+// hairline fields that take the accent while focused.
 export const CONTINUOUS = { borderCurve: "continuous" as const };
 export const TABULAR = { fontVariant: ["tabular-nums" as const] };
 
@@ -26,21 +30,34 @@ export const TABULAR = { fontVariant: ["tabular-nums" as const] };
 export function FieldInput({
   ref,
   style,
+  onFocus,
+  onBlur,
   ...props
 }: TextInputProps & { ref?: Ref<TextInputInstance> }) {
   const theme = useAppThemeColors();
-  const { direction } = useAppLocalization();
+  const { direction, language } = useAppLocalization();
+  const [focused, setFocused] = useState(false);
   return (
     <TextInput
       ref={ref}
-      placeholderTextColor={theme.muted}
+      placeholderTextColor={theme.fieldPlaceholder}
       selectionColor={theme.accent}
       {...props}
+      onFocus={(event) => {
+        setFocused(true);
+        onFocus?.(event);
+      }}
+      onBlur={(event) => {
+        setFocused(false);
+        onBlur?.(event);
+      }}
       style={[
         styles.field,
         {
-          backgroundColor: theme.surfaceSecondary,
+          backgroundColor: theme.fieldBackground,
+          borderColor: focused ? theme.accent : theme.fieldBorder,
           color: theme.foreground,
+          fontFamily: fontFamily(400, language === "he"),
           direction,
           textAlign: direction === "rtl" ? "right" : "left",
           writingDirection: direction,
@@ -56,41 +73,28 @@ export function FormCard({
   title,
   icon,
 }: PropsWithChildren<{ title?: string; icon?: FilledIconName }>) {
-  const theme = useAppThemeColors();
   return (
-    <View
-      className="gap-4 rounded-[24px] border border-border bg-surface p-4"
-      style={CONTINUOUS}
-    >
+    <ClerkCard className="gap-4 p-4">
       {title ? (
-        <View className="flex-row items-center gap-2.5">
-          {icon ? (
-            <View
-              className="size-8 items-center justify-center rounded-xl"
-              style={{
-                backgroundColor: colorWithAlpha(theme.accent, 0.14),
-                ...CONTINUOUS,
-              }}
-            >
-              <FilledIcon name={icon} size={17} tone="accent" />
-            </View>
-          ) : null}
+        <View className="flex-row items-center gap-3">
+          {icon ? <Keycap icon={icon} size={34} /> : null}
           <Text
             accessibilityRole="header"
-            className="min-w-0 flex-1 font-manrope-bold text-[17px] leading-[22px] text-foreground"
+            className="min-w-0 flex-1"
+            variant="heading"
           >
             {title}
           </Text>
         </View>
       ) : null}
       {children}
-    </View>
+    </ClerkCard>
   );
 }
 
 export function FormLabel({ children }: PropsWithChildren) {
   return (
-    <Text className="font-manrope-semibold text-[13px] leading-[18px] text-muted">
+    <Text className="font-manrope-medium text-[13px] leading-[18px] text-foreground">
       {children}
     </Text>
   );
@@ -98,7 +102,7 @@ export function FormLabel({ children }: PropsWithChildren) {
 
 export function FormHelp({ children }: PropsWithChildren) {
   return (
-    <Text className="font-sans text-[12px] leading-[17px] text-muted">
+    <Text className="font-sans text-[12.5px] leading-[17px] text-foreground-secondary">
       {children}
     </Text>
   );
@@ -127,7 +131,7 @@ export function FormDivider() {
   );
 }
 
-/** A large, single-tap choice; selection is shown by fill, not by text. */
+/** A large, single-tap choice; selection is a raised key with an accent ring. */
 export function ChoicePill({
   selected,
   onPress,
@@ -147,22 +151,29 @@ export function ChoicePill({
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ checked: selected }}
       onPress={onPress}
-      className="h-12 flex-row items-center justify-center gap-2 rounded-2xl px-3"
-      style={({ pressed }) => ({
-        minWidth,
-        backgroundColor: selected ? theme.accent : theme.surfaceSecondary,
-        borderWidth: 1.5,
-        borderColor: selected ? theme.accent : "transparent",
-        opacity: pressed ? 0.72 : 1,
-        ...CONTINUOUS,
-      })}
+      className="h-11 flex-row items-center justify-center gap-2 rounded-xl px-3"
+      style={({ pressed }) => [
+        {
+          minWidth,
+          backgroundColor: selected
+            ? theme.isDark
+              ? "#2a2a33"
+              : "#ffffff"
+            : theme.surfaceSecondary,
+          borderWidth: 1.5,
+          borderColor: selected ? theme.accentSolid : theme.border,
+          opacity: pressed ? 0.72 : 1,
+          ...CONTINUOUS,
+        },
+        selected ? elevation("thumb", theme.isDark) : undefined,
+      ]}
     >
       {children}
     </Pressable>
   );
 }
 
-/** Two or three exclusive choices; the chosen one fills with the accent. */
+/** Two or three exclusive choices; the chosen one is a raised thumb. */
 export function FormTabs<Value extends string>({
   value,
   options,
@@ -179,8 +190,13 @@ export function FormTabs<Value extends string>({
     <View
       accessibilityRole="tablist"
       accessibilityLabel={accessibilityLabel}
-      className="flex-row rounded-2xl p-1"
-      style={{ backgroundColor: theme.surfaceSecondary, ...CONTINUOUS }}
+      className="flex-row rounded-xl p-[3px]"
+      style={{
+        backgroundColor: theme.isDark ? "#17171c" : "#eeeef1",
+        borderColor: theme.border,
+        borderWidth: 1,
+        ...CONTINUOUS,
+      }}
     >
       {options.map((option) => {
         const selected = option.value === value;
@@ -190,17 +206,25 @@ export function FormTabs<Value extends string>({
             accessibilityRole="tab"
             accessibilityState={{ selected }}
             onPress={() => onChange(option.value)}
-            className="min-h-11 flex-1 items-center justify-center rounded-xl px-2"
-            style={({ pressed }) => ({
-              backgroundColor: selected ? theme.accent : "transparent",
-              opacity: pressed ? 0.72 : 1,
-              ...CONTINUOUS,
-            })}
+            className="min-h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-[9px] px-2"
+            style={({ pressed }) => [
+              {
+                backgroundColor: selected
+                  ? theme.isDark
+                    ? "#2a2a33"
+                    : "#ffffff"
+                  : "transparent",
+                opacity: pressed ? 0.72 : 1,
+                ...CONTINUOUS,
+              },
+              selected ? elevation("thumb", theme.isDark) : undefined,
+            ]}
           >
+            {selected ? <AccentDot /> : null}
             <Text
               numberOfLines={1}
-              className={`font-manrope-semibold text-[14px] ${
-                selected ? "text-accent-foreground" : "text-foreground"
+              className={`shrink font-manrope-medium text-[13.5px] ${
+                selected ? "text-foreground" : "text-foreground-secondary"
               }`}
             >
               {option.label}
@@ -230,7 +254,6 @@ export function SwitchRow({
   onChange: (value: boolean) => void;
 }) {
   const theme = useAppThemeColors();
-  const color = tone === "danger" ? theme.danger : theme.accent;
   return (
     <Pressable
       accessibilityRole="switch"
@@ -242,17 +265,14 @@ export function SwitchRow({
       className="flex-row items-center gap-3.5"
       style={({ pressed }) => ({ opacity: pressed ? 0.72 : 1 })}
     >
-      <View
-        className="size-10 shrink-0 items-center justify-center rounded-xl"
-        style={{ backgroundColor: colorWithAlpha(color, 0.14), ...CONTINUOUS }}
-      >
-        <FilledIcon name={icon} size={20} color={color} />
-      </View>
+      <Keycap icon={icon} size={36} tone={tone === "danger" ? theme.danger : undefined} />
       <View className="min-w-0 flex-1 gap-0.5">
-        <Text className="font-manrope-semibold text-[15px] leading-[20px] text-foreground">
+        <Text variant="bodyMedium">
           {title}
         </Text>
-        <Text className="font-sans text-[12px] leading-[17px] text-muted">
+        <Text
+          className="font-sans text-[12.5px] leading-[17px] text-foreground-secondary"
+        >
           {description}
         </Text>
       </View>
@@ -266,16 +286,13 @@ export function SwitchRow({
           <HeroSwitch
             isSelected={value}
             isDisabled={disabled}
-            style={{ width: 60, height: 28 }}
-          >
-            <HeroSwitch.Thumb style={{ width: 36, height: 24 }} />
-          </HeroSwitch>
+          />
         ) : (
           <Switch
             value={value}
             disabled={disabled}
-            trackColor={{ false: theme.surfaceTertiary, true: theme.accent }}
-            thumbColor={value ? theme.accentForeground : theme.muted}
+            trackColor={{ false: theme.surfaceTertiary, true: theme.primary }}
+            thumbColor="#ffffff"
           />
         )}
       </View>
@@ -285,11 +302,11 @@ export function SwitchRow({
 
 const styles = StyleSheet.create({
   field: {
-    borderRadius: 16,
     borderCurve: "continuous",
-    fontFamily: "Huninn_400Regular",
-    fontSize: 16,
-    height: 56,
-    paddingHorizontal: 16,
+    borderRadius: 10,
+    borderWidth: 1,
+    fontSize: 15.5,
+    height: 48,
+    paddingHorizontal: 14,
   },
 });

@@ -1,14 +1,13 @@
 import { BottomSafeAreaGradient } from "@/shared/ui/safe-area-gradients";
-import { BlurView } from "expo-blur";
+import { LinearGradient } from "expo-linear-gradient";
 import {
   useCallback,
   useEffect,
   useRef,
   useState,
-  type RefObject,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, View, type ViewInstance } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import Animated, {
   Easing,
   runOnJS,
@@ -21,7 +20,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { haptics } from "@/shared/lib/haptics";
 import { Text } from "@/shared/ui/app-text";
 import { FilledIcon, type FilledIconName } from "@/shared/ui/filled-icon";
-import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
+import { bevel, useAppThemeColors } from "@/shared/theme/app-theme";
+import { CHARCOAL_BEVEL } from "@/shared/theme/clerk-palette";
+import { elevation } from "@/shared/theme/elevation";
+import { BevelFill } from "@/shared/ui/clerk/button";
 import {
   SlidingIndicator,
   useIndicatorFrames,
@@ -32,7 +34,6 @@ import type { TabId } from "./types";
 
 type BottomNavigationProps = {
   activeItem: TabId;
-  blurTarget: RefObject<ViewInstance | null>;
   onChange: (item: TabId) => void;
   onActionPress: (item: TabId) => void;
 };
@@ -46,7 +47,6 @@ const actionIcons = {
 
 export function BottomNavigation({
   activeItem,
-  blurTarget,
   onChange,
   onActionPress,
 }: BottomNavigationProps) {
@@ -60,6 +60,7 @@ export function BottomNavigation({
     useState<TabId>(activeItem);
   const targetActionItem = useRef(activeItem);
   const actionIcon = actionIcons[displayedActionItem];
+  const actionStops = colors.isDark ? bevel(colors.primary) : CHARCOAL_BEVEL;
   const tabLabels: Record<TabId, string> = {
     home: t("navigation.tabs.home"),
     accounts: t("navigation.tabs.accounts"),
@@ -129,32 +130,36 @@ export function BottomNavigation({
     <>
       <BottomSafeAreaGradient fadeHeight={128} />
 
-      <View style={[styles.dock, { bottom: Math.max(insets.bottom, 10) }]}>
+      <View
+        pointerEvents="box-none"
+        style={[styles.dock, { bottom: Math.max(insets.bottom, 10) }]}
+      >
         <View
           style={[
             styles.navigationPill,
-            {
-              backgroundColor: colorWithAlpha(colors.surface, 0.78),
-              borderColor: colors.border,
-            },
+            { backgroundColor: colors.isDark ? "#1c1c22" : "#ffffff" },
+            elevation("popover", colors.isDark),
           ]}
         >
-          <BlurView
-            blurMethod="dimezisBlurViewSdk31Plus"
-            blurReductionFactor={3}
-            blurTarget={blurTarget}
-            intensity={36}
-            pointerEvents="none"
-            style={StyleSheet.absoluteFill}
-            tint={colors.isDark ? "dark" : "light"}
-          />
+          {colors.isDark ? (
+            <LinearGradient
+              colors={["rgba(255,255,255,0.06)", "rgba(255,255,255,0)"]}
+              pointerEvents="none"
+              style={StyleSheet.absoluteFill}
+            />
+          ) : null}
 
           <View accessibilityRole="tablist" style={styles.tabsTrack}>
             <SlidingIndicator
               frame={tabFrames[activeItem]}
               style={[
                 styles.activeIndicator,
-                { backgroundColor: colorWithAlpha(colors.foreground, 0.14) },
+                {
+                  backgroundColor: colors.isDark ? "#2a2a34" : "#f2f2f5",
+                  borderColor: colors.isDark
+                    ? "rgba(255,255,255,0.08)"
+                    : "rgba(19,19,22,0.06)",
+                },
               ]}
             />
 
@@ -176,20 +181,18 @@ export function BottomNavigation({
                   ]}
                 >
                   <FilledIcon
-                    color={isActive ? colors.accent : colors.foreground}
+                    color={isActive ? colors.foreground : colors.muted}
                     name={item.icon}
-                    size={24}
-                    weight={
-                      item.id === "reports" || item.id === "search" ? 600 : 400
-                    }
+                    size={20}
+                    weight={isActive ? 600 : 400}
                   />
                   <Text
                     allowFontScaling={false}
-                    className="font-manrope-bold"
+                    className={isActive ? "font-semibold" : "font-medium"}
                     numberOfLines={1}
                     style={[
                       styles.label,
-                      { color: isActive ? colors.accent : colors.foreground },
+                      { color: isActive ? colors.foreground : colors.muted },
                     ]}
                   >
                     {tabLabels[item.id]}
@@ -209,21 +212,22 @@ export function BottomNavigation({
           }}
           style={({ pressed }) => [
             styles.actionButton,
-            { backgroundColor: colors.accent },
-            pressed && styles.pressed,
+            {
+              backgroundColor: actionStops[1],
+              transform: [{ scale: pressed ? 0.94 : 1 }],
+            },
+            elevation("dockAction", colors.isDark),
           ]}
         >
+          <View pointerEvents="none" style={styles.actionFill}>
+            <BevelFill stops={actionStops} />
+          </View>
           <Animated.View style={[styles.actionIcon, actionIconStyle]}>
             <FilledIcon
-              color={colors.accentForeground}
+              color="#ffffff"
               name={actionIcon}
-              size={29}
-              weight={
-                displayedActionItem === "home" ||
-                displayedActionItem === "search"
-                  ? 600
-                  : 400
-              }
+              size={23}
+              weight={600}
             />
           </Animated.View>
         </Pressable>
@@ -236,52 +240,59 @@ const styles = StyleSheet.create({
   dock: {
     alignItems: "center",
     flexDirection: "row",
-    gap: 8,
+    gap: 10,
     left: 0,
-    paddingHorizontal: 12,
+    paddingHorizontal: 16,
     position: "absolute",
     right: 0,
     zIndex: 20,
   },
   navigationPill: {
     alignItems: "stretch",
-    backgroundColor: "transparent",
-    borderRadius: 30,
-    borderWidth: 1,
+    borderCurve: "continuous",
+    borderRadius: 20,
     flex: 1,
     flexDirection: "row",
-    height: 58,
+    height: 62,
     overflow: "hidden",
   },
   tabsTrack: {
     flex: 1,
     flexDirection: "row",
-    margin: 3,
+    margin: 5,
   },
   tab: {
     alignItems: "center",
-    borderRadius: 26,
+    borderRadius: 15,
     flex: 1,
-    gap: 1,
+    gap: 3,
     justifyContent: "center",
     minWidth: 0,
   },
   activeIndicator: {
-    borderRadius: 26,
+    borderCurve: "continuous",
+    borderRadius: 15,
+    borderWidth: 1,
   },
   label: {
     fontSize: 10.5,
-    lineHeight: 14,
+    lineHeight: 13,
     textAlign: "center",
     width: "100%",
   },
   actionButton: {
     alignItems: "center",
-    borderRadius: 29,
-    height: 58,
+    borderCurve: "continuous",
+    borderRadius: 20,
+    height: 62,
     justifyContent: "center",
+    width: 62,
+  },
+  actionFill: {
+    ...StyleSheet.absoluteFill,
+    borderCurve: "continuous",
+    borderRadius: 20,
     overflow: "hidden",
-    width: 58,
   },
   actionIcon: {
     alignItems: "center",

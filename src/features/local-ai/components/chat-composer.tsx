@@ -7,8 +7,11 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { useAppThemeColors } from "@/shared/theme/app-theme";
+import { elevation } from "@/shared/theme/elevation";
 import { Text } from "@/shared/ui/app-text";
 import { ChatGPTLogo } from "@/shared/ui/chatgpt-logo";
+import { BevelFill, primaryFill } from "@/shared/ui/clerk/button";
+import { IconKey } from "@/shared/ui/clerk/controls";
 import { FilledIcon } from "@/shared/ui/filled-icon";
 import { GeminiLogo } from "@/shared/ui/gemini-logo";
 
@@ -126,6 +129,8 @@ export function ChatComposer({
 }) {
   const { t } = useTranslation();
   const colors = useAppThemeColors();
+  const send = primaryFill(colors);
+  const keyFill = colors.isDark ? "#26262e" : "#ffffff";
   const floating = useAnimatedStyle(() => ({
     transform: [
       {
@@ -164,14 +169,15 @@ export function ChatComposer({
       ]}
     >
       <View
-        className="rounded-[28px] border border-border bg-surface px-2 pb-2 pt-1"
-        style={{
-          shadowColor: "#000",
-          shadowOpacity: 0.35,
-          shadowRadius: 18,
-          shadowOffset: { width: 0, height: 6 },
-          elevation: 12,
-        }}
+        className="px-2 pb-2 pt-1"
+        style={[
+          {
+            borderRadius: 18,
+            borderCurve: "continuous",
+            backgroundColor: colors.surface,
+          },
+          elevation("popover", colors.isDark),
+        ]}
       >
         {recording || processing ? (
           recording ? (
@@ -183,13 +189,12 @@ export function ChatComposer({
                 limit: clock(maxSeconds),
               })}
             >
-              <View className="size-2.5 rounded-full bg-danger" />
+              <View className="size-2.5 rounded-full" style={{ backgroundColor: colors.dangerSolid }} />
               <SoundWave levels={levels} bars={WAVE_BARS} />
               <Text
-                className="font-manrope-semibold text-[15px]"
+                variant="mono"
                 style={{
                   color: nearLimit ? colors.danger : colors.foreground,
-                  fontVariant: ["tabular-nums"],
                 }}
               >
                 {`${clock(elapsed)} / ${clock(maxSeconds)}`}
@@ -198,7 +203,7 @@ export function ChatComposer({
           ) : (
             <View className="min-h-11 flex-row items-center gap-3 px-3 py-2.5">
               <ActivityIndicator size="small" />
-              <Text className="flex-1 text-base text-foreground">
+              <Text className="flex-1" variant="body">
                 {voice.type === "transcribing"
                   ? t("localAI.transcribing")
                   : t("localAI.preparingAudio")}
@@ -221,7 +226,7 @@ export function ChatComposer({
             }}
             multiline
             editable={ready && !busy}
-            className="max-h-32 min-h-11 px-3 py-2.5 text-base text-foreground"
+            className="max-h-32 min-h-11 px-3 py-2.5 font-sans text-[15px] text-foreground"
             placeholderTextColor={colors.muted}
             cursorColor={colors.accent}
             selectionColor={colors.accent}
@@ -236,13 +241,17 @@ export function ChatComposer({
               onPress={onOpenCommands}
               disabled={!ready || busy || processing}
               hitSlop={6}
-              className="h-9 min-w-9 flex-row items-center justify-center rounded-full border border-border px-2.5"
-              style={{ opacity: !ready || busy || processing ? 0.45 : 1 }}
+              className="size-9 items-center justify-center"
+              style={[
+                {
+                  borderRadius: 9,
+                  backgroundColor: keyFill,
+                  opacity: !ready || busy || processing ? 0.45 : 1,
+                },
+                elevation("secondary", colors.isDark),
+              ]}
             >
-              <Text
-                className="font-manrope-bold text-[17px] text-foreground"
-                style={{ lineHeight: 20 }}
-              >
+              <Text style={{ fontSize: 15, lineHeight: 20 }} variant="mono">
                 /
               </Text>
             </Pressable>
@@ -253,12 +262,17 @@ export function ChatComposer({
               accessibilityLabel={t("localAI.selectModel")}
               onPress={onOpenModels}
               disabled={busy || processing}
-              className="min-h-9 max-w-[52%] flex-row items-center justify-center gap-1.5 rounded-full border border-border ps-2 pe-3"
+              className="min-h-9 max-w-[52%] flex-row items-center justify-center gap-1.5 ps-2.5 pe-3"
+              style={[
+                { borderRadius: 9, backgroundColor: keyFill },
+                elevation("secondary", colors.isDark),
+              ]}
             >
               {provider === "chatgpt" ? <ChatGPTLogo size={16} /> : <GeminiLogo size={16} />}
               <Text
                 numberOfLines={1}
-                className="shrink text-xs font-manrope-semibold text-foreground"
+                className="shrink"
+                variant="chip"
               >
                 {modelName}
               </Text>
@@ -267,23 +281,23 @@ export function ChatComposer({
           <View className="flex-1" />
           {recording ? (
             <>
-              <Pressable
-                accessibilityRole="button"
+              <IconKey
                 accessibilityLabel={t("localAI.cancelRecording")}
+                icon="close"
                 onPress={onCancelRecording}
-                hitSlop={6}
-                className="size-10 items-center justify-center rounded-full bg-surface-secondary"
-              >
-                <FilledIcon name="close" size={20} />
-              </Pressable>
+              />
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={t("localAI.stopRecording")}
                 onPress={onStopRecording}
                 hitSlop={6}
-                className="size-10 items-center justify-center rounded-full bg-danger"
+                className="size-10 items-center justify-center"
+                style={{
+                  borderRadius: 10,
+                  backgroundColor: colors.dangerSolid,
+                }}
               >
-                <FilledIcon name="stop" size={18} color={colors.background} />
+                <FilledIcon name="stop" size={16} color="#ffffff" weight={600} />
               </Pressable>
             </>
           ) : (
@@ -301,7 +315,7 @@ export function ChatComposer({
                 className="size-10 items-center justify-center rounded-full"
                 style={{ opacity: micDisabled ? 0.4 : 1 }}
               >
-                <FilledIcon name="mic-bold" size={22} />
+                <FilledIcon name="mic-bold" size={20} />
               </Pressable>
               <Pressable
                 accessibilityRole="button"
@@ -309,15 +323,27 @@ export function ChatComposer({
                 onPress={onSend}
                 disabled={!canSend}
                 hitSlop={6}
-                className="size-10 items-center justify-center rounded-full"
-                style={{
-                  backgroundColor: canSend ? colors.foreground : colors.border,
-                }}
+                className="size-10 items-center justify-center overflow-hidden"
+                style={[
+                  { borderRadius: 10 },
+                  canSend
+                    ? send.style
+                    : { backgroundColor: colors.surfaceTertiary },
+                ]}
               >
+                {canSend ? (
+                  <View
+                    className="absolute inset-0 overflow-hidden"
+                    style={{ borderRadius: 10 }}
+                  >
+                    <BevelFill stops={send.stops} />
+                  </View>
+                ) : null}
                 <FilledIcon
                   name="arrow-upward"
-                  size={22}
-                  color={canSend ? colors.background : colors.muted}
+                  size={19}
+                  color={canSend ? "#ffffff" : colors.muted}
+                  weight={600}
                 />
               </Pressable>
             </>

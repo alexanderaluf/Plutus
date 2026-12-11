@@ -32,7 +32,18 @@ import {
   EdgeToEdgeLayout,
 } from "@/shared/ui/edge-to-edge-layout";
 import { haptics } from "@/shared/lib/haptics";
-import { FilledIcon } from "@/shared/ui/filled-icon";
+import { useAppThemeColors } from "@/shared/theme/app-theme";
+import { elevation } from "@/shared/theme/elevation";
+import { ActionButton, BevelFill, primaryFill } from "@/shared/ui/clerk/button";
+import { IconKey, MetricBar } from "@/shared/ui/clerk/controls";
+import { SheetGroup } from "@/shared/ui/clerk/sheet";
+import {
+  ClerkCard,
+  ClerkShellCard,
+  Keycap,
+  PageIntro,
+  SectionLabel,
+} from "@/shared/ui/clerk/surfaces";
 import { BottomSafeAreaGradient } from "@/shared/ui/safe-area-gradients";
 import { Text } from "@/shared/ui/app-text";
 import nativeAI from "../../../modules/plutus-local-ai/src/PlutusLocalAIModule";
@@ -71,6 +82,7 @@ import {
 import { LeaveChatDialog } from "./components/leave-chat-dialog";
 import { ChatHistorySheet } from "./components/chat-history-sheet";
 import { ModelSelector } from "./components/model-selector";
+import { GeminiLogo } from "@/shared/ui/gemini-logo";
 import { EntranceView } from "@/shared/ui/page-entrance";
 import { ChatGPTConnectionCard } from "./components/chatgpt-connection-card";
 import { createChatGPTModel, chatGPTErrorCode } from "./chatgpt-service";
@@ -173,7 +185,7 @@ function AssistantMessage({
     };
   }, [mentions, data, onTransaction, router]);
   return (
-    <View className="w-full rounded-3xl rounded-es-lg bg-surface px-4 py-3.5">
+    <View className="w-full px-1 py-1">
       <MentionContext.Provider value={resolver}>
         <TypewriterMarkdown
           text={message.text}
@@ -182,6 +194,31 @@ function AssistantMessage({
           onDone={onDone}
         />
       </MentionContext.Provider>
+    </View>
+  );
+}
+
+/** The person's question: a Clerk beveled bubble, charcoal or accent. */
+function UserBubble({ text }: { text: string }) {
+  const theme = useAppThemeColors();
+  const fill = primaryFill(theme);
+  return (
+    <View
+      collapsable={false}
+      className="max-w-[85%]"
+      style={[{ borderRadius: 16, borderEndEndRadius: 5 }, fill.style]}
+    >
+      <View
+        className="px-4 py-2.5"
+        style={{
+          borderRadius: 16,
+          borderEndEndRadius: 5,
+          overflow: "hidden",
+        }}
+      >
+        <BevelFill stops={fill.stops} />
+        <DirectionalText text={text} className="text-[15px] leading-6 text-white" />
+      </View>
     </View>
   );
 }
@@ -261,6 +298,7 @@ export function LocalAIScreen() {
 
 function LocalAIChatScreen() {
   const { t, i18n } = useTranslation();
+  const theme = useAppThemeColors();
   const router = useRouter();
   const { document, updateDocument, removeRecord } = useLocalData();
   const [compatibility, setCompatibility] =
@@ -807,42 +845,37 @@ function LocalAIChatScreen() {
     <EdgeToEdgeLayout
       header={
         <View className="flex-row items-center gap-3 px-4 py-2">
-          <Pressable
-            accessibilityRole="button"
+          <IconKey
             accessibilityLabel={t("common.back")}
+            icon="arrow-left"
             onPress={requestExit}
+          />
+          <Text
+            accessibilityRole="header"
+            className="min-w-0 flex-1"
+            numberOfLines={1}
+            style={{ fontSize: 20, lineHeight: 26 }}
+            variant="heading"
           >
-            <FilledIcon name="arrow-left" size={24} />
-          </Pressable>
-          <Text className="font-manrope-bold text-xl text-foreground">
             {t("localAI.title")}
           </Text>
-          <View className="flex-1" />
           {cloudSelected && (
-            <Pressable
-              accessibilityRole="button"
+            <IconKey
               accessibilityLabel={t("localAI.history.title")}
               disabled={busy}
+              icon="history"
               onPress={() => {
                 Keyboard.dismiss();
                 setHistoryOpen(true);
               }}
-              className="size-10 items-center justify-center rounded-full bg-surface-secondary"
-              style={{ opacity: busy ? 0.45 : 1 }}
-            >
-              <FilledIcon name="history" size={22} />
-            </Pressable>
+            />
           )}
-          <Pressable
-            accessibilityRole="button"
+          <IconKey
             accessibilityLabel={t("localAI.newChat")}
             disabled={busy}
+            icon="new-chat"
             onPress={() => void newChat()}
-            className="size-10 items-center justify-center rounded-full bg-surface-secondary"
-            style={{ opacity: busy ? 0.45 : 1 }}
-          >
-            <FilledIcon name="new-chat" size={22} />
-          </Pressable>
+          />
         </View>
       }
       bottomFade={!nativeAI}
@@ -890,22 +923,27 @@ function LocalAIChatScreen() {
             >
               {/* Introduces the private model only until the first chat message. */}
               {!cloudSelected && !document._local.aiFirstChatAt && (
-                <EntranceView slot={0} className="rounded-3xl bg-surface p-4">
-                  <Text className="font-manrope-semibold text-base text-foreground">
-                    {t("localAI.privacyTitle")}
-                  </Text>
-                  <Text className="mt-1 font-sans text-sm leading-5 text-muted">
-                    {t("localAI.privacyDescription")}
-                  </Text>
+                <EntranceView slot={0}>
+                  <ClerkCard className="flex-row items-start gap-3 p-4">
+                    <Keycap icon="shield-check" />
+                    <View className="min-w-0 flex-1 gap-1">
+                      <Text variant="cardTitle">
+                        {t("localAI.privacyTitle")}
+                      </Text>
+                      <Text tone="secondary" variant="caption">
+                        {t("localAI.privacyDescription")}
+                      </Text>
+                    </View>
+                  </ClerkCard>
                 </EntranceView>
               )}
               {chatgpt.hydrated && !cloudSelected && (!chatgpt.connected || !installed) && (
                 <EntranceView slot={1} className="gap-3">
                   {!Object.values(download.states).some((state) => state?.status === "installed") && (
-                    <View className="gap-1 px-1">
-                      <Text className="font-manrope-bold text-lg text-foreground">{t("localAI.settings.choose")}</Text>
-                      <Text className="leading-5 text-muted">{t("localAI.settings.chooseDescription")}</Text>
-                    </View>
+                    <PageIntro
+                      title={t("localAI.settings.choose")}
+                      description={t("localAI.settings.chooseDescription")}
+                    />
                   )}
                   <ChatGPTConnectionCard busy={busy} onSelect={selectChatGPT} />
                 </EntranceView>
@@ -913,67 +951,88 @@ function LocalAIChatScreen() {
               {!chatgpt.hydrated || (!cloudSelected && compatibility === null) ? (
                 <ActivityIndicator />
               ) : !cloudSelected && incompatibilityReasons.length > 0 ? (
-                <EntranceView slot={2} className="rounded-3xl bg-surface p-5">
-                  <Text className="font-manrope-semibold text-foreground">
-                    {t("localAI.deviceUnsupported")}
-                  </Text>
-                  {incompatibilityReasons.map((reason) => (
-                    <Text key={reason} className="mt-2 text-muted">
-                      {t(`localAI.reasons.${reason}`)}
-                    </Text>
-                  ))}
+                <EntranceView slot={2}>
+                  <ClerkCard className="flex-row items-start gap-3 p-4">
+                    <Keycap icon="warning" tone={theme.warning} />
+                    <View className="min-w-0 flex-1 gap-1.5">
+                      <Text variant="cardTitle">
+                        {t("localAI.deviceUnsupported")}
+                      </Text>
+                      {incompatibilityReasons.map((reason) => (
+                        <Text key={reason} tone="secondary" variant="caption">
+                          {t(`localAI.reasons.${reason}`)}
+                        </Text>
+                      ))}
+                    </View>
+                  </ClerkCard>
                 </EntranceView>
               ) : !cloudSelected && (!nativeAI || compatibility?.isExpoGo) ? (
-                <EntranceView slot={2} className="rounded-3xl bg-surface p-5">
-                  <Text className="font-manrope-semibold text-foreground">
-                    {t("localAI.deviceSupported")}
-                  </Text>
-                  <Text className="mt-2 text-muted">
-                    {t("localAI.expoGoUnavailable")}
-                  </Text>
+                <EntranceView slot={2}>
+                  <ClerkCard className="gap-1.5 p-4">
+                    <Text variant="cardTitle">
+                      {t("localAI.deviceSupported")}
+                    </Text>
+                    <Text tone="secondary" variant="caption">
+                      {t("localAI.expoGoUnavailable")}
+                    </Text>
+                  </ClerkCard>
                 </EntranceView>
               ) : !cloudSelected && !installed ? (
-                <EntranceView slot={2} className="gap-3 rounded-3xl bg-surface p-5">
-                  <Text className="font-manrope-semibold text-foreground">
-                    {t("localAI.deviceSupported")}
-                  </Text>
-                  <Text className="text-muted">
-                    {t("localAI.modelRequirements", {
-                      size: (model.sizeBytes / 1_000_000_000).toFixed(1),
-                    })}
-                  </Text>
-                  <Pressable
-                    accessibilityRole="button"
-                    disabled={!download.state || download.active}
-                    onPress={() =>
-                      void startModelDownload(modelKey).catch((cause) =>
-                        setError(String(cause)),
-                      )
+                <EntranceView slot={2}>
+                  <ClerkShellCard
+                    innerClassName="gap-3 p-4"
+                    footer={
+                      download.active ? (
+                        <Text tone="secondary" variant="caption">
+                          {t("localAI.backgroundDownload")}
+                        </Text>
+                      ) : undefined
                     }
-                    className="items-center rounded-2xl bg-accent p-3"
                   >
-                    <Text className="font-manrope-bold text-background">
-                      {download.state?.status === "downloading"
-                        ? `${t("localAI.downloading")} ${Math.round(download.progress * 100)}%`
-                        : download.state?.status === "paused"
-                          ? `${t("localAI.downloadPaused")} ${Math.round(download.progress * 100)}%`
-                          : download.state?.status === "verifying"
-                            ? t("localAI.verifying")
-                            : download.state?.status === "failed"
-                              ? t("localAI.retryDownload")
-                              : t("localAI.download")}
+                    <View className="flex-row items-center gap-3">
+                      <Keycap size={42}>
+                        <GeminiLogo size={22} />
+                      </Keycap>
+                      <View className="min-w-0 flex-1 gap-0.5">
+                        <Text variant="cardTitle">
+                          {t("localAI.deviceSupported")}
+                        </Text>
+                        <Text tone="secondary" variant="monoSm">
+                          {model.name}
+                        </Text>
+                      </View>
+                    </View>
+                    <Text tone="secondary" variant="caption">
+                      {t("localAI.modelRequirements", {
+                        size: (model.sizeBytes / 1_000_000_000).toFixed(1),
+                      })}
                     </Text>
-                  </Pressable>
-                  {download.active && (
-                    <Text className="text-sm text-muted">
-                      {t("localAI.backgroundDownload")}
-                    </Text>
-                  )}
-                  {!!download.error && (
-                    <Text className="text-sm text-danger">
-                      {download.error}
-                    </Text>
-                  )}
+                    {download.active && <MetricBar value={download.progress} />}
+                    <ActionButton
+                      disabled={!download.state || download.active}
+                      label={
+                        download.state?.status === "downloading"
+                          ? `${t("localAI.downloading")} ${Math.round(download.progress * 100)}%`
+                          : download.state?.status === "paused"
+                            ? `${t("localAI.downloadPaused")} ${Math.round(download.progress * 100)}%`
+                            : download.state?.status === "verifying"
+                              ? t("localAI.verifying")
+                              : download.state?.status === "failed"
+                                ? t("localAI.retryDownload")
+                                : t("localAI.download")
+                      }
+                      onPress={() =>
+                        void startModelDownload(modelKey).catch((cause) =>
+                          setError(String(cause)),
+                        )
+                      }
+                    />
+                    {!!download.error && (
+                      <Text tone="danger" variant="caption">
+                        {download.error}
+                      </Text>
+                    )}
+                  </ClerkShellCard>
                 </EntranceView>
               ) : (
                 <>
@@ -983,19 +1042,21 @@ function LocalAIChatScreen() {
                     />
                   )}
                   {!cloudSelected && engine.status === "failed" && (
-                    <Pressable
-                      accessibilityRole="button"
+                    <ActionButton
+                      label={t("localAI.retry")}
                       onPress={engine.retry}
-                      className="items-center rounded-2xl bg-surface p-3"
-                    >
-                      <Text className="text-foreground">
-                        {t("localAI.retry")}
-                      </Text>
-                    </Pressable>
+                      size="md"
+                      variant="secondary"
+                    />
                   )}
                   {messages.length === 0 && (
-                    <EntranceView slot={2} className="gap-3 py-4">
-                      <Text className="px-3 text-center text-muted">
+                    <EntranceView slot={2} className="items-center gap-4 py-6">
+                      <Keycap size={52} iconSize={24} icon="smart-toy" tone={theme.accent} />
+                      <Text
+                        className="px-3 text-center"
+                        tone="secondary"
+                        variant="body"
+                      >
                         {t("localAI.chatWelcome")}
                       </Text>
                       <View className="flex-row flex-wrap justify-center gap-2">
@@ -1007,10 +1068,13 @@ function LocalAIChatScreen() {
                             onPress={() =>
                               void send(t(`localAI.suggestions.${key}`))
                             }
-                            className="rounded-full border border-border bg-surface px-4 py-2"
-                            style={{ opacity: ready ? 1 : 0.5 }}
+                            className="justify-center rounded-full bg-surface px-3.5"
+                            style={[
+                              { minHeight: 38, opacity: ready ? 1 : 0.5 },
+                              elevation("secondary", theme.isDark),
+                            ]}
                           >
-                            <Text className="text-sm text-foreground">
+                            <Text variant="chip" style={{ fontSize: 13 }}>
                               {t(`localAI.suggestions.${key}`)}
                             </Text>
                           </Pressable>
@@ -1024,12 +1088,7 @@ function LocalAIChatScreen() {
                       className={`gap-2 ${message.role === "user" ? "items-end" : "items-start"}`}
                     >
                       {message.role === "user" ? (
-                        <View className="max-w-[85%] rounded-3xl rounded-ee-lg bg-accent px-4 py-3">
-                          <DirectionalText
-                            text={message.text}
-                            className="text-[15px] leading-6 text-background"
-                          />
-                        </View>
+                        <UserBubble text={message.text} />
                       ) : (
                         <AssistantMessage
                           message={message}
@@ -1051,9 +1110,9 @@ function LocalAIChatScreen() {
                           !MENTION_USE.test(message.text)) && (
                           <View className="w-full gap-2">
                             {message.mentions && (
-                              <Text className="px-1 pt-1 text-[12px] font-manrope-semibold uppercase tracking-widest text-muted">
+                              <SectionLabel>
                                 {t("localAI.relatedRecords")}
-                              </Text>
+                              </SectionLabel>
                             )}
                             <ChatCards
                               cards={
@@ -1073,17 +1132,28 @@ function LocalAIChatScreen() {
                 </>
               )}
               {!!(error || engine.error || engine.memoryLimited) && (
-                <Text className="rounded-2xl bg-surface p-3 text-danger">
-                  {error ||
-                    (engine.memoryLimited
-                      ? t("localAI.memoryUnavailable")
-                      : engine.error)}
-                </Text>
+                <SheetGroup tone="danger" style={{ padding: 12 }}>
+                  <Text tone="danger" variant="caption">
+                    {error ||
+                      (engine.memoryLimited
+                        ? t("localAI.memoryUnavailable")
+                        : engine.error)}
+                  </Text>
+                </SheetGroup>
               )}
-              {cloudSelected && !!chatgpt.errorMessage && <Text accessibilityRole="alert" className="rounded-2xl bg-surface p-3 text-danger">{chatgpt.errorMessage}</Text>}
-              {cloudSelected && /usage_limit_exceeded/.test(chatgpt.error) && <Pressable accessibilityRole="link" onPress={chatgpt.manageUsage} className="min-h-12 items-center justify-center rounded-2xl bg-accent">
-                <Text className="font-manrope-bold text-background">{t("localAI.chatgpt.manageUsage")}</Text>
-              </Pressable>}
+              {cloudSelected && !!chatgpt.errorMessage && (
+                <SheetGroup tone="danger" style={{ padding: 12 }}>
+                  <Text accessibilityRole="alert" tone="danger" variant="caption">
+                    {chatgpt.errorMessage}
+                  </Text>
+                </SheetGroup>
+              )}
+              {cloudSelected && /usage_limit_exceeded/.test(chatgpt.error) && (
+                <ActionButton
+                  label={t("localAI.chatgpt.manageUsage")}
+                  onPress={chatgpt.manageUsage}
+                />
+              )}
               {!!nativeAI && (
                 <KeyboardSpacer
                   keyboard={keyboard}

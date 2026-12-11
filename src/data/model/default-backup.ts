@@ -35,7 +35,7 @@ export function createDefaultBackup(): BackupDocument {
       selectedProfileId: null,
       appLanguage: "en",
       themeMode: "system",
-      accentColor: "cyan",
+      accentColor: "violet",
       attachments: [],
       cloudProvider: null,
       onboardingCompletedAt: null,

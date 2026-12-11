@@ -1,10 +1,10 @@
 import { AppAlert } from "@/shared/ui/app-alert";
 import { haptics } from "@/shared/lib/haptics";
-import { Button } from "heroui-native";
+import { Button } from "@/shared/ui/clerk/button";
 import type { TFunction } from "i18next";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import { Text } from "@/shared/ui/app-text";
 
@@ -24,6 +24,13 @@ import { useLocalData } from "@/data/local-data-provider";
 import { getDocumentWindowState } from "@/data/database/month-index";
 import { BACKUP_COLLECTION_KEYS } from "@/data/model/backup-document";
 import { cloneBackupDocument } from "@/data/model/normalize-backup";
+import { ListRow } from "@/shared/ui/clerk/controls";
+import {
+  ClerkCard,
+  Hairline,
+  Keycap,
+  TrayCard,
+} from "@/shared/ui/clerk/surfaces";
 import { FilledIcon, type FilledIconName } from "@/shared/ui/filled-icon";
 
 type FormatOptionProps = {
@@ -46,37 +53,14 @@ function FormatOption({
   onSelect,
 }: FormatOptionProps) {
   return (
-    <Pressable
-      accessibilityRole="radio"
-      accessibilityState={{ checked: isSelected, disabled: isDisabled }}
+    <ListRow
       disabled={isDisabled}
-      className={`min-h-[82px] flex-row items-center rounded-lg border px-4 py-3 ${
-        isSelected
-          ? "border-accent bg-accent/10"
-          : "border-border bg-surface-secondary"
-      }`}
+      icon={icon}
       onPress={() => onSelect(format)}
-      style={({ pressed }) => ({ opacity: pressed ? 0.72 : 1 })}
-    >
-      <FilledIcon name={icon} size={21} tone="accent" />
-      <View className="ms-3 flex-1 items-start">
-        <Text className="font-manrope-semibold text-sm text-foreground">
-          {label}
-        </Text>
-        <Text className="mt-0.5 font-sans text-[11px] text-muted">
-          {description}
-        </Text>
-      </View>
-      <View
-        className={`size-5 items-center justify-center rounded-full border ${
-          isSelected ? "border-accent bg-accent" : "border-muted"
-        }`}
-      >
-        {isSelected ? (
-          <FilledIcon name="check" size={14} tone="accent-foreground" />
-        ) : null}
-      </View>
-    </Pressable>
+      selected={isSelected}
+      subtitle={description}
+      title={label}
+    />
   );
 }
 
@@ -191,52 +175,58 @@ export function BackupManagement() {
 
   return (
     <View className="gap-4">
-      <View className="flex-row items-center justify-between rounded-lg border border-border bg-surface-secondary px-4 py-3">
-        <Text className="font-sans text-[11px] text-muted">
-          {t("backup.localRecords", {
-            count: recordCount,
-            formattedCount: numberFormatter.format(recordCount),
-          })}
-        </Text>
-        <Text className="font-sans text-[11px] text-muted">
-          {t("backup.attachments", {
-            count: document._local.attachments.length,
-            formattedCount: numberFormatter.format(
-              document._local.attachments.length,
-            ),
-          })}
-        </Text>
-      </View>
-
-      <View accessibilityRole="radiogroup" className="gap-2">
-        <FormatOption
-          description={t("backup.actions.exportZipDescription")}
-          format="zip"
-          icon="folder-zip"
-          isDisabled={isBusy}
-          isSelected={selectedFormat === "zip"}
-          label={t("backup.formats.zip")}
-          onSelect={setSelectedFormat}
-        />
-        <FormatOption
-          description={t("backup.actions.exportJsonDescription")}
-          format="json"
-          icon="code-json"
-          isDisabled={isBusy}
-          isSelected={selectedFormat === "json"}
-          label={t("backup.formats.json")}
-          onSelect={setSelectedFormat}
-        />
-        <FormatOption
-          description={t("backup.actions.exportCsvDescription")}
-          format="csv"
-          icon="file-delimited"
-          isDisabled={isBusy}
-          isSelected={selectedFormat === "csv"}
-          label={t("backup.formats.csv")}
-          onSelect={setSelectedFormat}
-        />
-      </View>
+      <TrayCard
+        footer={
+          <View className="flex-row flex-wrap items-center justify-between gap-2">
+            <Text tone="secondary" variant="monoSm">
+              {t("backup.localRecords", {
+                count: recordCount,
+                formattedCount: numberFormatter.format(recordCount),
+              })}
+            </Text>
+            <Text tone="secondary" variant="monoSm">
+              {t("backup.attachments", {
+                count: document._local.attachments.length,
+                formattedCount: numberFormatter.format(
+                  document._local.attachments.length,
+                ),
+              })}
+            </Text>
+          </View>
+        }
+      >
+        <View accessibilityRole="radiogroup">
+          <FormatOption
+            description={t("backup.actions.exportZipDescription")}
+            format="zip"
+            icon="folder-zip"
+            isDisabled={isBusy}
+            isSelected={selectedFormat === "zip"}
+            label={t("backup.formats.zip")}
+            onSelect={setSelectedFormat}
+          />
+          <Hairline inset={62} />
+          <FormatOption
+            description={t("backup.actions.exportJsonDescription")}
+            format="json"
+            icon="code-json"
+            isDisabled={isBusy}
+            isSelected={selectedFormat === "json"}
+            label={t("backup.formats.json")}
+            onSelect={setSelectedFormat}
+          />
+          <Hairline inset={62} />
+          <FormatOption
+            description={t("backup.actions.exportCsvDescription")}
+            format="csv"
+            icon="file-delimited"
+            isDisabled={isBusy}
+            isSelected={selectedFormat === "csv"}
+            label={t("backup.formats.csv")}
+            onSelect={setSelectedFormat}
+          />
+        </View>
+      </TrayCard>
 
       <View className="flex-row gap-3">
         <Button
@@ -245,7 +235,7 @@ export function BackupManagement() {
           onPress={() => void handleExport("save")}
           variant="primary"
         >
-          <FilledIcon name="save" size={19} tone="accent-foreground" />
+          <FilledIcon color="#ffffff" name="save" size={16} />
           <Button.Label>
             {busyAction === "save"
               ? t("backup.actions.saving")
@@ -258,7 +248,7 @@ export function BackupManagement() {
           onPress={() => void handleExport("share")}
           variant="secondary"
         >
-          <FilledIcon name="arrow-top-right" size={19} />
+          <FilledIcon name="arrow-top-right" size={16} />
           <Button.Label>
             {busyAction === "share"
               ? t("backup.actions.sharing")
@@ -267,28 +257,29 @@ export function BackupManagement() {
         </Button>
       </View>
 
-      <View className="h-px bg-border" />
-
-      <View className="gap-2">
-        <Text className="font-manrope-bold text-base text-foreground">
-          {t("backup.restoreSection")}
-        </Text>
-        <Text className="font-sans text-xs leading-5 text-muted">
-          {t("backup.actions.importDescription")}
-        </Text>
+      <ClerkCard className="gap-3 p-4">
+        <View className="flex-row items-center gap-3">
+          <Keycap icon="database-import" />
+          <View className="min-w-0 flex-1">
+            <Text variant="cardTitle">{t("backup.restoreSection")}</Text>
+            <Text style={{ fontSize: 12.5 }} tone="secondary" variant="caption">
+              {t("backup.actions.importDescription")}
+            </Text>
+          </View>
+        </View>
         <Button
           isDisabled={isBusy}
           onPress={() => void handleImport()}
           variant="outline"
         >
-          <FilledIcon name="database-import" size={20} tone="accent" />
+          <FilledIcon name="database-import" size={16} />
           <Button.Label>
             {busyAction === "restore"
               ? t("backup.actions.restoring")
               : t("backup.actions.import")}
           </Button.Label>
         </Button>
-      </View>
+      </ClerkCard>
     </View>
   );
 }

@@ -4,6 +4,7 @@ import { View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 
 import { useAppThemeColors } from "@/shared/theme/app-theme";
+import { elevation } from "@/shared/theme/elevation";
 import { Text } from "@/shared/ui/app-text";
 
 export type ThinkingStage = "thinking" | "reading" | "answering" | "transcribing";
@@ -38,13 +39,14 @@ export function ThinkingIndicator({ stage }: { stage: ThinkingStage }) {
     <View
       accessibilityRole="progressbar"
       accessibilityLabel={phrase}
-      className="flex-row items-center gap-2 self-start rounded-2xl bg-surface px-4 py-3"
+      className="flex-row items-center gap-2 self-start rounded-full bg-surface px-3.5 py-2"
+      style={elevation("secondary", colors.isDark)}
     >
-      <Text className="w-4 text-center font-manrope-bold text-[16px]" style={{ color: colors.accent }}>
+      <Text className="w-4 text-center font-manrope-semibold text-[16px]" style={{ color: colors.accent }}>
         {GLYPHS[tick % GLYPHS.length]}
       </Text>
       <Animated.View key={`${stage}-${key}`} entering={FadeIn.duration(260)} exiting={FadeOut.duration(160)}>
-        <Text className="text-[14px] text-muted">{phrase}</Text>
+        <Text tone="secondary" variant="captionMedium">{phrase}</Text>
       </Animated.View>
     </View>
   );

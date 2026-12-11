@@ -2,7 +2,10 @@ import { ActivityIndicator, Pressable, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { Text } from "@/shared/ui/app-text";
-import { FilledIcon } from "@/shared/ui/filled-icon";
+import { ActionButton, BevelFill, primaryFill } from "@/shared/ui/clerk/button";
+import { ListRow } from "@/shared/ui/clerk/controls";
+import { SheetGroup } from "@/shared/ui/clerk/sheet";
+import { ClerkCard, Hairline, Keycap } from "@/shared/ui/clerk/surfaces";
 import { ChatGPTLogo } from "@/shared/ui/chatgpt-logo";
 import { useAppThemeColors } from "@/shared/theme/app-theme";
 import { useChatGPT } from "../use-chatgpt";
@@ -21,78 +24,79 @@ export function ChatGPTConnectionCard({ busy = false, settings = false, compact 
     catch { setError(t("localAI.chatgpt.errors.storage")); }
     finally { setPending(false); }
   }
+  const primary = primaryFill(colors);
   const disabled = busy || pending || chatgpt.connecting || chatgpt.disconnecting || !chatgpt.hydrated;
   return (
-    <View className="gap-3 rounded-3xl border border-border bg-surface-secondary p-4">
+    <ClerkCard className="gap-3 p-4">
       <View className="flex-row items-center gap-3">
-        <View className="size-11 items-center justify-center rounded-2xl bg-foreground/10">
-          <ChatGPTLogo size={26} />
-        </View>
-        <View className="flex-1 gap-1">
-          <Text className="font-manrope-bold text-lg text-foreground">ChatGPT</Text>
-          <Text className="text-sm text-muted">{chatgpt.connected ? chatgpt.email || t("localAI.chatgpt.connected") : t("localAI.chatgpt.description")}</Text>
+        <Keycap size={42}>
+          <ChatGPTLogo size={23} />
+        </Keycap>
+        <View className="min-w-0 flex-1 gap-0.5">
+          <Text variant="heading">ChatGPT</Text>
+          <Text tone="secondary" variant="caption">{chatgpt.connected ? chatgpt.email || t("localAI.chatgpt.connected") : t("localAI.chatgpt.description")}</Text>
         </View>
       </View>
       {!compact && <>
-        <Text className="text-sm leading-5 text-muted">{t(chatgpt.planEnabled ? "localAI.chatgpt.planEnabled" : "localAI.chatgpt.eligibility")}</Text>
-        <Text className="text-sm leading-5 text-muted">{t("localAI.chatgpt.privacy")}</Text>
+        <Text tone="secondary" variant="caption">{t(chatgpt.planEnabled ? "localAI.chatgpt.planEnabled" : "localAI.chatgpt.eligibility")}</Text>
+        <Text tone="secondary" variant="caption">{t("localAI.chatgpt.privacy")}</Text>
       </>}
       {!chatgpt.connected || !chatgpt.planEnabled ? (
         <Pressable accessibilityRole="button" disabled={disabled}
           onPress={() => chatgpt.connect(chatgpt.activeClientId ?? chatgpt.accounts[0]?.clientId)}
-          className="min-h-12 flex-row items-center justify-center gap-3 rounded-2xl bg-foreground px-4" style={{ opacity: disabled ? 0.5 : 1 }}>
-          <ChatGPTLogo size={21} color={colors.background} />
-          <Text className="font-manrope-bold text-background">{t(chatgpt.connecting ? "localAI.chatgpt.connecting" : "localAI.chatgpt.continue")}</Text>
+          className="min-h-[50px] flex-row items-center justify-center gap-2.5 px-4" style={[{ borderRadius: 10, opacity: disabled ? 0.5 : 1 }, primary.style]}>
+          <View className="absolute inset-0 overflow-hidden" style={{ borderRadius: 10 }}><BevelFill stops={primary.stops} /></View>
+          <ChatGPTLogo size={19} color="#ffffff" />
+          <Text style={{ color: "#ffffff", fontSize: 15.5, lineHeight: 20 }} variant="button">{t(chatgpt.connecting ? "localAI.chatgpt.connecting" : "localAI.chatgpt.continue")}</Text>
         </Pressable>
       ) : null}
       {chatgpt.connecting && (
-        <Pressable accessibilityRole="button" onPress={() => void chatgpt.cancel().catch(() => undefined)} className="min-h-11 items-center justify-center">
-          <Text className="font-manrope-semibold text-accent">{t("localAI.cancel")}</Text>
-        </Pressable>
+        <ActionButton label={t("localAI.cancel")} onPress={() => void chatgpt.cancel().catch(() => undefined)} size="md" variant="secondary" />
       )}
       {chatgpt.planEnabled && (
         <>
           {chatgpt.loadingModels && <ActivityIndicator accessibilityLabel={t("localAI.chatgpt.loadingModels")} />}
-          {chatgpt.models.map((model) => (
-            <Pressable key={model.slug} accessibilityRole="radio"
-              accessibilityState={{ checked: chatgpt.selectedModel === model.slug, disabled }} disabled={disabled}
-              onPress={() => void select(model.slug)} className="min-h-14 flex-row items-center gap-3 rounded-2xl bg-surface px-4 py-3">
-              <Text className="flex-1 font-manrope-semibold text-foreground">{model.display_name}</Text>
-              {chatgpt.selectedModel === model.slug && <FilledIcon name="check" size={20} tone="accent" />}
-            </Pressable>
-          ))}
-          {!chatgpt.loadingModels && (
-            <Pressable accessibilityRole="button" disabled={disabled} onPress={() => void chatgpt.refreshModels()} className="min-h-11 items-center justify-center">
-              <Text className="font-manrope-semibold text-accent">{t("localAI.chatgpt.refreshModels")}</Text>
-            </Pressable>
+          {chatgpt.models.length > 0 && (
+            <SheetGroup>
+              {chatgpt.models.map((model, index) => (
+                <View key={model.slug}>
+                  {index > 0 && <Hairline inset={14} />}
+                  <ListRow
+                    disabled={disabled}
+                    onPress={() => void select(model.slug)}
+                    selected={chatgpt.selectedModel === model.slug}
+                    title={model.display_name}
+                  />
+                </View>
+              ))}
+            </SheetGroup>
           )}
-          <Pressable accessibilityRole="link" onPress={chatgpt.manageUsage} className="min-h-11 items-center justify-center rounded-2xl bg-surface px-3">
-            <Text className="font-manrope-semibold text-accent">{t("localAI.chatgpt.manageUsage")}</Text>
-          </Pressable>
+          <View className="flex-row gap-2">
+            {!chatgpt.loadingModels && (
+              <ActionButton disabled={disabled} label={t("localAI.chatgpt.refreshModels")} onPress={() => void chatgpt.refreshModels()} size="sm" style={{ flex: 1 }} variant="secondary" />
+            )}
+            <ActionButton label={t("localAI.chatgpt.manageUsage")} onPress={chatgpt.manageUsage} size="sm" style={{ flex: 1 }} variant="secondary" />
+          </View>
         </>
       )}
       {settings && chatgpt.accounts.length > 0 && !chatgpt.connecting && (
         <View className="gap-2">
-          {chatgpt.accounts.map((account) => (
-            <Pressable key={account.clientId} accessibilityRole="button" disabled={disabled}
-              onPress={() => chatgpt.connect(account.clientId)} className="min-h-11 justify-center rounded-2xl bg-surface px-4">
-              <Text className="text-sm text-foreground">{t("localAI.chatgpt.reconnect")} · {account.label}</Text>
-            </Pressable>
-          ))}
-          <Pressable accessibilityRole="button" disabled={disabled} onPress={() => chatgpt.connect()} className="min-h-11 items-center justify-center">
-            <Text className="font-manrope-semibold text-accent">{t("localAI.chatgpt.otherAccount")}</Text>
-          </Pressable>
+          <SheetGroup>
+            {chatgpt.accounts.map((account) => (
+              <View key={account.clientId}>
+                <ListRow disabled={disabled} icon="account" onPress={() => chatgpt.connect(account.clientId)} title={account.label} subtitle={t("localAI.chatgpt.reconnect")} />
+                <Hairline inset={60} />
+              </View>
+            ))}
+            <ListRow disabled={disabled} icon="plus" onPress={() => chatgpt.connect()} title={t("localAI.chatgpt.otherAccount")} />
+          </SheetGroup>
         </View>
       )}
       {settings && chatgpt.connected && (
-        <Pressable accessibilityRole="button" disabled={disabled} onPress={chatgpt.disconnect} className="min-h-12 items-center justify-center rounded-2xl border border-danger/40 px-4">
-          <Text className="font-manrope-semibold text-danger">{t("localAI.chatgpt.disconnect")}</Text>
-        </Pressable>
+        <ActionButton disabled={disabled} label={t("localAI.chatgpt.disconnect")} onPress={chatgpt.disconnect} size="md" variant="danger-soft" />
       )}
-      {!!(chatgpt.errorMessage || error) && <Text accessibilityRole="alert" className="text-sm leading-5 text-danger">{error || chatgpt.errorMessage}</Text>}
-      {/usage_limit_exceeded/.test(chatgpt.error) && <Pressable accessibilityRole="link" onPress={chatgpt.manageUsage} className="min-h-12 items-center justify-center rounded-2xl bg-accent">
-        <Text className="font-manrope-bold text-background">{t("localAI.chatgpt.manageUsage")}</Text>
-      </Pressable>}
-    </View>
+      {!!(chatgpt.errorMessage || error) && <Text accessibilityRole="alert" tone="danger" variant="caption">{error || chatgpt.errorMessage}</Text>}
+      {/usage_limit_exceeded/.test(chatgpt.error) && <ActionButton label={t("localAI.chatgpt.manageUsage")} onPress={chatgpt.manageUsage} size="md" />}
+    </ClerkCard>
   );
 }

@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 
 import { Text } from "@/shared/ui/app-text";
+import { CodePill } from "@/shared/ui/clerk/surfaces";
 import { FilledIcon, type FilledIconName } from "@/shared/ui/filled-icon";
 
 type HomeSectionHeaderProps = {
@@ -29,23 +30,16 @@ export function HomeSectionHeader({
         <View className="flex-row items-center gap-2">
           <Text
             numberOfLines={1}
-            className="min-w-0 shrink font-manrope-bold text-[19px] leading-[24px] tracking-[-0.2px] text-foreground"
+            className="min-w-0 shrink font-manrope-bold text-[20px] leading-[26px] tracking-[-0.6px] text-foreground"
           >
             {title}
           </Text>
-          <View className="shrink-0 rounded-full border border-border/70 bg-surface px-2.5 py-0.5">
-            <Text
-              className="font-manrope-semibold text-[11px] leading-[15px] text-muted"
-              style={{ fontVariant: ["tabular-nums"] }}
-            >
-              {count.toLocaleString(i18n.resolvedLanguage)}
-            </Text>
-          </View>
+          <CodePill>{count.toLocaleString(i18n.resolvedLanguage)}</CodePill>
         </View>
         {subtitle ? (
           <Text
             numberOfLines={1}
-            className="font-sans text-[13px] leading-[18px] text-muted"
+            className="font-sans text-[13px] leading-[18px] text-foreground-secondary"
           >
             {subtitle}
           </Text>
@@ -56,16 +50,16 @@ export function HomeSectionHeader({
         accessibilityRole="button"
         hitSlop={6}
         onPress={onActionPress}
-        className="min-h-9 shrink-0 flex-row items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5"
+        className="clerk-key h-9 shrink-0 flex-row items-center gap-1 px-3"
         style={({ pressed }) => ({ opacity: pressed ? 0.68 : 1 })}
       >
         {actionIcon ? (
           <FilledIcon name={actionIcon} size={14} tone="accent" />
         ) : null}
-        <Text className="font-manrope-semibold text-[12px] leading-[16px] text-accent">
+        <Text className="font-manrope-medium text-[12.5px] leading-[16px] text-foreground">
           {actionLabel}
         </Text>
-        <FilledIcon name="chevron-right" size={14} tone="accent" />
+        <FilledIcon name="chevron-right" size={14} tone="muted" />
       </Pressable>
     </View>
   );
@@ -87,13 +81,13 @@ export function HomeSectionAction({
       accessibilityRole="button"
       hitSlop={6}
       onPress={onPress}
-      className="mb-3 min-h-9 flex-row items-center gap-1.5 self-end rounded-full border border-border bg-surface px-3 py-1.5"
+      className="clerk-key mb-3 h-9 flex-row items-center gap-1 self-end px-3"
       style={({ pressed }) => ({ opacity: pressed ? 0.68 : 1 })}
     >
-      <Text className="font-manrope-semibold text-[12px] leading-[16px] text-accent">
+      <Text className="font-manrope-medium text-[12.5px] leading-[16px] text-foreground">
         {label}
       </Text>
-      <FilledIcon name="chevron-right" size={14} tone="accent" />
+      <FilledIcon name="chevron-right" size={14} tone="muted" />
     </Pressable>
   );
 }

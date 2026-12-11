@@ -2,7 +2,6 @@ import { BottomSheetFlatList, BottomSheet } from "@/shared/ui/app-bottom-sheet";
 import {
   SearchField,
   useBottomSheetAwareHandlers,
-  useThemeColor,
 } from "heroui-native";
 
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
@@ -16,6 +15,8 @@ import {
 } from "@/shared/lib/use-post-frame-ready";
 import { Text } from "@/shared/ui/app-text";
 import { AppBottomSheetPortal } from "@/shared/ui/app-bottom-sheet-portal";
+import { CheckRing, ClerkEmptyState } from "@/shared/ui/clerk/controls";
+import { CodePill } from "@/shared/ui/clerk/surfaces";
 import { FilledIcon } from "@/shared/ui/filled-icon";
 import { useBottomSheetInitialPositionFix } from "@/shared/ui/use-bottom-sheet-initial-position-fix";
 
@@ -53,13 +54,15 @@ function CurrencySearch({
   return (
     <SearchField value={value} onChange={onChange}>
       <SearchField.Group>
-        <SearchField.SearchIcon />
+        <SearchField.SearchIcon>
+          <FilledIcon name="magnify" size={17} tone="muted" />
+        </SearchField.SearchIcon>
         <SearchField.Input
           accessibilityLabel={t("currency.searchAccessibility")}
           placeholder={t("currency.searchPlaceholder")}
           autoCapitalize="none"
           autoCorrect={false}
-          className="rounded-2xl border border-border bg-surface-secondary text-left font-sans"
+          className="rounded-[10px] border border-border bg-surface text-left font-sans"
           onFocus={onFocus}
           onBlur={onBlur}
         />
@@ -93,10 +96,6 @@ function CurrencyList({
     if (isOpen) listRef.current?.scrollToOffset({ offset: 0, animated: false });
   }, [isOpen]);
   const insets = useSafeAreaInsets();
-  const [accentForeground, muted] = useThemeColor([
-    "accent-foreground",
-    "muted",
-  ]);
   const language = i18n.resolvedLanguage ?? i18n.language;
   const normalizedCode = selectedCode.toUpperCase();
   const currenciesModule = getCurrenciesModule();
@@ -108,7 +107,7 @@ function CurrencyList({
 
   return (
     <View onLayout={onLayout} style={{ flex: 1 }}>
-      <View className="px-5 pb-3 pt-2">
+      <View className="px-4 pb-3 pt-2">
         <CurrencySearch
           value={query}
           onChange={(value) => {
@@ -125,7 +124,7 @@ function CurrencyList({
         keyExtractor={(item: CurrencyOption) => item.code}
         style={{ flex: 1 }}
         contentContainerStyle={{
-          paddingHorizontal: 20,
+          paddingHorizontal: 14,
           paddingBottom: insets.bottom + 24,
         }}
         keyboardShouldPersistTaps="handled"
@@ -146,57 +145,44 @@ function CurrencyList({
                 name,
                 code: item.code,
               })}
-              className={`my-0.5 min-h-18 flex-row items-center gap-3 rounded-2xl px-3 py-3 active:bg-surface-tertiary ${
-                isSelected ? "bg-accent/10" : "bg-surface"
+              className={`my-px min-h-14 flex-row items-center gap-3 rounded-xl px-2.5 py-2 active:bg-surface-secondary ${
+                isSelected ? "bg-brand-soft" : ""
               }`}
               onPress={() => onSelect(item)}
             >
               <View
                 importantForAccessibility="no-hide-descendants"
-                className={`h-11 w-14 items-center justify-center rounded-xl ${
-                  isSelected ? "bg-accent/20" : "bg-surface-tertiary"
-                }`}
+                className="clerk-key size-10 items-center justify-center"
               >
                 {flag ? (
-                  <Text className="text-2xl" allowFontScaling={false}>
+                  <Text
+                    allowFontScaling={false}
+                    style={{ fontSize: 20, lineHeight: 26 }}
+                  >
                     {flag}
                   </Text>
                 ) : (
-                  <Text className="font-manrope-bold text-xs text-foreground">
-                    {item.code}
-                  </Text>
+                  <Text variant="code">{item.code}</Text>
                 )}
               </View>
-              <View className="flex-1 gap-1">
-                <Text className="font-manrope-semibold text-sm text-foreground">
-                  {name}
-                </Text>
-                <Text className="font-manrope-bold text-xs text-muted">
-                  {item.code}
-                </Text>
-              </View>
-              <View
-                className={`size-6 items-center justify-center rounded-full ${
-                  isSelected ? "bg-accent" : "border border-border"
-                }`}
+              <Text
+                className="min-w-0 flex-1"
+                numberOfLines={2}
+                variant="bodyMedium"
               >
-                {isSelected ? (
-                  <FilledIcon color={accentForeground} name="check" size={16} />
-                ) : null}
-              </View>
+                {name}
+              </Text>
+              <CodePill>{item.code}</CodePill>
+              <CheckRing checked={isSelected} />
             </Pressable>
           );
         }}
         ListEmptyComponent={
-          <View className="items-center gap-2 px-4 py-10">
-            <FilledIcon color={muted} name="magnify-close" size={32} />
-            <Text className="font-manrope-semibold text-base text-foreground">
-              {t("currency.emptyTitle")}
-            </Text>
-            <Text className="text-center font-sans text-sm text-muted">
-              {t("currency.emptyDescription")}
-            </Text>
-          </View>
+          <ClerkEmptyState
+            description={t("currency.emptyDescription")}
+            icon="magnify-close"
+            title={t("currency.emptyTitle")}
+          />
         }
       />
     </View>
@@ -248,8 +234,8 @@ function MountedCurrencySelectorSheet({
           keyboardBlurBehavior="restore"
           android_keyboardInputMode="adjustResize"
           contentContainerClassName="h-full px-0 pb-0"
-          backgroundClassName="rounded-t-[28px] bg-surface"
-          handleIndicatorClassName="w-10 bg-muted/40"
+          backgroundClassName="rounded-t-[22px] bg-overlay"
+          handleIndicatorClassName="h-1 w-9 bg-muted/40"
         >
           <CurrencyList
             currencies={currencies}

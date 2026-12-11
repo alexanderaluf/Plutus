@@ -165,6 +165,13 @@ function mount({
     "@/shared/ui/app-text": { Text: "Text" },
     "@/shared/ui/app-alert": { AppAlert: { alert: showAlert } },
     "@/shared/ui/filled-icon": { FilledIcon: "Icon" },
+    "@/shared/ui/clerk/backgrounds": { HeaderDots: "HeaderDots" },
+    "@/shared/ui/clerk/button": {
+      BevelFill: "BevelFill",
+      primaryFill: () => ({ stops: ["#000", "#000"], style: undefined }),
+    },
+    "@/shared/ui/clerk/controls": { CheckRing: "CheckRing" },
+    "@/shared/ui/clerk/surfaces": { CodePill: "CodePill", Keycap: "Keycap" },
     "@/features/profile/components/currency-selector-sheet": {
       CurrencySelectorSheet: "CurrencySheet",
     },

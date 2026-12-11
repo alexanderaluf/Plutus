@@ -1,7 +1,6 @@
-import { LinearGradient } from "expo-linear-gradient";
 import { useRouter, type Href } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import type {
   HomeMoney,
@@ -9,8 +8,16 @@ import type {
 } from "@/data/selectors/document-selectors";
 import { useAppDate } from "@/shared/lib/use-app-date";
 import { useCurrencyFormat } from "@/shared/lib/use-currency-format";
-import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
+import { useAppThemeColors } from "@/shared/theme/app-theme";
 import { Text } from "@/shared/ui/app-text";
+import { TopGlow } from "@/shared/ui/clerk/backgrounds";
+import { IconKey, SplitBar, StatusBadge } from "@/shared/ui/clerk/controls";
+import {
+  ClerkShellCard,
+  CodePill,
+  InsetTile,
+  Keycap,
+} from "@/shared/ui/clerk/surfaces";
 import { FilledIcon, type FilledIconName } from "@/shared/ui/filled-icon";
 
 export type OverviewStatTone = "foreground" | "success" | "danger";
@@ -198,8 +205,8 @@ function Money({
         selectable={visible}
         className={
           large
-            ? `font-manrope-bold text-[34px] leading-[40px] tracking-[-0.6px] ${tone}`
-            : `font-manrope-bold text-[17px] leading-[22px] ${tone}`
+            ? `font-manrope-bold text-[34px] leading-[40px] tracking-[-1.1px] ${tone}`
+            : `font-manrope-semibold text-[17px] leading-[22px] tracking-[-0.3px] ${tone}`
         }
         style={{ fontVariant: ["tabular-nums"] }}
       >
@@ -208,63 +215,11 @@ function Money({
       {visible && value.unconverted.length > 0 ? (
         <View className="flex-row flex-wrap gap-1.5">
           {value.unconverted.map((item) => (
-            <View
-              key={item.currencyCode}
-              className="rounded-lg border border-border/60 bg-surface-secondary/75 px-2 py-0.5"
-            >
-              <Text
-                className="font-manrope-medium text-[11px] leading-[15px] text-muted"
-                style={{ fontVariant: ["tabular-nums"] }}
-              >
-                {formatSignedCurrency(item.amount, item.currencyCode)}{" "}
-                {item.currencyCode}
-              </Text>
-            </View>
+            <CodePill key={item.currencyCode}>
+              {`${formatSignedCurrency(item.amount, item.currencyCode)} ${item.currencyCode}`}
+            </CodePill>
           ))}
         </View>
-      ) : null}
-    </View>
-  );
-}
-
-function RatioBar({
-  primary,
-  secondary,
-}: {
-  primary: number;
-  secondary: number;
-}) {
-  const theme = useAppThemeColors();
-  const total = Math.max(0, primary) + Math.max(0, secondary);
-  if (total <= 0) return null;
-
-  const primaryShare = Math.max(0, primary) / total;
-  const secondaryShare = Math.max(0, secondary) / total;
-
-  return (
-    <View
-      accessible={false}
-      className="h-1.5 w-full flex-row gap-1 overflow-hidden rounded-full bg-surface-secondary"
-    >
-      {primary > 0 ? (
-        <View
-          style={{
-            backgroundColor: theme.success,
-            borderRadius: 999,
-            flex: Math.max(primaryShare, 0.04),
-            height: "100%",
-          }}
-        />
-      ) : null}
-      {secondary > 0 ? (
-        <View
-          style={{
-            backgroundColor: theme.danger,
-            borderRadius: 999,
-            flex: Math.max(secondaryShare, 0.04),
-            height: "100%",
-          }}
-        />
       ) : null}
     </View>
   );
@@ -280,6 +235,12 @@ export function OverviewCard({
   const router = useRouter();
   const { t } = useTranslation();
   const theme = useAppThemeColors();
+  const glow =
+    card.id === "upcoming"
+      ? theme.warningSolid
+      : card.id === "cashflow"
+        ? theme.successSolid
+        : undefined;
   const values = [card.value, ...card.stats.map((stat) => stat.value)];
   const partial = values.some((value) => value.unconverted.length > 0);
   const rateDate = values
@@ -294,71 +255,97 @@ export function OverviewCard({
     card.ratio.primary + card.ratio.secondary > 0;
 
   return (
-    <View
-      className="grow justify-between gap-4 overflow-hidden rounded-[28px] border border-border bg-surface p-5 pb-3"
-      style={{ borderCurve: "continuous" }}
-    >
-      <LinearGradient
-        colors={[
-          colorWithAlpha(theme.accent, theme.isDark ? 0.1 : 0.07),
-          "transparent",
-        ]}
-        end={{ x: 0.9, y: 0.7 }}
-        pointerEvents="none"
-        start={{ x: 0, y: 0 }}
-        style={StyleSheet.absoluteFill}
-      />
-
-      {/* Card Header */}
-      <View className="flex-row items-center gap-2.5">
-        <View
-          className="size-9 items-center justify-center rounded-xl"
-          style={{
-            backgroundColor: colorWithAlpha(theme.accent, 0.14),
-            borderCurve: "continuous",
-          }}
-        >
-          <FilledIcon name={card.icon} size={18} tone="accent" />
+    <ClerkShellCard
+      background={<TopGlow color={glow} />}
+      footer={
+        <View className="gap-1.5">
+          <Pressable
+            onPress={() => router.push(card.href)}
+            accessibilityRole="button"
+            accessibilityLabel={[
+              card.footer,
+              card.footerMeta,
+              card.alert,
+              card.action,
+            ]
+              .filter(Boolean)
+              .join(". ")}
+            className="min-h-10 flex-row items-center justify-between gap-3"
+            style={({ pressed }) => ({ opacity: pressed ? 0.65 : 1 })}
+          >
+            <View className="min-w-0 flex-1 gap-0.5">
+              <Text
+                numberOfLines={1}
+                className="font-manrope-medium text-[12.5px] leading-[17px] text-foreground-secondary"
+                style={{ fontVariant: ["tabular-nums"] }}
+              >
+                {card.footer}
+              </Text>
+              {card.footerMeta ? (
+                <Text
+                  numberOfLines={1}
+                  className="font-sans text-[11.5px] leading-[15px] text-foreground-secondary"
+                  style={{ fontVariant: ["tabular-nums"] }}
+                >
+                  {card.footerMeta}
+                </Text>
+              ) : null}
+            </View>
+            {card.alert ? (
+              <StatusBadge label={card.alert} tone="danger" />
+            ) : null}
+            <View className="shrink-0 flex-row items-center gap-1">
+              <Text className="font-manrope-medium text-[12.5px] leading-[17px] text-foreground">
+                {card.action}
+              </Text>
+              <FilledIcon name="chevron-right" size={14} tone="muted" />
+            </View>
+          </Pressable>
+          {partial || rateDate ? (
+            <Text className="pb-0.5 font-sans text-[11.5px] leading-[15px] text-foreground-secondary">
+              {partial
+                ? t("home.overview.missingRates")
+                : t("home.overview.savedRates", { date: rateDate! })}
+            </Text>
+          ) : null}
         </View>
+      }
+      innerClassName="justify-between gap-4 p-4"
+      prismatic
+      style={{ flexGrow: 1 }}
+    >
+      <View className="flex-row items-center gap-3">
+        <Keycap icon={card.icon} />
         <Text
           numberOfLines={1}
-          className="min-w-0 flex-1 font-manrope-semibold text-[15px] leading-[20px] text-foreground"
+          className="min-w-0 flex-1"
+          variant="cardTitle"
         >
           {card.title}
         </Text>
-        <View className="rounded-full border border-border/70 bg-surface-secondary/80 px-2.5 py-1">
-          <Text className="font-manrope-semibold text-[11px] leading-[14px] tracking-[0.4px] text-muted">
-            {card.context}
-          </Text>
-        </View>
+        <CodePill>{card.context}</CodePill>
       </View>
 
-      {/* Hero Metric & Ratio Bar */}
-      <View className="gap-2.5">
+      <View className="gap-3">
         <Money value={card.value} visible={visible} large tone={heroTone} />
         {showRatio && card.ratio ? (
-          <RatioBar
+          <SplitBar
             primary={card.ratio.primary}
             secondary={card.ratio.secondary}
           />
         ) : null}
       </View>
 
-      {/* Breakdown Tiles */}
       <View className="flex-row gap-2.5">
         {card.stats.map((stat) => {
           const dotColor =
             stat.dotTone === "success"
-              ? theme.success
+              ? theme.successSolid
               : stat.dotTone === "danger"
-                ? theme.danger
-                : theme.accent;
+                ? theme.dangerSolid
+                : theme.accentSolid;
           return (
-            <View
-              key={stat.label}
-              className="min-w-0 flex-1 gap-1.5 rounded-2xl border border-border/60 bg-surface-secondary/65 px-3.5 py-3"
-              style={{ borderCurve: "continuous" }}
-            >
+            <InsetTile key={stat.label} className="gap-1 px-3 py-2.5">
               <View className="flex-row items-center gap-1.5">
                 <View
                   style={{
@@ -370,77 +357,17 @@ export function OverviewCard({
                 />
                 <Text
                   numberOfLines={1}
-                  className="min-w-0 flex-1 font-manrope-medium text-[11px] leading-[15px] text-muted"
+                  className="min-w-0 flex-1 font-manrope-medium text-[12px] leading-[16px] text-foreground-secondary"
                 >
                   {stat.label}
                 </Text>
               </View>
               <Money value={stat.value} visible={visible} tone={stat.tone} />
-            </View>
+            </InsetTile>
           );
         })}
       </View>
-
-      {/* Footer Action */}
-      <View className="mt-auto border-t border-border/70 pt-2">
-        <Pressable
-          onPress={() => router.push(card.href)}
-          accessibilityRole="button"
-          accessibilityLabel={[
-            card.footer,
-            card.footerMeta,
-            card.alert,
-            card.action,
-          ]
-            .filter(Boolean)
-            .join(". ")}
-          className="min-h-11 flex-row items-center justify-between gap-3"
-          style={({ pressed }) => ({ opacity: pressed ? 0.65 : 1 })}
-        >
-          <View className="min-w-0 flex-1 gap-1 py-1">
-            <Text
-              numberOfLines={1}
-              className="font-sans text-[12px] leading-[16px] text-muted"
-              style={{ fontVariant: ["tabular-nums"] }}
-            >
-              {card.footer}
-            </Text>
-            {card.footerMeta ? (
-              <Text
-                numberOfLines={1}
-                className="font-sans text-[11px] leading-[14px] text-muted"
-                style={{ fontVariant: ["tabular-nums"] }}
-              >
-                {card.footerMeta}
-              </Text>
-            ) : null}
-            {card.alert ? (
-              <View
-                className="self-start rounded-full px-2.5 py-0.5"
-                style={{ backgroundColor: colorWithAlpha(theme.danger, 0.14) }}
-              >
-                <Text className="font-manrope-semibold text-[11px] leading-[14px] text-danger">
-                  {card.alert}
-                </Text>
-              </View>
-            ) : null}
-          </View>
-          <View className="shrink-0 flex-row items-center gap-1 rounded-full bg-surface-secondary/80 px-2.5 py-1.5">
-            <Text className="font-manrope-semibold text-[11px] leading-[14px] text-accent">
-              {card.action}
-            </Text>
-            <FilledIcon name="chevron-right" size={14} tone="accent" />
-          </View>
-        </Pressable>
-        {partial || rateDate ? (
-          <Text className="pb-1 pt-0.5 font-sans text-[11px] leading-[15px] text-muted">
-            {partial
-              ? t("home.overview.missingRates")
-              : t("home.overview.savedRates", { date: rateDate! })}
-          </Text>
-        ) : null}
-      </View>
-    </View>
+    </ClerkShellCard>
   );
 }
 
@@ -453,17 +380,14 @@ export function OverviewPrivacyButton({
 }) {
   const { t } = useTranslation();
   return (
-    <Pressable
-      onPress={onPress}
-      hitSlop={4}
-      accessibilityRole="button"
+    <IconKey
       accessibilityLabel={t(
         visible ? "home.overview.hideAmounts" : "home.overview.showAmounts",
       )}
-      className="size-10 items-center justify-center rounded-full border border-border/80 bg-surface"
-      style={({ pressed }) => ({ opacity: pressed ? 0.68 : 1 })}
-    >
-      <FilledIcon name={visible ? "eye" : "eye-off"} size={18} tone="muted" />
-    </Pressable>
+      icon={visible ? "eye" : "eye-off"}
+      iconSize={17}
+      onPress={onPress}
+      size={36}
+    />
   );
 }

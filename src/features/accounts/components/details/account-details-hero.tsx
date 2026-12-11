@@ -2,13 +2,15 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { TABULAR } from "@/features/reports/components/report-primitives";
-import { colorForeground } from "@/shared/icons/colors";
 import { useCurrencyFormat } from "@/shared/lib/use-currency-format";
 import { useAppThemeColors } from "@/shared/theme/app-theme";
 import { Text } from "@/shared/ui/app-text";
+import { TopGlow } from "@/shared/ui/clerk/backgrounds";
+import { ClerkShellCard, RecordTile } from "@/shared/ui/clerk/surfaces";
 
 import type { Account } from "../../types";
 import { AccountIcon } from "../account-icon";
+import { CardCompanyLogo } from "../card-company-logo";
 import { InfoChip } from "./detail-primitives";
 
 /**
@@ -60,83 +62,89 @@ export function AccountDetailsHero({ account }: { account: Account }) {
     : account.accountNumber.slice(-4);
 
   return (
-    <View className="items-center px-2 pt-1">
+    <ClerkShellCard
+      background={<TopGlow color={account.color} intensity={theme.isDark ? 0.9 : 0.7} />}
+      footer={
+        <View className="flex-row flex-wrap items-center gap-1.5">
+          {lastDigits ? (
+            <InfoChip
+              icon={isCredit ? "credit-card" : "bank"}
+              label={`•• ${lastDigits}`}
+            />
+          ) : null}
+          <InfoChip label={account.currencyCode} />
+          {account.ownerName ? (
+            <InfoChip icon="account" label={account.ownerName} />
+          ) : null}
+          {account.isDefault ? (
+            <InfoChip
+              icon="check"
+              label={t("accounts.common.badges.default")}
+              color={theme.accent}
+            />
+          ) : null}
+          {account.isExcluded ? (
+            <InfoChip
+              icon="eye-off"
+              label={t("accounts.common.badges.excludedFromTotals")}
+            />
+          ) : null}
+        </View>
+      }
+      innerClassName="gap-5 p-4"
+    >
       <View
-        className="size-[68px] items-center justify-center rounded-[22px]"
-        style={{
-          backgroundColor: account.color,
-          borderCurve: "continuous",
-          opacity: account.isExcluded ? 0.55 : 1,
-        }}
+        className="flex-row items-center gap-3"
+        collapsable={false}
+        style={{ opacity: account.isExcluded ? 0.6 : 1 }}
       >
-        <AccountIcon
-          color={colorForeground(account.color)}
-          name={account.icon}
-          pathData={account.iconPath}
-          size={34}
-        />
+        <RecordTile color={account.color} size={46}>
+          <AccountIcon
+            color={account.color}
+            name={account.icon}
+            pathData={account.iconPath}
+            size={22}
+          />
+        </RecordTile>
+        <View className="min-w-0 flex-1">
+          <Text accessibilityRole="header" numberOfLines={2} variant="heading">
+            {account.name}
+          </Text>
+          {meta ? (
+            <Text numberOfLines={1} tone="secondary" variant="caption">
+              {meta}
+            </Text>
+          ) : null}
+        </View>
+        {isCredit && account.cardCompany ? (
+          <CardCompanyLogo
+            company={account.cardCompany}
+            height={32}
+            width={50}
+          />
+        ) : null}
       </View>
 
-      <Text
-        accessibilityRole="header"
-        numberOfLines={2}
-        className="mt-3.5 text-center font-manrope-bold text-[22px] leading-[28px] tracking-[-0.2px] text-foreground"
-      >
-        {account.name}
-      </Text>
-      {meta ? (
-        <Text
-          numberOfLines={1}
-          className="mt-0.5 text-center font-sans text-[14px] leading-[20px] text-muted"
-        >
-          {meta}
+      <View className="gap-0.5">
+        <Text tone="secondary" variant="captionMedium">
+          {label}
         </Text>
-      ) : null}
-
-      <Text className="mt-6 text-center font-manrope-semibold text-[13px] leading-[18px] text-muted">
-        {label}
-      </Text>
-      <Text
-        accessibilityLabel={`${label}: ${sign}${formatCurrency(value, account.currencyCode)}`}
-        adjustsFontSizeToFit
-        minimumFontScale={0.6}
-        numberOfLines={1}
-        selectable={!amountsHidden}
-        className="mt-1 text-center font-manrope-bold text-[40px] leading-[48px] tracking-[-0.8px]"
-        style={{
-          ...TABULAR,
-          color: sign ? theme.danger : theme.foreground,
-        }}
-      >
-        {sign}
-        {formatCurrency(value, account.currencyCode)}
-      </Text>
-
-      <View className="mt-4 flex-row flex-wrap items-center justify-center gap-2">
-        {lastDigits ? (
-          <InfoChip
-            icon={isCredit ? "credit-card" : "bank"}
-            label={`•• ${lastDigits}`}
-          />
-        ) : null}
-        {account.ownerName ? (
-          <InfoChip icon="account" label={account.ownerName} />
-        ) : null}
-        <InfoChip label={account.currencyCode} />
-        {account.isDefault ? (
-          <InfoChip
-            icon="check"
-            label={t("accounts.common.badges.default")}
-            color={theme.accent}
-          />
-        ) : null}
-        {account.isExcluded ? (
-          <InfoChip
-            icon="eye-off"
-            label={t("accounts.common.badges.excludedFromTotals")}
-          />
-        ) : null}
+        <Text
+          accessibilityLabel={`${label}: ${sign}${formatCurrency(value, account.currencyCode)}`}
+          adjustsFontSizeToFit
+          minimumFontScale={0.6}
+          numberOfLines={1}
+          selectable={!amountsHidden}
+          className="font-manrope-bold text-[36px] leading-[43px] tracking-[-1.2px]"
+          style={{
+            ...TABULAR,
+            color: sign ? theme.danger : theme.foreground,
+          }}
+        >
+          {sign}
+          {formatCurrency(value, account.currencyCode)}
+        </Text>
       </View>
-    </View>
+    </ClerkShellCard>
   );
 }

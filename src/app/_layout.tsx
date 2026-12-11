@@ -1,6 +1,5 @@
 import "../../global.css";
 
-import { Huninn_400Regular } from "@expo-google-fonts/huninn/400Regular";
 import { useFonts } from "expo-font";
 import { NavigationBar } from "expo-navigation-bar";
 import * as ScreenOrientation from "expo-screen-orientation";
@@ -38,6 +37,8 @@ import {
   AppThemeController,
   useAppThemeColors,
 } from "@/shared/theme/app-theme";
+import { CLERK_PALETTE } from "@/shared/theme/clerk-palette";
+import { APP_FONTS } from "@/shared/theme/fonts";
 import {
   AppBottomSheetPortalHost,
   AppBottomSheetPortalLayer,
@@ -47,8 +48,8 @@ import { LaunchAnimation } from "@/shared/ui/launch-animation";
 import { LaunchAppGate } from "@/shared/ui/launch-gate";
 
 const ROOT_BACKGROUNDS = {
-  dark: "#000000",
-  light: "#DCE7E0",
+  dark: CLERK_PALETTE.dark.background,
+  light: CLERK_PALETTE.light.background,
 } as const;
 
 // Android's large-screen threshold; tablets and unfolded foldables may rotate.
@@ -145,10 +146,8 @@ function AppSystemBars() {
 export default function RootLayout() {
   const { theme } = useUniwind();
   usePhonePortraitLock();
-  // Register bundled display font without blanking the entire SQLite/provider tree.
-  useFonts({
-    Huninn_400Regular,
-  });
+  // Register bundled fonts without blanking the entire SQLite/provider tree.
+  const [fontsLoaded, fontsError] = useFonts(APP_FONTS);
 
   return (
     <GestureHandlerRootView
@@ -173,7 +172,7 @@ export default function RootLayout() {
                       <View style={{ flex: 1 }}>
                         {/* Screens mount under the minted coin, not during
                             the launch animation (see launch-gate.tsx). */}
-                        <LaunchAppGate>
+                        <LaunchAppGate ready={fontsLoaded || !!fontsError}>
                           <OnboardingGate>
                             <ProfileProvider>
                               <AppNavigation />

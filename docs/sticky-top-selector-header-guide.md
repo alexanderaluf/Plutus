@@ -1,5 +1,11 @@
 # Sticky Top Selector and Fading Header
 
+> **Visual style changed.** Colours, radii, heights and shadows now follow
+> [the design system](./design-system.md). This guide still applies to layout,
+> safe areas and scrolling; where the two disagree on looks, the design system
+> wins.
+> The selector is opaque, without blur.
+
 ## Purpose and Scope
 
 Use this pattern for an editor with a page title/back button followed by a

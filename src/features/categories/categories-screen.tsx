@@ -5,23 +5,16 @@ import {
 import { useReorderKey } from "@/shared/lib/use-list-order";
 import { BottomSafeAreaGradient } from "@/shared/ui/safe-area-gradients";
 import Animated from "react-native-reanimated";
-import { BlurTargetView } from "expo-blur";
 import {
   categoryEntrance,
   categoryLayout,
   categoryExit,
 } from "./components/category-motion";
 import { useRouter } from "expo-router";
-import { Button } from "heroui-native";
+import { Button } from "@/shared/ui/clerk/button";
 import { Fragment, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  I18nManager,
-  Pressable,
-  StyleSheet,
-  View,
-  type ViewInstance,
-} from "react-native";
+import { I18nManager, Pressable, View, type ViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocalData } from "@/data/local-data-provider";
 import { financialMonth } from "@/data/model/financial-month";
@@ -39,12 +32,20 @@ import {
   BudgetSheet,
 } from "@/features/budgets/components/budget-ui";
 import { useProfiles } from "@/features/profile/profile-provider";
-import { colorForeground } from "@/shared/icons/colors";
 import { useCurrencyFormat } from "@/shared/lib/use-currency-format";
-import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
+import { useAppThemeColors } from "@/shared/theme/app-theme";
 import { Text } from "@/shared/ui/app-text";
+import { TopGlow } from "@/shared/ui/clerk/backgrounds";
+import { ClerkEmptyState, MetricBar } from "@/shared/ui/clerk/controls";
+import {
+  ClerkShellCard,
+  Hairline,
+  RecordTile,
+  TrayCard,
+  TrayFamily,
+} from "@/shared/ui/clerk/surfaces";
 import { FilledIcon } from "@/shared/ui/filled-icon";
-import { CONTINUOUS, TABULAR } from "@/shared/ui/form-ui";
+import { TABULAR } from "@/shared/ui/form-ui";
 import { RecordIcon } from "@/shared/ui/record-icon";
 import { CategoryHeader, CategoryTypeSelector } from "./components/category-ui";
 import {
@@ -59,7 +60,7 @@ import { useListEntrance } from "@/shared/ui/page-entrance";
 /** Expense reads red and income green, as everywhere else in the app. */
 function useTypeColor(type: CategoryType) {
   const theme = useAppThemeColors();
-  return type === 0 ? theme.danger : type === 1 ? theme.success : theme.foreground;
+  return type === 1 ? theme.success : theme.foreground;
 }
 
 function Amounts({
@@ -82,8 +83,8 @@ function Amounts({
           minimumFontScale={0.6}
           className={
             large
-              ? "font-manrope-bold text-[34px] leading-[42px]"
-              : "font-manrope-bold text-[15px]"
+              ? "font-manrope-bold text-[32px] leading-[39px] tracking-[-1px]"
+              : "font-manrope-semibold text-[14.5px] leading-[19px]"
           }
           style={{ ...TABULAR, color, writingDirection: "ltr" }}
         >
@@ -95,21 +96,13 @@ function Amounts({
 }
 
 function ShareBar({ share, color }: { share: number; color: string }) {
-  const theme = useAppThemeColors();
   return (
     <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      className="mt-1.5 h-1 overflow-hidden rounded-full"
-      style={{ backgroundColor: theme.surfaceSecondary }}
+      className="mt-1.5"
     >
-      <View
-        className="h-full rounded-full"
-        style={{
-          width: `${Math.max(share * 100, 2)}%`,
-          backgroundColor: color,
-        }}
-      />
+      <MetricBar color={color} height={5} value={Math.max(share, 0.02)} />
     </View>
   );
 }
@@ -138,7 +131,7 @@ function CategoryRow({
   const amounts = Object.entries(total?.amounts ?? {})
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([currencyCode, amount]) => ({ currencyCode, amount }));
-  const badge = child ? 32 : 44;
+  const badge = child ? 30 : 40;
   return (
     <Pressable
       accessibilityRole="button"
@@ -151,39 +144,29 @@ function CategoryRow({
         flexDirection: "row",
         alignItems: "center",
         gap: 12,
-        paddingVertical: child ? 11 : 14,
-        paddingStart: child ? 28 : 16,
-        paddingEnd: 16,
+        paddingVertical: child ? 9 : 12,
+        paddingStart: 14,
+        paddingEnd: 14,
         backgroundColor: pressed ? theme.surfaceSecondary : "transparent",
       })}
     >
-      <View
-        style={{
-          width: badge,
-          height: badge,
-          borderRadius: Math.round(badge * 0.3),
-          ...CONTINUOUS,
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: category.color,
-        }}
-      >
+      <RecordTile color={category.color} size={badge}>
         <RecordIcon
           name={category.icon}
           pathData={category.iconPath}
-          color={colorForeground(category.color)}
-          size={Math.round(badge * 0.5)}
+          color={category.color}
+          size={Math.round(badge * 0.47)}
         />
-      </View>
+      </RecordTile>
       <View className="min-w-0 flex-1 gap-0.5">
         <Text
           numberOfLines={1}
-          className={`font-manrope-semibold text-foreground ${child ? "text-[15px]" : "text-base"}`}
+          variant={child ? "bodyMedium" : "cardTitle"}
         >
           {category.name}
         </Text>
         {category.description ? (
-          <Text numberOfLines={1} className="text-[13px] text-muted">
+          <Text numberOfLines={1} className="text-[12.5px] leading-[17px] text-foreground-secondary">
             {category.description}
           </Text>
         ) : null}
@@ -193,7 +176,7 @@ function CategoryRow({
       </View>
       <View className="max-w-[42%] items-end gap-0.5">
         {count > 0 && <Amounts total={amounts} color={typeColor} />}
-        <Text numberOfLines={1} className="text-[12px] text-muted">
+        <Text numberOfLines={1} className="text-[12px] leading-[16px] text-foreground-secondary">
           {count
             ? t("categories.list.transactionCount", { count })
             : t("categories.list.noTransactions")}
@@ -228,7 +211,6 @@ export function CategoriesScreen() {
   const [type, setType] = useState<CategoryType>(0);
   const [sort, setSort] = useState<CategorySort>("original");
   const [sheet, setSheet] = useState<"sort" | "info" | null>(null);
-  const typeColor = useTypeColor(type);
   const typeLabels = [
     t("categories.common.types.expense"),
     t("categories.common.types.income"),
@@ -286,7 +268,7 @@ export function CategoriesScreen() {
             >
               <FilledIcon
                 name="sort"
-                size={25}
+                size={19}
                 color={sort === "original" ? theme.foreground : theme.accent}
               />
             </Button>
@@ -297,7 +279,7 @@ export function CategoriesScreen() {
             accessibilityLabel={t("categories.list.about")}
             onPress={() => setSheet("info")}
           >
-            <FilledIcon name="help" size={25} />
+            <FilledIcon name="help" size={19} />
           </Button>
         </CategoryHeader>
       }
@@ -305,7 +287,7 @@ export function CategoriesScreen() {
     >
       {(contentInsets) => (
         <>
-          <BlurTargetView ref={blurTargetRef} style={{ flex: 1 }}>
+          <View ref={blurTargetRef} style={{ flex: 1 }}>
             <EdgeToEdgeFlatList
               data={sortedRoots}
               keyExtractor={(item) => `${rowOrderKey}:${item.id}`}
@@ -313,7 +295,7 @@ export function CategoriesScreen() {
                 paddingTop: contentInsets.top + 8,
                 paddingHorizontal: 16,
                 paddingBottom: 170 + insets.bottom,
-                gap: 12,
+                gap: 10,
                 flexGrow: 1,
               }}
               ListHeaderComponent={
@@ -321,28 +303,53 @@ export function CategoriesScreen() {
                   <Animated.View
                     key={rowKey}
                     entering={rowEntering(-1)}
-                    className="mb-2 gap-1 rounded-[28px] border border-border bg-surface p-4"
-                    style={CONTINUOUS}
+                    className="mb-1"
                   >
-                    <Text className="font-manrope-semibold text-[15px] text-muted">
-                      {typeLabels[type]} · {monthLabel}
-                    </Text>
-                    <Amounts
-                      large
-                      color={summary.count ? typeColor : theme.foreground}
-                      total={
-                        summary.amounts.length
-                          ? summary.amounts
-                          : [{ amount: 0, currencyCode: activeProfile.currencyCode }]
+                    <ClerkShellCard
+                      background={
+                        <TopGlow
+                          color={
+                            type === 0
+                              ? theme.dangerSolid
+                              : type === 1
+                                ? theme.successSolid
+                                : undefined
+                          }
+                        />
                       }
-                    />
-                    <Text className="text-[13px] text-muted">
-                      {summary.count
-                        ? t("categories.list.transactionCount", {
-                            count: summary.count,
-                          })
-                        : t("categories.list.noTransactions")}
-                    </Text>
+                      footer={
+                        <Text
+                          style={{ fontSize: 12.5 }}
+                          tone="secondary"
+                          variant="captionMedium"
+                        >
+                          {summary.count
+                            ? t("categories.list.transactionCount", {
+                                count: summary.count,
+                              })
+                            : t("categories.list.noTransactions")}
+                        </Text>
+                      }
+                      innerClassName="gap-1 p-4"
+                    >
+                      <Text tone="secondary" variant="captionMedium">
+                        {typeLabels[type]} · {monthLabel}
+                      </Text>
+                      <Amounts
+                        large
+                        color={theme.foreground}
+                        total={
+                          summary.amounts.length
+                            ? summary.amounts
+                            : [
+                                {
+                                  amount: 0,
+                                  currencyCode: activeProfile.currencyCode,
+                                },
+                              ]
+                        }
+                      />
+                    </ClerkShellCard>
                   </Animated.View>
                 ) : undefined
               }
@@ -357,33 +364,41 @@ export function CategoriesScreen() {
                     entering={rowEntering(index)}
                     exiting={categoryExit}
                     layout={categoryLayout}
-                    className="overflow-hidden rounded-[24px] border border-border bg-surface"
-                    style={CONTINUOUS}
                   >
-                    <CategoryRow
-                      category={item}
-                      total={totals.get(item.id)}
-                      share={summary.share(totals.get(item.id))}
-                      onPress={() => openCategory(item.id)}
-                    />
-                    {kids.map((child) => (
-                      <Fragment key={child.id}>
-                        <View
-                          style={{
-                            height: StyleSheet.hairlineWidth,
-                            backgroundColor: theme.border,
-                            marginStart: 28 + 32 + 12,
-                          }}
-                        />
+                    {kids.length ? (
+                      <TrayFamily
+                        header={
+                          <CategoryRow
+                            category={item}
+                            total={totals.get(item.id)}
+                            share={summary.share(totals.get(item.id))}
+                            onPress={() => openCategory(item.id)}
+                          />
+                        }
+                      >
+                        {kids.map((child, childIndex) => (
+                          <Fragment key={child.id}>
+                            {childIndex > 0 ? <Hairline inset={56} /> : null}
+                            <CategoryRow
+                              child
+                              category={child}
+                              total={totals.get(child.id)}
+                              share={null}
+                              onPress={() => openCategory(child.id)}
+                            />
+                          </Fragment>
+                        ))}
+                      </TrayFamily>
+                    ) : (
+                      <TrayCard>
                         <CategoryRow
-                          child
-                          category={child}
-                          total={totals.get(child.id)}
-                          share={null}
-                          onPress={() => openCategory(child.id)}
+                          category={item}
+                          total={totals.get(item.id)}
+                          share={summary.share(totals.get(item.id))}
+                          onPress={() => openCategory(item.id)}
                         />
-                      </Fragment>
-                    ))}
+                      </TrayCard>
+                    )}
                   </Animated.View>
                 );
               }}
@@ -391,38 +406,27 @@ export function CategoriesScreen() {
                 <Animated.View
                   key={rowKey}
                   entering={rowEntering(0)}
-                  className="flex-1 items-center justify-center gap-3 px-8"
                 >
-                  <View
-                    className="size-20 items-center justify-center rounded-[26px]"
-                    style={{
-                      ...CONTINUOUS,
-                      backgroundColor: colorWithAlpha(theme.accent, 0.12),
-                    }}
-                  >
-                    <FilledIcon name="shopping" size={40} tone="accent" />
-                  </View>
-                  <Text className="mt-2 text-center font-manrope-bold text-xl text-foreground">
-                    {t("categories.list.emptyTitle", {
+                  <ClerkEmptyState
+                    description={t("categories.list.emptyDescription")}
+                    icon="tag"
+                    title={t("categories.list.emptyTitle", {
                       type: typeLabels[type].toLocaleLowerCase(
                         i18n.resolvedLanguage,
                       ),
                     })}
-                  </Text>
-                  <Text className="text-center font-sans text-[15px] leading-6 text-muted">
-                    {t("categories.list.emptyDescription")}
-                  </Text>
+                  />
                 </Animated.View>
               }
             />
-          </BlurTargetView>
+          </View>
           <BottomSafeAreaGradient />
           <Animated.View
             entering={categoryEntrance(1)}
             style={{
               position: "absolute",
-              left: 12,
-              right: 12,
+              left: 16,
+              right: 16,
               bottom: Math.max(insets.bottom, 10),
               zIndex: 20,
             }}
@@ -437,16 +441,16 @@ export function CategoriesScreen() {
             entering={categoryEntrance(1)}
             style={{
               position: "absolute",
-              left: I18nManager.isRTL ? 20 : undefined,
-              right: I18nManager.isRTL ? undefined : 20,
-              bottom: Math.max(insets.bottom, 10) + 76,
+              left: I18nManager.isRTL ? 16 : undefined,
+              right: I18nManager.isRTL ? undefined : 16,
+              bottom: Math.max(insets.bottom, 10) + 66,
               zIndex: 20,
             }}
           >
             <Button
               isIconOnly
               accessibilityLabel={t("categories.list.add")}
-              className="size-16 rounded-full bg-accent"
+              className="size-14"
               onPress={() =>
                 router.push({
                   pathname: "/categories/create",
@@ -454,7 +458,7 @@ export function CategoriesScreen() {
                 })
               }
             >
-              <FilledIcon name="plus" size={32} tone="accent-foreground" />
+              <FilledIcon color="#ffffff" name="plus" size={23} weight={600} />
             </Button>
           </Animated.View>
           {sheet === "sort" && (
@@ -480,7 +484,7 @@ export function CategoriesScreen() {
               title={t("categories.list.about")}
               onClose={() => setSheet(null)}
             >
-              <Text className="text-base leading-7 text-foreground">
+              <Text variant="body">
                 {t("categories.list.aboutDescription")}
               </Text>
             </BudgetSheet>

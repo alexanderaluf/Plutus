@@ -41,13 +41,3 @@ export type BudgetCategory = {
   limit: number;
   color: string;
 };
-
-export type PaymentCardDetails = {
-  issuer: string;
-  tier: string;
-  cardholder: string;
-  lastFour: string;
-  expiresAt: string;
-  balance: number;
-  brand: "visa" | "mastercard" | "amex";
-};

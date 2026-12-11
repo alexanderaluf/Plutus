@@ -1,5 +1,4 @@
 import { Image } from "expo-image";
-import { Button } from "heroui-native";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Modal, View } from "react-native";
@@ -9,8 +8,11 @@ import {
 } from "react-native-safe-area-context";
 
 import { useAppThemeColors } from "@/shared/theme/app-theme";
+import { elevation } from "@/shared/theme/elevation";
 import { Text } from "@/shared/ui/app-text";
-import { FilledIcon } from "@/shared/ui/filled-icon";
+import { HeaderDots } from "@/shared/ui/clerk/backgrounds";
+import { ActionButton } from "@/shared/ui/clerk/button";
+import { Keycap } from "@/shared/ui/clerk/surfaces";
 
 import { useAppLock } from "../app-lock-provider";
 import { PIN_LENGTH, pinCooldownUntil } from "../app-lock-policy";
@@ -53,6 +55,7 @@ function LockContent({ onUnlock }: { onUnlock: () => void }) {
   const [now, setNow] = useState(() => Date.now());
   const prompting = useRef(false);
   const biometricName = biometricLabel(biometric.kind, t);
+  const theme = useAppThemeColors();
   const canUseDevice = biometric.available || biometric.deviceSecure;
 
   const promptDevice = useCallback(async () => {
@@ -122,19 +125,31 @@ function LockContent({ onUnlock }: { onUnlock: () => void }) {
       className="flex-1 items-center justify-between px-6"
       style={{ paddingTop: insets.top + 48, paddingBottom: insets.bottom + 28 }}
     >
-      <View className="items-center gap-4">
-        <AppMark />
+      <HeaderDots />
+      <View className="items-center gap-5">
+        <View
+          className="items-center justify-center"
+          style={[
+            {
+              borderRadius: 28,
+              borderCurve: "continuous",
+              padding: 10,
+              backgroundColor: theme.shell,
+            },
+            elevation("shell", theme.isDark),
+          ]}
+        >
+          <AppMark size={84} />
+        </View>
         <View className="items-center gap-1.5">
-          <View className="flex-row items-center gap-2">
-            <FilledIcon name="lock" size={20} tone="accent" />
-            <Text
-              accessibilityRole="header"
-              className="font-manrope-bold text-2xl text-foreground"
-            >
-              {t("security.lock.title")}
-            </Text>
-          </View>
-          <Text className="text-center font-sans text-sm leading-5 text-muted">
+          <Text
+            accessibilityRole="header"
+            className="text-center"
+            variant="title"
+          >
+            {t("security.lock.title")}
+          </Text>
+          <Text className="text-center" tone="secondary" variant="body">
             {usesPin
               ? t("security.lock.pinSubtitle")
               : t("security.lock.biometricSubtitle", { method: biometricName })}
@@ -175,17 +190,18 @@ function LockContent({ onUnlock }: { onUnlock: () => void }) {
           />
         </View>
       ) : (
-        <View className="w-full items-center gap-3">
-          <FilledIcon
-            name={biometricIcon(biometric.kind)}
-            size={64}
-            tone="accent"
+        <View className="w-full gap-6">
+          <View className="items-center">
+            <Keycap
+              icon={biometricIcon(biometric.kind)}
+              iconSize={38}
+              size={80}
+            />
+          </View>
+          <ActionButton
+            label={t("security.lock.useBiometric", { method: biometricName })}
+            onPress={() => void promptDevice()}
           />
-          <Button className="w-full" onPress={() => void promptDevice()}>
-            <Button.Label>
-              {t("security.lock.useBiometric", { method: biometricName })}
-            </Button.Label>
-          </Button>
         </View>
       )}
     </View>

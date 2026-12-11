@@ -43,7 +43,7 @@ function loadHeader(platform) {
 }
 
 for (const platform of ["ios", "android"]) {
-  test(`${platform} header bounds match the supplied page gutter`, () => {
+  test(`${platform} header keeps the page gutter without clipping its sides`, () => {
     const { CollapsingHeader, CollapsingHeaderSpacer } = loadHeader(platform);
     for (const inset of [undefined, 12, 20]) {
       const tree = CollapsingHeader({
@@ -56,15 +56,18 @@ for (const platform of ["ios", "android"]) {
       });
       const [gradient, clip] = tree.props.children;
       const bounds = flatten(clip.props.style);
-      assert.equal(bounds.left, inset ?? 16);
-      assert.equal(bounds.right, inset ?? 16);
-      assert.equal(bounds.height, 112);
+      // The clip spans the screen; the gutter is padding inside it, so rings
+      // and shadows at the header's edges are never cut off.
+      assert.equal(bounds.left, 0);
+      assert.equal(bounds.right, 0);
+      assert.equal(bounds.paddingHorizontal, inset ?? 16);
+      assert.ok(bounds.height > 112, "room below the header for shadows");
       assert.equal(bounds.top, 47);
       assert.equal(bounds.overflow, "hidden");
       assert.equal(gradient.type, "TopSafeAreaGradient");
       assert.equal(gradient.props.topInset, undefined);
       assert.equal(gradient.props.headerHidden, false);
-      assert.equal(clip.props.pointerEvents, "auto");
+      assert.equal(clip.props.pointerEvents, "box-none");
       assert.equal(
         flatten(CollapsingHeaderSpacer({ height: 112 }).props.style).height,
         159,

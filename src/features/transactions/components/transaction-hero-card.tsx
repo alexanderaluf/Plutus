@@ -1,4 +1,3 @@
-import { LinearGradient } from "expo-linear-gradient";
 import { useRef, type ComponentRef } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -12,10 +11,12 @@ import {
 import type { TransactionType } from "@/data/model/transaction-record";
 import type { Category } from "@/data/selectors/category-selectors";
 import { useAppLocalization } from "@/localization/localization-provider";
-import { colorForeground } from "@/shared/icons/colors";
 import { useCurrencyFormat } from "@/shared/lib/use-currency-format";
 import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
 import { Text } from "@/shared/ui/app-text";
+import { elevation } from "@/shared/theme/elevation";
+import { TopGlow } from "@/shared/ui/clerk/backgrounds";
+import { Keycap, RecordTile } from "@/shared/ui/clerk/surfaces";
 import { FilledIcon } from "@/shared/ui/filled-icon";
 import { RecordIcon } from "@/shared/ui/record-icon";
 
@@ -97,28 +98,21 @@ export function TransactionHeroCard({
     <View
       style={[
         styles.card,
-        {
-          backgroundColor: theme.surface,
-          borderColor: hasPositiveAmount
-            ? colorWithAlpha(typeTone, theme.isDark ? 0.42 : 0.3)
-            : theme.border,
-          direction,
-        },
+        { backgroundColor: theme.shell, direction },
+        elevation("shell", theme.isDark),
       ]}
     >
-      <LinearGradient
-        colors={[
-          colorWithAlpha(typeTone, theme.isDark ? 0.16 : 0.1),
-          colorWithAlpha(typeTone, theme.isDark ? 0.04 : 0.025),
-          colorWithAlpha(typeTone, 0),
+      <View
+        style={[
+          styles.panel,
+          { backgroundColor: theme.surface },
+          elevation("raised", theme.isDark),
         ]}
-        end={{ x: 0.8, y: 1 }}
-        locations={[0, 0.6, 1]}
-        pointerEvents="none"
-        start={{ x: 0, y: 0 }}
-        style={StyleSheet.absoluteFill}
-      />
-
+      >
+        <TopGlow
+          color={typeTone}
+          intensity={(theme.isDark ? 0.9 : 0.6) * (hasPositiveAmount ? 1 : 0.6)}
+        />
       <Pressable
         accessible={false}
         disabled={disabled}
@@ -126,23 +120,11 @@ export function TransactionHeroCard({
         style={styles.amountZone}
       >
         <View style={styles.amountMeta}>
-          <View
-            style={[
-              styles.signBadge,
-              {
-                backgroundColor: colorWithAlpha(
-                  typeTone,
-                  theme.isDark ? 0.24 : 0.14,
-                ),
-              },
-            ]}
-          >
-            {type === 2 ? (
-              <FilledIcon color={typeTone} name="swap-horizontal" size={18} />
-            ) : (
-              <FilledIcon color={typeTone} name={icon} size={18} />
-            )}
-          </View>
+          <Keycap
+            icon={type === 2 ? "swap-horizontal" : icon}
+            size={34}
+            tone={typeTone}
+          />
 
           <Pressable
             accessibilityLabel={t("transactions.form.currencyAccessibility", {
@@ -156,28 +138,18 @@ export function TransactionHeroCard({
               Keyboard.dismiss();
               onOpenCurrencyPicker();
             }}
+            className={canChangeCurrency ? "clerk-key" : undefined}
             style={({ pressed }) => [
               styles.currencyPill,
-              {
-                backgroundColor: canChangeCurrency
-                  ? theme.surfaceSecondary
-                  : "transparent",
-                borderColor: canChangeCurrency
-                  ? colorWithAlpha(theme.border, 0.9)
-                  : "transparent",
-                opacity: pressed ? 0.72 : 1,
-              },
+              { opacity: pressed ? 0.72 : 1 },
             ]}
           >
-            <Text style={[styles.currencyCode, { color: theme.foreground }]}>
-              {transactionCurrencyCode}
-            </Text>
+            <Text variant="mono">{transactionCurrencyCode}</Text>
             {canChangeCurrency ? (
               <FilledIcon
-                name="chevron-right"
+                name="chevron-down"
                 size={15}
                 tone="muted"
-                style={{ transform: [{ rotate: "90deg" }] }}
               />
             ) : null}
           </Pressable>
@@ -223,7 +195,7 @@ export function TransactionHeroCard({
 
         {showConversion ? (
           <View style={styles.conversion}>
-            <Text className="font-manrope-semibold text-[12px] leading-[16px] text-muted">
+            <Text className="font-manrope-medium text-[12px] leading-[16px] text-muted">
               {t("transactions.form.transactionCurrency", {
                 type: t(
                   type === 1
@@ -255,7 +227,7 @@ export function TransactionHeroCard({
               <>
                 {convertedAccountAmount !== null ? (
                   <Text
-                    className="font-manrope-bold text-[15px] leading-[20px] text-foreground"
+                    className="font-manrope-semibold text-[15px] leading-[20px] text-foreground"
                     style={styles.tabular}
                   >
                     {t("transactions.form.amountInAccountCurrency", {
@@ -284,12 +256,7 @@ export function TransactionHeroCard({
         ) : null}
       </Pressable>
 
-      <View
-        style={[
-          styles.divider,
-          { backgroundColor: colorWithAlpha(theme.border, 0.8) },
-        ]}
-      />
+      </View>
 
       <Pressable
         accessible={false}
@@ -297,27 +264,20 @@ export function TransactionHeroCard({
         onPress={() => nameInputRef.current?.focus()}
         style={styles.nameZone}
       >
-        <View
-          style={[
-            styles.nameBadge,
-            {
-              backgroundColor: selectedCategory
-                ? selectedCategory.color
-                : theme.surfaceSecondary,
-            },
-          ]}
-        >
-          {selectedCategory ? (
+        {selectedCategory ? (
+          <RecordTile color={selectedCategory.color} size={34}>
             <RecordIcon
-              color={colorForeground(selectedCategory.color)}
+              color={selectedCategory.color}
               name={selectedCategory.icon}
               pathData={selectedCategory.iconPath}
-              size={19}
+              size={17}
             />
-          ) : (
-            <FilledIcon name="edit-note" size={20} tone="muted" />
-          )}
-        </View>
+          </RecordTile>
+        ) : (
+          <Keycap size={34}>
+            <FilledIcon name="edit-note" size={17} tone="muted" />
+          </Keycap>
+        )}
 
         <TextInput
           ref={nameInputRef}
@@ -326,7 +286,7 @@ export function TransactionHeroCard({
           editable={!disabled}
           maxLength={100}
           placeholder={namePlaceholder}
-          placeholderTextColor={colorWithAlpha(theme.foreground, 0.38)}
+          placeholderTextColor={theme.fieldPlaceholder}
           returnKeyType="done"
           selectionColor={typeTone}
           value={name}
@@ -362,30 +322,18 @@ export function TransactionHeroCard({
 }
 
 const styles = StyleSheet.create({
-  card: {
-    borderRadius: 28,
-    borderCurve: "continuous",
-    borderWidth: 1,
-    overflow: "hidden",
-  },
+  card: { borderRadius: 18, borderCurve: "continuous", padding: 5 },
+  panel: { borderRadius: 13, borderCurve: "continuous", overflow: "hidden" },
   amountZone: {
-    paddingHorizontal: 18,
-    paddingTop: 16,
-    paddingBottom: 18,
+    paddingHorizontal: 14,
+    paddingTop: 14,
+    paddingBottom: 14,
     gap: 6,
   },
   amountMeta: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-  },
-  signBadge: {
-    width: 34,
-    height: 34,
-    borderRadius: 12,
-    borderCurve: "continuous",
-    alignItems: "center",
-    justifyContent: "center",
   },
   amountRow: {
     flexDirection: "row",
@@ -394,8 +342,8 @@ const styles = StyleSheet.create({
     minHeight: 70,
   },
   signSymbol: {
-    fontFamily: "Huninn_400Regular",
-    fontSize: 38,
+    fontFamily: "Geist_700Bold",
+    fontSize: 36,
     lineHeight: 46,
     includeFontPadding: false,
   },
@@ -403,25 +351,16 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     paddingVertical: 0,
-    fontFamily: "Huninn_400Regular",
-    letterSpacing: -1.2,
+    fontFamily: "Geist_700Bold",
+    letterSpacing: -1.8,
     fontVariant: ["tabular-nums"],
   },
   currencyPill: {
-    height: 36,
-    paddingHorizontal: 12,
-    borderRadius: 18,
-    borderCurve: "continuous",
-    borderWidth: 1,
+    height: 34,
+    paddingHorizontal: 11,
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-  },
-  currencyCode: {
-    fontFamily: "Huninn_400Regular",
-    fontSize: 14,
-    lineHeight: 18,
-    letterSpacing: 0.6,
   },
   conversion: {
     gap: 2,
@@ -430,33 +369,22 @@ const styles = StyleSheet.create({
   tabular: {
     fontVariant: ["tabular-nums"],
   },
-  divider: {
-    height: StyleSheet.hairlineWidth,
-    marginHorizontal: 18,
-  },
   nameZone: {
-    minHeight: 64,
-    paddingHorizontal: 18,
-    paddingVertical: 10,
+    minHeight: 56,
+    paddingHorizontal: 10,
+    paddingTop: 9,
+    paddingBottom: 5,
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-  },
-  nameBadge: {
-    width: 38,
-    height: 38,
-    borderRadius: 13,
-    borderCurve: "continuous",
-    alignItems: "center",
-    justifyContent: "center",
   },
   nameInput: {
     flex: 1,
     minWidth: 0,
     paddingVertical: 4,
-    fontFamily: "Huninn_400Regular",
-    fontSize: 18,
-    lineHeight: 24,
+    fontFamily: "Geist_500Medium",
+    fontSize: 16,
+    lineHeight: 22,
     letterSpacing: -0.2,
   },
   clearButton: {

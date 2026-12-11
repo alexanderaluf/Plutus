@@ -18,6 +18,8 @@ import { useReorderKey } from "@/shared/lib/use-list-order";
 import { useAppThemeColors } from "@/shared/theme/app-theme";
 import { AppAlert } from "@/shared/ui/app-alert";
 import { Text } from "@/shared/ui/app-text";
+import { ActionButton } from "@/shared/ui/clerk/button";
+import { IconKey } from "@/shared/ui/clerk/controls";
 import { FilledIcon } from "@/shared/ui/filled-icon";
 
 type Props = {
@@ -106,7 +108,7 @@ export function ChatHistorySheet({ open, chats, activeId, onClose, onOpenChat, o
     const isRenaming = renaming?.id === chat.id;
     const busy = pending === chat.id;
     return (
-      <View collapsable={false} key={`${rowOrderKey}:${chat.id}`} className={`rounded-2xl ${chat.id === activeId ? "bg-accent/15" : ""}`}>
+      <View collapsable={false} key={`${rowOrderKey}:${chat.id}`} className={`rounded-xl ${chat.id === activeId ? "bg-brand-soft" : ""}`}>
         {isRenaming ? (
           <View className="flex-row items-center gap-2 px-2 py-2">
             <TextInput
@@ -118,17 +120,15 @@ export function ChatHistorySheet({ open, chats, activeId, onClose, onOpenChat, o
               maxLength={120}
               returnKeyType="done"
               accessibilityLabel={t("localAI.history.rename")}
-              className="h-11 flex-1 rounded-xl border border-border bg-background px-3 text-[15px] text-foreground"
+              className="h-11 flex-1 rounded-xl border px-3 font-sans text-[15px] text-foreground"
+              style={{ backgroundColor: colors.fieldBackground, borderColor: colors.fieldBorder }}
               placeholderTextColor={colors.muted}
             />
             <Pressable accessibilityRole="button" accessibilityLabel={t("localAI.history.save")} disabled={busy || !renaming.title.trim()}
-              onPress={() => void run(chat, () => onRename(chat, renaming.title))} className="size-10 items-center justify-center rounded-full bg-accent">
-              {busy ? <ActivityIndicator color={colors.background} /> : <FilledIcon name="check" size={20} color={colors.background} />}
+              onPress={() => void run(chat, () => onRename(chat, renaming.title))} className="size-10 items-center justify-center rounded-[10px] bg-accent">
+              {busy ? <ActivityIndicator color="#ffffff" /> : <FilledIcon name="check" size={19} color="#ffffff" weight={600} />}
             </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel={t("localAI.cancel")} onPress={() => setRenaming(null)}
-              className="size-10 items-center justify-center rounded-full bg-surface-secondary">
-              <FilledIcon name="close" size={20} />
-            </Pressable>
+            <IconKey accessibilityLabel={t("localAI.cancel")} icon="close" onPress={() => setRenaming(null)} />
           </View>
         ) : (
           <View className="flex-row items-center">
@@ -140,9 +140,9 @@ export function ChatHistorySheet({ open, chats, activeId, onClose, onOpenChat, o
             >
               <View className="flex-row items-center gap-1.5">
                 {chat.pinned && <FilledIcon name="pin" size={14} tone="muted" />}
-                <Text numberOfLines={1} className="flex-1 font-manrope-semibold text-[15px] text-foreground">{chat.title}</Text>
+                <Text numberOfLines={1} className="flex-1" variant="bodyMedium">{chat.title}</Text>
               </View>
-              <Text className="text-xs text-muted">{formatDate(chat.lastMessageAt)}</Text>
+              <Text tone="secondary" variant="monoSm">{formatDate(chat.lastMessageAt)}</Text>
             </Pressable>
             <Pressable
               accessibilityRole="button"
@@ -151,26 +151,26 @@ export function ChatHistorySheet({ open, chats, activeId, onClose, onOpenChat, o
               onPress={() => setExpanded(isExpanded ? null : chat.id)}
               className="size-11 items-center justify-center"
             >
-              {busy ? <ActivityIndicator /> : <FilledIcon name="more-vert" size={20} tone="muted" />}
+              {busy ? <ActivityIndicator /> : <FilledIcon name="more-vert" size={18} tone="muted" />}
             </Pressable>
           </View>
         )}
         {isExpanded && !isRenaming && (
           <View className="flex-row gap-2 px-2 pb-2">
             <Pressable accessibilityRole="button" disabled={busy} onPress={() => void run(chat, () => onTogglePin(chat))}
-              className="min-h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl bg-surface-secondary px-2">
+              className="min-h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-[10px] border border-border bg-surface px-2">
               <FilledIcon name={chat.pinned ? "pin-off" : "pin"} size={16} />
-              <Text className="text-sm text-foreground">{t(chat.pinned ? "localAI.history.unpin" : "localAI.history.pin")}</Text>
+              <Text variant="chip">{t(chat.pinned ? "localAI.history.unpin" : "localAI.history.pin")}</Text>
             </Pressable>
             <Pressable accessibilityRole="button" disabled={busy} onPress={() => setRenaming({ id: chat.id, title: chat.title })}
-              className="min-h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl bg-surface-secondary px-2">
+              className="min-h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-[10px] border border-border bg-surface px-2">
               <FilledIcon name="pencil" size={16} />
-              <Text className="text-sm text-foreground">{t("localAI.history.rename")}</Text>
+              <Text variant="chip">{t("localAI.history.rename")}</Text>
             </Pressable>
             <Pressable accessibilityRole="button" disabled={busy} onPress={() => confirmDelete(chat)}
-              className="min-h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl bg-danger/10 px-2">
+              className="min-h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-[10px] bg-danger/10 px-2">
               <FilledIcon name="delete" size={16} tone="danger" />
-              <Text className="text-sm text-danger">{t("localAI.history.delete")}</Text>
+              <Text tone="danger" variant="chip">{t("localAI.history.delete")}</Text>
             </Pressable>
           </View>
         )}
@@ -200,28 +200,23 @@ export function ChatHistorySheet({ open, chats, activeId, onClose, onOpenChat, o
           }}
         >
           <View className="flex-row items-center gap-2 px-4 pb-3">
-            <Text accessibilityRole="header" className="flex-1 font-manrope-bold text-xl text-foreground">{t("localAI.history.title")}</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel={t("localAI.history.close")} onPress={onClose}
-              className="size-10 items-center justify-center rounded-full bg-surface-secondary">
-              <FilledIcon name="close" size={22} />
-            </Pressable>
+            <Text accessibilityRole="header" className="flex-1" style={{ fontSize: 20, lineHeight: 26 }} variant="heading">{t("localAI.history.title")}</Text>
+            <IconKey accessibilityLabel={t("localAI.history.close")} icon="close" onPress={onClose} />
           </View>
-          <Pressable accessibilityRole="button" onPress={onNewChat}
-            className="mx-3 mb-3 min-h-12 flex-row items-center gap-3 rounded-2xl bg-surface px-4">
-            <FilledIcon name="new-chat" size={20} />
-            <Text className="font-manrope-semibold text-foreground">{t("localAI.newChat")}</Text>
-          </Pressable>
+          <View className="px-3 pb-3">
+            <ActionButton icon="new-chat" label={t("localAI.newChat")} onPress={onNewChat} size="md" variant="secondary" />
+          </View>
           {!!error && <Text accessibilityRole="alert" className="mx-4 mb-2 text-sm text-danger">{error}</Text>}
           <ScrollView contentContainerClassName="gap-1 px-2 pb-4" keyboardShouldPersistTaps="handled">
             {chats.length === 0 && (
               <Text className="px-3 py-6 text-center text-sm leading-5 text-muted">{t("localAI.history.empty")}</Text>
             )}
             {pinned.length > 0 && (
-              <Text className="px-3 pb-1 pt-2 text-[12px] font-manrope-semibold uppercase tracking-widest text-muted">{t("localAI.history.pinned")}</Text>
+              <Text className="px-3 pb-1 pt-2" tone="secondary" variant="overline">{t("localAI.history.pinned")}</Text>
             )}
             {pinned.map(row)}
             {pinned.length > 0 && recent.length > 0 && (
-              <Text className="px-3 pb-1 pt-4 text-[12px] font-manrope-semibold uppercase tracking-widest text-muted">{t("localAI.history.recent")}</Text>
+              <Text className="px-3 pb-1 pt-4" tone="secondary" variant="overline">{t("localAI.history.recent")}</Text>
             )}
             {recent.map(row)}
           </ScrollView>

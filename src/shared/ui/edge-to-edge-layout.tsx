@@ -27,6 +27,7 @@ import {
 } from "react-native-safe-area-context";
 
 import { useAppThemeColors } from "@/shared/theme/app-theme";
+import { HeaderDots } from "@/shared/ui/clerk/backgrounds";
 import {
   BottomSafeAreaGradient,
   TopSafeAreaGradient,
@@ -34,6 +35,8 @@ import {
 
 /** Matches the tab pages: the header is fully faded after this much scroll. */
 const HEADER_FADE_DISTANCE = 40;
+/** Space below the header for its shadow, inside the clipping box. */
+const HEADER_SHADOW_ROOM = 20;
 
 type ScrollEvent = NativeSyntheticEvent<NativeScrollEvent>;
 
@@ -147,6 +150,7 @@ export function EdgeToEdgeLayout({
     <ContentInsetsContext value={contentInsets}>
       <HeaderScrollContext value={header ? scrollY : null}>
         <View style={{ flex: 1, backgroundColor: background }}>
+          <HeaderDots />
           {typeof children === "function" ? children(contentInsets) : children}
           {/* A pinned dock keeps the taller fade so rows pass under it softly. */}
           <TopSafeAreaGradient headerHidden={isHidden && !headerDock} />
@@ -165,8 +169,10 @@ export function EdgeToEdgeLayout({
                 left: safeInsets.left,
                 right: safeInsets.right,
                 zIndex: 20,
-                // Keeps the sliding header out of the status bar area.
+                // Keeps the sliding header out of the status bar area, with
+                // room below it for button shadows.
                 overflow: "hidden",
+                paddingBottom: HEADER_SHADOW_ROOM,
               }}
             >
               <Animated.View

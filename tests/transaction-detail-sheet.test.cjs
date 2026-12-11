@@ -130,6 +130,16 @@ function mountSheet(language, nativeRTL) {
       useAmountVisibility: () => ({ hidden: false, toggle: async () => {} }),
       useAmountsHidden: () => false,
     },
+    "@/shared/ui/clerk/button": { Button: button },
+    "@/shared/ui/clerk/backgrounds": { TopGlow: "TopGlow" },
+    "@/shared/ui/clerk/surfaces": {
+      // The tray's footer is part of what the person reads.
+      ClerkShellCard: ({ children, footer }) =>
+        jsx("ClerkShellCard", { children: [children, footer] }),
+      Keycap: "Keycap",
+      RecordTile: "RecordTile",
+    },
+    "@/shared/theme/typography": { textVariantStyle: () => ({}) },
     "uniwind": { useResolveClassNames: () => ({}) },
     "@/shared/lib/number-scramble": {},
     "./amount-privacy": {

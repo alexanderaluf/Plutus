@@ -5,7 +5,8 @@ import {
 import { haptics } from "@/shared/lib/haptics";
 import { listOrderSignature } from "@/shared/lib/list-order";
 import { useRouter } from "expo-router";
-import { Button, useThemeColor } from "heroui-native";
+import { useThemeColor } from "heroui-native";
+import { Button } from "@/shared/ui/clerk/button";
 
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import {
@@ -39,12 +40,13 @@ import { selectRecurringTransactionSnapshot } from "@/data/selectors/recurring-s
 import { selectTransactionEntry } from "@/data/selectors/transaction-selectors";
 import { useProfiles } from "@/features/profile/profile-provider";
 import type { Transaction } from "@/features/home/types";
-import { colorForeground } from "@/shared/icons/colors";
 import { useCurrencyFormat } from "@/shared/lib/use-currency-format";
 import { useAppDate } from "@/shared/lib/use-app-date";
 import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
 import { Text } from "@/shared/ui/app-text";
 import { AppBottomSheetPortal } from "@/shared/ui/app-bottom-sheet-portal";
+import { TopGlow } from "@/shared/ui/clerk/backgrounds";
+import { ClerkShellCard, Keycap, RecordTile } from "@/shared/ui/clerk/surfaces";
 import { FilledIcon, type FilledIconName } from "@/shared/ui/filled-icon";
 import { RecordIcon } from "@/shared/ui/record-icon";
 import {
@@ -171,13 +173,15 @@ function Section({
     <View className="gap-2">
       <Text
         accessibilityRole="header"
-        className="px-1 font-manrope-semibold text-[13px] leading-[18px] text-muted"
+        className="px-1"
         style={{ textAlign: start, writingDirection }}
+        tone="secondary"
+        variant="overline"
       >
         {title}
       </Text>
       <View
-        className="gap-3 rounded-[22px] border border-border/70 bg-surface-secondary/50 p-4"
+        className="gap-3 rounded-2xl border border-border bg-surface p-3.5"
         style={CONTINUOUS}
       >
         {children}
@@ -194,27 +198,19 @@ function RowIcon({
 }: {
   icon?: FilledIconName;
   color: string;
-  record?: { name: string; pathData: string | null; filled?: boolean };
+  record?: { name: string; pathData: string | null };
 }) {
-  return (
-    <View
-      className="size-10 shrink-0 items-center justify-center rounded-xl"
-      style={{
-        ...CONTINUOUS,
-        backgroundColor: record?.filled ? color : colorWithAlpha(color, 0.16),
-      }}
-    >
-      {record ? (
-        <RecordIcon
-          color={record.filled ? colorForeground(color) : color}
-          name={record.name}
-          pathData={record.pathData}
-          size={20}
-        />
-      ) : (
-        <FilledIcon name={icon ?? "receipt"} size={20} color={color} />
-      )}
-    </View>
+  return record ? (
+    <RecordTile color={color} size={38}>
+      <RecordIcon
+        color={color}
+        name={record.name}
+        pathData={record.pathData}
+        size={18}
+      />
+    </RecordTile>
+  ) : (
+    <Keycap icon={icon ?? "receipt"} size={38} />
   );
 }
 
@@ -239,21 +235,21 @@ function InfoRow({
       <View className="min-w-0 flex-1 gap-0.5">
         <Text
           numberOfLines={1}
-          className="font-sans text-[12px] leading-[16px] text-muted"
+          className="font-sans text-[12.5px] leading-[17px] text-foreground-secondary"
           style={{ textAlign: start, writingDirection }}
         >
           {label}
         </Text>
         <Text
           numberOfLines={2}
-          className="font-manrope-semibold text-[15px] leading-[20px] text-foreground"
+          className="font-manrope-medium text-[14.5px] leading-[20px] text-foreground"
           style={{ textAlign: start, writingDirection }}
         >
           {value}
         </Text>
       </View>
       {onPress ? (
-        <FilledIcon name="chevron-right" size={18} tone="muted" />
+        <FilledIcon name="chevron-right" size={16} tone="muted" />
       ) : null}
     </>
   );
@@ -286,7 +282,7 @@ function RowDivider() {
       style={{
         height: StyleSheet.hairlineWidth,
         backgroundColor: theme.border,
-        [start === "left" ? "marginLeft" : "marginRight"]: 52,
+        [start === "left" ? "marginLeft" : "marginRight"]: 50,
       }}
     />
   );
@@ -667,6 +663,9 @@ export function TransactionDetailSheet({
     }
   }
 
+  const heroColor =
+    isTransfer && !transaction.categoryId ? theme.accent : transaction.color;
+
   const accountRow = (
     key: string,
     label: string,
@@ -682,7 +681,6 @@ export function TransactionDetailSheet({
             record={{
               name: account.icon,
               pathData: account.iconPath,
-              filled: true,
             }}
           />
         ) : (
@@ -741,8 +739,8 @@ export function TransactionDetailSheet({
           topInset={insets.top}
           contentContainerClassName="h-full px-0 pb-0 pt-1"
           contentContainerProps={{ style: { direction: nativeDirection } }}
-          backgroundClassName="rounded-t-[28px] bg-surface"
-          handleIndicatorClassName="w-10 bg-muted/40"
+          backgroundClassName="rounded-t-[22px] bg-overlay"
+          handleIndicatorClassName="h-1 w-9 bg-muted/40"
         >
           <View
             onLayout={openAfterLayout}
@@ -840,7 +838,7 @@ export function TransactionDetailSheet({
                     <FilledIcon
                       color={dangerForeground}
                       name="delete"
-                      size={20}
+                      size={16}
                     />
                     <Button.Label
                       {...ONE_LINE_LABEL}
@@ -864,34 +862,67 @@ export function TransactionDetailSheet({
                   ]}
                 >
                   {/* Hero: what it was, how much, and when. */}
-                  <View className="items-center px-2 pb-1 pt-2">
-                    <View
-                      className="size-16 items-center justify-center rounded-[20px]"
-                      style={{
-                        ...CONTINUOUS,
-                        backgroundColor: colorWithAlpha(
-                          isTransfer && !transaction.categoryId
-                            ? theme.accent
-                            : transaction.color,
-                          theme.isDark ? 0.22 : 0.14,
-                        ),
-                      }}
-                    >
+                  <ClerkShellCard
+                    background={<TopGlow color={heroColor} />}
+                    footer={
+                      <View
+                        className="min-h-7 items-center justify-between gap-2"
+                        style={{ flexDirection: row }}
+                      >
+                        <View
+                          className="items-center gap-2"
+                          style={{ flexDirection: row }}
+                        >
+                          {/* Drawn here, not with StatusBadge: the sheet's own
+                              direction differs from the app's in its portal. */}
+                          <View
+                            className="rounded-full border px-2.5 py-0.5"
+                            style={{
+                              backgroundColor: colorWithAlpha(typeColor, 0.1),
+                              borderColor: colorWithAlpha(typeColor, 0.26),
+                            }}
+                          >
+                            <Text
+                              className="font-manrope-medium text-[11.5px] leading-[16px]"
+                              style={{
+                                color: typeColor,
+                                textAlign: "center",
+                                writingDirection,
+                              }}
+                            >
+                              {typeLabel}
+                            </Text>
+                          </View>
+                          {transaction.receiptPath ? (
+                            <FilledIcon name="receipt" size={14} tone="muted" />
+                          ) : null}
+                        </View>
+                        <Text
+                          className="shrink font-manrope-medium text-[12.5px] leading-[17px] text-foreground-secondary"
+                          style={{ textAlign: "center", writingDirection }}
+                        >
+                          {dateLabel}
+                        </Text>
+                      </View>
+                    }
+                    innerClassName="items-center px-4 pb-4 pt-5"
+                  >
+                    <RecordTile color={heroColor} size={52}>
                       {isTransfer && !transaction.categoryId ? (
                         <FilledIcon
+                          color={heroColor}
                           name="swap-horizontal"
-                          size={30}
-                          tone="accent"
+                          size={24}
                         />
                       ) : (
                         <RecordIcon
                           color={transaction.color}
                           name={transaction.icon}
                           pathData={transaction.iconPath}
-                          size={30}
+                          size={24}
                         />
                       )}
-                    </View>
+                    </RecordTile>
                     {/* Plain Text with explicit metrics: the sheet Title adds
                         its own font size and line height, so its measured box
                         could be shorter than the two lines it draws and the
@@ -899,7 +930,7 @@ export function TransactionDetailSheet({
                     <Text
                       accessibilityRole="header"
                       numberOfLines={2}
-                      className="font-manrope-bold text-foreground"
+                      className="font-manrope-semibold text-foreground"
                       style={[
                         styles.heroName,
                         { textAlign: "center", writingDirection },
@@ -929,38 +960,7 @@ export function TransactionDetailSheet({
                         transaction.currencyCode,
                       )}
                     </Text>
-                    <View
-                      className="mt-3 items-center gap-2"
-                      style={{ flexDirection: row }}
-                    >
-                      <View
-                        className="rounded-full px-2.5 py-1"
-                        style={{ backgroundColor: colorWithAlpha(typeColor, 0.14) }}
-                      >
-                        <Text
-                          className="font-manrope-bold text-[12px] leading-[16px]"
-                          style={{
-                            color: typeColor,
-                            textAlign: "center",
-                            writingDirection,
-                          }}
-                        >
-                          {typeLabel}
-                        </Text>
-                      </View>
-                      {transaction.receiptPath ? (
-                        <View className="rounded-full bg-surface-secondary px-2 py-1">
-                          <FilledIcon name="receipt" size={14} tone="muted" />
-                        </View>
-                      ) : null}
-                    </View>
-                    <Text
-                      className="mt-2 font-sans text-[14px] leading-[20px] text-muted"
-                      style={{ textAlign: "center", writingDirection }}
-                    >
-                      {dateLabel}
-                    </Text>
-                  </View>
+                  </ClerkShellCard>
 
                   {/* Where the money moved. */}
                   <Section
@@ -1008,11 +1008,11 @@ export function TransactionDetailSheet({
                         >
                           <FilledIcon
                             name="currency-exchange"
-                            size={16}
-                            tone="accent"
+                            size={15}
+                            tone="muted"
                           />
                           <Text
-                            className="min-w-0 flex-1 font-manrope-semibold text-[13px] leading-[18px] text-foreground"
+                            className="min-w-0 flex-1 font-manrope-medium text-[13px] leading-[18px] text-foreground"
                             style={{ textAlign: start, writingDirection }}
                           >
                             {t("transactions.details.conversionTitle")}
@@ -1043,12 +1043,12 @@ export function TransactionDetailSheet({
                           ].map((tile) => (
                             <View
                               key={tile.key}
-                              className="min-w-0 flex-1 gap-1 rounded-2xl bg-surface px-3 py-2.5"
+                              className="min-w-0 flex-1 gap-1 rounded-xl border border-border bg-surface-secondary px-3 py-2.5"
                               style={CONTINUOUS}
                             >
                               <Text
                                 numberOfLines={1}
-                                className="font-sans text-[11px] leading-[15px] text-muted"
+                                className="font-sans text-[12px] leading-[16px] text-foreground-secondary"
                                 style={{ textAlign: start, writingDirection }}
                               >
                                 {tile.label}
@@ -1057,7 +1057,7 @@ export function TransactionDetailSheet({
                                 adjustsFontSizeToFit
                                 minimumFontScale={0.72}
                                 numberOfLines={1}
-                                className="font-manrope-bold text-[16px] leading-[21px] text-foreground"
+                                className="font-manrope-semibold text-[16px] leading-[21px] text-foreground"
                                 style={{
                                   ...TABULAR,
                                   textAlign: start,
@@ -1074,7 +1074,7 @@ export function TransactionDetailSheet({
                           style={{ flexDirection: row }}
                         >
                           <Text
-                            className="font-manrope-semibold text-[12px] leading-[16px] text-foreground"
+                            className="font-manrope-medium text-[12px] leading-[16px] text-foreground"
                             style={{
                               ...TABULAR,
                               textAlign: start,
@@ -1088,7 +1088,7 @@ export function TransactionDetailSheet({
                             })}
                           </Text>
                           <Text
-                            className="font-sans text-[12px] leading-[16px] text-muted"
+                            className="font-sans text-[12.5px] leading-[17px] text-foreground-secondary"
                             style={{ textAlign: start, writingDirection }}
                           >
                             {t("transactions.details.rateCaptured", {
@@ -1167,7 +1167,7 @@ export function TransactionDetailSheet({
                         )}
                         resizeMode="cover"
                         source={{ uri: receiptUri }}
-                        className="-m-1 h-56 rounded-2xl"
+                        className="-m-1 h-56 rounded-xl"
                       />
                     </Section>
                   ) : null}
@@ -1202,12 +1202,12 @@ export function TransactionDetailSheet({
                         >
                           <View className="w-3 items-center">
                             <View
-                              className="mt-1.5 size-2.5 rounded-full"
+                              className="mt-1.5 size-2 rounded-full"
                               style={{
                                 backgroundColor:
                                   item.key === "happened"
-                                    ? theme.accent
-                                    : theme.muted,
+                                    ? theme.accentSolid
+                                    : theme.fieldBorder,
                               }}
                             />
                             {index < history.length - 1 ? (
@@ -1222,13 +1222,13 @@ export function TransactionDetailSheet({
                           </View>
                           <View className="min-w-0 flex-1 gap-0.5">
                             <Text
-                              className="font-sans text-[12px] leading-[16px] text-muted"
+                              className="font-sans text-[12.5px] leading-[17px] text-foreground-secondary"
                               style={{ textAlign: start, writingDirection }}
                             >
                               {item.label}
                             </Text>
                             <Text
-                              className="font-manrope-semibold text-[14px] leading-[20px] text-foreground"
+                              className="font-manrope-medium text-[14px] leading-[20px] text-foreground"
                               style={{ textAlign: start, writingDirection }}
                             >
                               {formatDateTime(new Date(item.time))}
@@ -1255,7 +1255,7 @@ export function TransactionDetailSheet({
                     isDisabled={busy}
                     onPress={requestDelete}
                   >
-                    <FilledIcon name="delete" size={20} tone="danger" />
+                    <FilledIcon name="delete" size={16} tone="danger" />
                     <Button.Label
                       {...ONE_LINE_LABEL}
                       style={[styles.buttonLabel, { writingDirection }]}
@@ -1270,7 +1270,7 @@ export function TransactionDetailSheet({
                     isDisabled={busy}
                     onPress={copy}
                   >
-                    <FilledIcon name="copy" size={20} tone="accent" />
+                    <FilledIcon name="copy" size={16} />
                     <Button.Label
                       {...ONE_LINE_LABEL}
                       style={[styles.buttonLabel, { writingDirection }]}
@@ -1286,9 +1286,9 @@ export function TransactionDetailSheet({
                     onPress={edit}
                   >
                     <FilledIcon
+                      color="#ffffff"
                       name="pencil"
-                      size={20}
-                      tone="accent-foreground"
+                      size={16}
                     />
                     <Button.Label
                       {...ONE_LINE_LABEL}
@@ -1314,17 +1314,18 @@ const styles = StyleSheet.create({
   buttonLabel: { flexShrink: 1 },
   heroName: {
     alignSelf: "stretch",
-    marginTop: 14,
-    fontSize: 20,
-    lineHeight: 28,
+    marginTop: 12,
+    fontSize: 17,
+    lineHeight: 24,
+    letterSpacing: -0.3,
   },
   // A roomy line box: tall digits never reach the name above.
   heroAmount: {
     alignSelf: "stretch",
-    marginTop: 10,
-    fontSize: 36,
-    lineHeight: 48,
-    letterSpacing: -0.6,
+    marginTop: 4,
+    fontSize: 34,
+    lineHeight: 46,
+    letterSpacing: -1.1,
   },
   scrollContent: {
     paddingHorizontal: 16,

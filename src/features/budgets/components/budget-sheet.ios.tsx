@@ -1,4 +1,4 @@
-import { Button } from "heroui-native";
+import { Button } from "@/shared/ui/clerk/button";
 import { useState, type PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, View } from "react-native";

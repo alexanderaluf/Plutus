@@ -4,7 +4,9 @@ import {
 } from "@/shared/ui/edge-to-edge-layout";
 import { Text } from "@/shared/ui/app-text";
 import { useRouter } from "expo-router";
-import { Button } from "heroui-native";
+import { TopGlow } from "@/shared/ui/clerk/backgrounds";
+import { ActionButton } from "@/shared/ui/clerk/button";
+import { ClerkShellCard } from "@/shared/ui/clerk/surfaces";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BackHandler, View } from "react-native";
@@ -113,39 +115,41 @@ export function ProfileScreen() {
         <EdgeToEdgeScrollView
       entrance
           className="flex-1"
-          contentContainerClassName="px-5"
-          contentContainerStyle={{ paddingTop: 40 }}
+          contentContainerClassName="px-4"
+          contentContainerStyle={{ paddingTop: 12 }}
         >
-          <View className="items-center">
+          <ClerkShellCard
+            background={<TopGlow />}
+            innerClassName="items-center px-5 pb-5 pt-7"
+            prismatic
+          >
             <ProfileAvatar
               // Left undefined so the avatar follows the theme accent color.
-              color={activeProfile.imageUri ? "#242424" : undefined}
-              dimension={84}
               imageUri={activeProfile.imageUri}
+              dimension={76}
               initials={activeProfile.initials}
               size="lg"
             />
-            <Text className="mt-6 font-manrope-bold text-[26px] text-foreground">
+            <Text className="mt-4 text-center" variant="title">
               {t("profile.greeting", { name: firstName })}
             </Text>
-            <Button
-              size="md"
-              variant="outline"
-              className="mt-5 rounded-full border-[#b8b8b8] px-6"
-              onPress={() =>
-                router.push({
-                  pathname: "/profile/user",
-                  params: { mode: "edit", profileId: activeProfile.id },
-                })
-              }
-            >
-              <Button.Label className="font-manrope-bold text-accent">
-                {t("profile.manageProfile")}
-              </Button.Label>
-            </Button>
-          </View>
+            <View className="mt-4 w-full">
+              <ActionButton
+                icon="pencil"
+                label={t("profile.manageProfile")}
+                onPress={() =>
+                  router.push({
+                    pathname: "/profile/user",
+                    params: { mode: "edit", profileId: activeProfile.id },
+                  })
+                }
+                size="md"
+                variant="secondary"
+              />
+            </View>
+          </ClerkShellCard>
 
-          <View className="mt-7">
+          <View className="mt-5">
             <ProfileHubActions
               onAddProfile={() =>
                 router.push({

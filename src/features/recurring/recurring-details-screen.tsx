@@ -1,7 +1,7 @@
 import { AppAlert } from "@/shared/ui/app-alert";
 import { haptics } from "@/shared/lib/haptics";
 import { useRouter } from "expo-router";
-import { Button } from "heroui-native";
+import { Button } from "@/shared/ui/clerk/button";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Animated, Pressable, StyleSheet, View } from "react-native";
@@ -36,6 +36,9 @@ import {
   CollapsingHeaderSpacer,
   useCollapsingHeader,
 } from "@/shared/ui/collapsing-header";
+import { TopGlow , HeaderDots } from "@/shared/ui/clerk/backgrounds";
+import { ClerkEmptyState, StatusBadge } from "@/shared/ui/clerk/controls";
+import { ClerkCard, ClerkShellCard, Keycap } from "@/shared/ui/clerk/surfaces";
 import { FilledIcon, type FilledIconName } from "@/shared/ui/filled-icon";
 import { CONTINUOUS, FormCard, FormDivider, SwitchRow, TABULAR } from "@/shared/ui/form-ui";
 import { i18n } from "@/localization/i18n";
@@ -100,16 +103,9 @@ function OccurrenceProgress({
   );
 }
 
-/** Tinted icon square shared by every row on this page. */
-function RowIcon({ name, color }: { name: FilledIconName; color: string }) {
-  return (
-    <View
-      className="size-10 shrink-0 items-center justify-center rounded-xl"
-      style={{ ...CONTINUOUS, backgroundColor: colorWithAlpha(color, 0.14) }}
-    >
-      <FilledIcon name={name} size={20} color={color} />
-    </View>
-  );
+/** Keycap shared by every row on this page. */
+function RowIcon({ name, color }: { name: FilledIconName; color?: string }) {
+  return <Keycap icon={name} size={36} tone={color} />;
 }
 
 function DetailRow({
@@ -123,16 +119,17 @@ function DetailRow({
   value: string;
   multiline?: boolean;
 }) {
-  const c = useAppThemeColors();
   return (
-    <View className="flex-row items-center gap-3.5">
-      <RowIcon name={icon} color={c.accent} />
+    <View className="flex-row items-center gap-3">
+      <RowIcon name={icon} />
       <View className="min-w-0 flex-1 gap-0.5">
-        <Text className="text-[12px] leading-[17px] text-muted">{label}</Text>
+        <Text className="text-[12.5px] leading-[17px] text-foreground-secondary">
+          {label}
+        </Text>
         <Text
           numberOfLines={multiline ? undefined : 1}
           selectable={multiline}
-          className="font-manrope-semibold text-[15px] leading-[20px] text-foreground"
+          variant="bodyMedium"
         >
           {value}
         </Text>
@@ -145,7 +142,7 @@ function DetailRow({
 function Rows({ children }: { children: ReactNode[] }) {
   const rows = children.filter(Boolean);
   return (
-    <View className="gap-3.5">
+    <View className="gap-3">
       {rows.map((row, index) => (
         <Fragment key={index}>
           {index > 0 && <FormDivider />}
@@ -168,15 +165,42 @@ function Hero({ item, now }: { item: Recurring; now: Date }) {
       : null;
   const inactive = item.archived;
   return (
-    <View className="items-center gap-2 px-4 pb-1">
-      <RecurringBadge item={item} size={72} muted={inactive} />
-      <Text
-        accessibilityRole="header"
-        numberOfLines={2}
-        className="mt-2 text-center font-manrope-bold text-[22px] leading-[28px] text-foreground"
-      >
-        {item.name}
-      </Text>
+    <ClerkShellCard
+      background={<TopGlow color={item.color} />}
+      footer={
+        <View className="min-h-6 flex-row flex-wrap items-center gap-x-2">
+          <FilledIcon name="event-repeat" size={14} tone="muted" />
+          <Text tone="secondary" variant="captionMedium">
+            {t(`recurring.periods.${item.period}`, {
+              defaultValue: String(item.period),
+            })}
+          </Text>
+          {monthly && (
+            <Text
+              style={{ ...TABULAR, color: c.foregroundSecondary }}
+              variant="caption"
+            >
+              ·{" "}
+              {t("recurring.approxMonthly", {
+                amount: formatCurrency(monthly.amount, monthly.currencyCode),
+              })}
+            </Text>
+          )}
+        </View>
+      }
+      innerClassName="gap-4 p-4"
+    >
+      <View className="flex-row items-center gap-3">
+        <RecurringBadge item={item} size={46} muted={inactive} />
+        <Text
+          accessibilityRole="header"
+          className="min-w-0 flex-1"
+          numberOfLines={2}
+          variant="heading"
+        >
+          {item.name}
+        </Text>
+      </View>
       <RecurringAmount
         amount={item.amount}
         currencyCode={item.currencyCode}
@@ -184,25 +208,7 @@ function Hero({ item, now }: { item: Recurring; now: Date }) {
         muted={inactive}
         size="xl"
       />
-      <View className="flex-row flex-wrap items-center justify-center gap-x-1.5">
-        <Text className="font-manrope-semibold text-[15px] text-muted">
-          {t(`recurring.periods.${item.period}`, {
-            defaultValue: String(item.period),
-          })}
-        </Text>
-        {monthly && (
-          <Text
-            className="text-[15px] text-muted"
-            style={{ ...TABULAR, color: c.muted }}
-          >
-            ·{" "}
-            {t("recurring.approxMonthly", {
-              amount: formatCurrency(monthly.amount, monthly.currencyCode),
-            })}
-          </Text>
-        )}
-      </View>
-    </View>
+    </ClerkShellCard>
   );
 }
 
@@ -239,19 +245,16 @@ function StatusCard({
       unsupported: { icon: "pencil", title: t("recurring.unsupported") },
     }[status] as { icon: FilledIconName; title: string };
     return (
-      <View
-        className="gap-4 rounded-[24px] border border-border bg-surface p-4"
-        style={CONTINUOUS}
-      >
-        <View className="flex-row items-center gap-3.5">
-          <RowIcon name={copy.icon} color={c.muted} />
-          <Text className="flex-1 font-manrope-semibold text-[15px] text-foreground">
+      <ClerkCard className="gap-4 p-4">
+        <View className="flex-row items-center gap-3">
+          <RowIcon name={copy.icon} />
+          <Text className="flex-1" variant="cardTitle">
             {copy.title}
           </Text>
         </View>
         {status === "archived" && (
           <Button variant="secondary" isDisabled={busy} onPress={onRestore}>
-            <FilledIcon name="backup" size={20} tone="accent" />
+            <FilledIcon name="history" size={16} />
             <Button.Label>{t("recurring.restore")}</Button.Label>
           </Button>
         )}
@@ -260,7 +263,7 @@ function StatusCard({
             {actions.error}
           </Text>
         )}
-      </View>
+      </ClerkCard>
     );
   }
 
@@ -272,22 +275,17 @@ function StatusCard({
         ? formatDayMonth(next)
         : formatDate(next);
     return (
-      <View
-        className="gap-4 rounded-[24px] p-4"
-        style={{
-          ...CONTINUOUS,
-          borderWidth: 1,
-          borderColor: colorWithAlpha(c.danger, 0.32),
-          backgroundColor: colorWithAlpha(c.danger, c.isDark ? 0.1 : 0.06),
-        }}
+      <ClerkCard
+        className="gap-4 p-4"
+        style={{ borderColor: colorWithAlpha(c.danger, 0.4), borderWidth: 1 }}
       >
         <View className="flex-row items-center gap-3.5">
           <RowIcon name="clock" color={c.danger} />
           <View className="min-w-0 flex-1 gap-0.5">
-            <Text className="font-manrope-bold text-[17px] text-danger">
+            <Text tone="danger" variant="cardTitle">
               {t("recurring.overdue")}
             </Text>
-            <Text className="text-[13px] text-muted">
+            <Text className="text-[12.5px] text-foreground-secondary">
               {t("recurring.dueSince", { date: `${when}, ${time(next)}` })}
               {waiting > 1 ? ` · ${t("recurring.waiting", { count: waiting })}` : ""}
             </Text>
@@ -317,7 +315,7 @@ function StatusCard({
             <BusyButtonLabel
               label={t("recurring.process")}
               busy={busyAction === "process"}
-              spinnerColor={c.accentForeground}
+              spinnerColor="#ffffff"
             />
           </Button>
         </View>
@@ -326,7 +324,7 @@ function StatusCard({
             {actions.error}
           </Text>
         )}
-      </View>
+      </ClerkCard>
     );
   }
 
@@ -351,46 +349,36 @@ function StatusCard({
         )
       : null;
   return (
-    <View
-      className="gap-4 rounded-[24px] border border-border bg-surface p-4"
-      style={CONTINUOUS}
-    >
+    <ClerkCard className="gap-4 p-4">
       <View className="flex-row items-center gap-3.5">
-        <RowIcon name="calendar" color={c.accent} />
+        <RowIcon name="calendar" />
         <View className="min-w-0 flex-1 gap-0.5">
-          <Text className="text-[12px] leading-[17px] text-muted">
+          <Text className="text-[12.5px] leading-[17px] text-foreground-secondary">
             {t("recurring.nextPayment")}
           </Text>
-          <Text className="font-manrope-bold text-[17px] text-foreground">
+          <Text variant="cardTitle">
             {formatDate(next)}
           </Text>
-          <Text className="text-[13px] text-muted">
+          <Text className="text-[12.5px] text-foreground-secondary">
             {next.toLocaleDateString(i18n.resolvedLanguage, {
               weekday: "long",
             })}{" "}
             · {time(next)}
           </Text>
         </View>
-        <View
-          className="rounded-full px-3 py-1.5"
-          style={{ backgroundColor: colorWithAlpha(c.accent, 0.14) }}
-        >
-          <Text className="font-manrope-bold text-[13px] text-accent">
-            {countdown}
-          </Text>
-        </View>
+        <StatusBadge label={countdown} tone="accent" />
       </View>
       {fraction !== null && (
         <OccurrenceProgress
           fraction={fraction}
-          trackColor={c.surfaceSecondary}
-          fillColor={c.accent}
+          trackColor={c.isDark ? "#141418" : "#eeeef2"}
+          fillColor={c.accentSolid}
         />
       )}
       <Button
-        variant="ghost"
+        variant="secondary"
         size="sm"
-        className="self-center"
+        className="self-stretch"
         isDisabled={disabled}
         accessibilityState={{ busy: busyAction === "skip" }}
         onPress={() => actions.skip(item)}
@@ -406,7 +394,7 @@ function StatusCard({
           {actions.error}
         </Text>
       )}
-    </View>
+    </ClerkCard>
   );
 }
 
@@ -441,10 +429,10 @@ function History({
         <>
           <View className="flex-row gap-2">
             <View
-              className="min-w-0 flex-1 gap-1 rounded-[18px] p-3"
+              className="min-w-0 flex-1 gap-0.5 rounded-xl border border-border px-3 py-2.5"
               style={{ ...CONTINUOUS, backgroundColor: c.surfaceSecondary }}
             >
-              <Text className="text-[12px] text-muted">
+              <Text className="text-[12px] text-foreground-secondary">
                 {t("recurring.total")}
               </Text>
               {(totals.length
@@ -456,7 +444,7 @@ function History({
                   numberOfLines={1}
                   adjustsFontSizeToFit
                   minimumFontScale={0.7}
-                  className="font-manrope-bold text-[17px] text-foreground"
+                  className="font-manrope-semibold text-[16px] text-foreground"
                   style={{ ...TABULAR, writingDirection: "ltr" }}
                 >
                   {formatCurrency(total.amount, total.currencyCode)}
@@ -464,14 +452,14 @@ function History({
               ))}
             </View>
             <View
-              className="min-w-0 flex-1 gap-1 rounded-[18px] p-3"
+              className="min-w-0 flex-1 gap-0.5 rounded-xl border border-border px-3 py-2.5"
               style={{ ...CONTINUOUS, backgroundColor: c.surfaceSecondary }}
             >
-              <Text className="text-[12px] text-muted">
+              <Text className="text-[12px] text-foreground-secondary">
                 {t("recurring.occurrences")}
               </Text>
               <Text
-                className="font-manrope-bold text-[17px] text-foreground"
+                className="font-manrope-semibold text-[16px] text-foreground"
                 style={TABULAR}
               >
                 {processed.length}
@@ -491,7 +479,7 @@ function History({
                       style={{
                         height: StyleSheet.hairlineWidth,
                         backgroundColor: c.border,
-                        marginStart: 52,
+                        marginStart: 48,
                       }}
                     />
                   )}
@@ -501,21 +489,21 @@ function History({
                     onPress={() =>
                       transactionId && onOpenTransaction(transactionId)
                     }
-                    className="flex-row items-center gap-3 py-3"
+                    className="flex-row items-center gap-3 py-2.5"
                     style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
                   >
                     <RowIcon
                       name={skipped ? "close" : "check"}
-                      color={skipped ? c.muted : c.success}
+                      color={skipped ? undefined : c.success}
                     />
                     <View className="min-w-0 flex-1 gap-0.5">
                       <Text
-                        className="font-manrope-semibold text-[15px]"
+                        variant="bodyMedium"
                         style={{ color: skipped ? c.muted : c.foreground }}
                       >
                         {formatDate(scheduled)}
                       </Text>
-                      <Text className="text-[13px] text-muted">
+                      <Text className="text-[12.5px] text-foreground-secondary">
                         {t(skipped ? "recurring.skipped" : "recurring.processed")}
                       </Text>
                     </View>
@@ -526,7 +514,7 @@ function History({
                       muted={skipped}
                     />
                     {transactionId && (
-                      <FilledIcon name="chevron-right" size={20} tone="muted" />
+                      <FilledIcon name="chevron-right" size={16} tone="muted" />
                     )}
                   </Pressable>
                 </Fragment>
@@ -648,6 +636,7 @@ export function RecurringDetailsScreen({ id }: { id: string }) {
   const { headerHidden, onScroll, scrollY } = useCollapsingHeader();
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
+      <HeaderDots />
       <Animated.ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
@@ -661,19 +650,17 @@ export function RecurringDetailsScreen({ id }: { id: string }) {
       >
         <CollapsingHeaderSpacer />
         {!item ? (
-          <View className="items-center gap-3 px-6 py-16">
-            <FilledIcon name="magnify-close" size={48} tone="muted" />
-            <Text className="text-center text-[15px] text-muted">
-              {t("recurring.missing")}
-            </Text>
-          </View>
+          <ClerkEmptyState
+            icon="magnify-close"
+            title={t("recurring.missing")}
+          />
         ) : (
           // Hero, status, schedule, history and actions enter in turn.
           <EntranceSections style={{ gap: 16 }}>
             <Hero item={item} now={now} />
             {!!error && (
               <View
-                className="rounded-[20px] p-3 ps-4"
+                className="rounded-2xl p-3 ps-4"
                 style={{
                   ...CONTINUOUS,
                   backgroundColor: colorWithAlpha(c.danger, 0.1),
@@ -770,12 +757,12 @@ export function RecurringDetailsScreen({ id }: { id: string }) {
                     void change("archive");
                   }}
                 >
-                  <FilledIcon name="database-import" size={20} tone="accent" />
+                  <FilledIcon name="history" size={16} />
                   <Button.Label>{t("recurring.archive")}</Button.Label>
                 </Button>
               )}
               <Button variant="danger-soft" isDisabled={busy} onPress={confirmDelete}>
-                <FilledIcon name="delete" size={20} tone="danger" />
+                <FilledIcon name="delete" size={16} tone="danger" />
                 <Button.Label>{t("recurring.delete")}</Button.Label>
               </Button>
             </View>
@@ -783,7 +770,7 @@ export function RecurringDetailsScreen({ id }: { id: string }) {
         )}
       </Animated.ScrollView>
       <CollapsingHeader
-        horizontalInset={14}
+        horizontalInset={16}
         headerHidden={headerHidden}
         scrollY={scrollY}
         topInset={insets.top}
@@ -803,7 +790,7 @@ export function RecurringDetailsScreen({ id }: { id: string }) {
                 router.push({ pathname: "/recurring/[id]/edit", params: { id } })
               }
             >
-              <FilledIcon name="pencil" size={24} />
+              <FilledIcon name="pencil" size={18} />
             </Button>
           )}
         </BudgetHeader>

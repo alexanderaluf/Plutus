@@ -50,7 +50,7 @@ export function QuickFilters({
         showsHorizontalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         className="-mx-5"
-        contentContainerClassName="gap-2 px-5"
+        contentContainerClassName="gap-2 px-5 py-1"
       >
         {PERIODS.map((value) => (
           <FilterPill

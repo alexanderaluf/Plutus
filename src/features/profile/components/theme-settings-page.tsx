@@ -2,7 +2,7 @@ import { EdgeToEdgeScrollView } from "@/shared/ui/edge-to-edge-layout";
 import { haptics } from "@/shared/lib/haptics";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import { Text } from "@/shared/ui/app-text";
 
@@ -12,9 +12,9 @@ import {
   type AccentColorId,
   type ThemeMode,
 } from "@/data/model/backup-document";
-import { colorForeground } from "@/shared/icons/colors";
 import { ACCENT_OPTIONS } from "@/shared/theme/app-theme";
-import { FilledIcon } from "@/shared/ui/filled-icon";
+import { ListRow } from "@/shared/ui/clerk/controls";
+import { Hairline, PageIntro, TrayCard } from "@/shared/ui/clerk/surfaces";
 import { GlassSegmentedControl } from "@/shared/ui/glass-segmented-control";
 
 export function ThemeSettingsPage() {
@@ -64,17 +64,12 @@ export function ThemeSettingsPage() {
       showsVerticalScrollIndicator={false}
     >
       <View className="gap-3">
-        <View className="gap-1 px-1">
-          <Text className="font-manrope-bold text-lg text-foreground">
-            {t("theme.appearance")}
-          </Text>
-          <Text className="font-sans text-sm leading-5 text-muted">
-            {t("theme.appearanceDescription")}
-          </Text>
-        </View>
+        <PageIntro
+          description={t("theme.appearanceDescription")}
+          title={t("theme.appearance")}
+        />
         <GlassSegmentedControl
           accessibilityLabel={t("theme.appearanceAccessibility")}
-          minHeight={52}
           onChange={(mode) => void setThemeMode(mode)}
           options={modeOptions}
           value={themeMode}
@@ -82,56 +77,38 @@ export function ThemeSettingsPage() {
       </View>
 
       <View className="gap-3">
-        <View className="gap-1 px-1">
-          <Text className="font-manrope-bold text-lg text-foreground">
-            {t("theme.accentColor")}
-          </Text>
-          <Text className="font-sans text-sm leading-5 text-muted">
-            {t("theme.accentDescription")}
-          </Text>
-        </View>
-        <View className="flex-row flex-wrap gap-3">
-          {ACCENT_OPTIONS.map((option) => {
-            const selected = option.id === accentColor;
+        <PageIntro
+          description={t("theme.accentDescription")}
+          title={t("theme.accentColor")}
+        />
+        <TrayCard>
+          {ACCENT_OPTIONS.map((option, index) => {
             const label = t(`theme.accents.${option.id}`);
             return (
-              <Pressable
-                key={option.id}
-                accessibilityLabel={t("theme.accentAccessibility", {
-                  color: label,
-                })}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: selected }}
-                className={`min-h-20 w-[48%] flex-row items-center gap-3 rounded-2xl border px-3 py-3 ${
-                  selected
-                    ? "border-accent bg-accent/10"
-                    : "border-border bg-surface"
-                }`}
-                onPress={() => void setAccentColor(option.id)}
-                style={({ pressed }) => ({ opacity: pressed ? 0.72 : 1 })}
-              >
-                <View
-                  className="size-10 items-center justify-center rounded-full"
-                  style={{ backgroundColor: option.swatch }}
-                >
-                  {selected ? (
-                    <FilledIcon
-                      color={colorForeground(option.swatch)}
-                      name="check"
-                      size={22}
+              <View key={option.id}>
+                {index > 0 ? <Hairline inset={56} /> : null}
+                <ListRow
+                  accessibilityLabel={t("theme.accentAccessibility", {
+                    color: label,
+                  })}
+                  leading={
+                    <View
+                      className="size-7 rounded-lg"
+                      style={{
+                        backgroundColor: option.swatch,
+                        borderColor: "rgba(127,127,140,0.35)",
+                        borderWidth: 1,
+                      }}
                     />
-                  ) : null}
-                </View>
-                <Text
-                  className="min-w-0 flex-1 font-manrope-semibold text-sm text-foreground"
-                  numberOfLines={1}
-                >
-                  {label}
-                </Text>
-              </Pressable>
+                  }
+                  onPress={() => void setAccentColor(option.id)}
+                  selected={option.id === accentColor}
+                  title={label}
+                />
+              </View>
             );
           })}
-        </View>
+        </TrayCard>
       </View>
 
       {error ? (

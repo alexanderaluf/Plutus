@@ -1,7 +1,8 @@
-import { BlurView } from "expo-blur";
 import type { RefObject } from "react";
-import { Platform, Pressable, StyleSheet, View, type ViewInstance } from "react-native";
-import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
+import { Pressable, StyleSheet, View, type ViewInstance } from "react-native";
+
+import { useAppThemeColors } from "@/shared/theme/app-theme";
+import { elevation } from "@/shared/theme/elevation";
 import { Text } from "@/shared/ui/app-text";
 import {
   SlidingIndicator,
@@ -16,6 +17,7 @@ type SegmentOption<Value extends SegmentValue> = {
 
 type GlassSegmentedControlProps<Value extends SegmentValue> = {
   accessibilityLabel?: string;
+  /** Set when the control floats over scrolling content: it gets a shadow. */
   blurTarget?: RefObject<ViewInstance | null>;
   fitLabels?: boolean;
   minHeight?: number;
@@ -27,20 +29,25 @@ type GlassSegmentedControlProps<Value extends SegmentValue> = {
   value: Value;
 };
 
+/**
+ * Clerk's segmented control: an opaque hairline track, a raised thumb, and
+ * (up to three options) an accent dot against hollow rings.
+ */
 export function GlassSegmentedControl<Value extends SegmentValue>({
   accessibilityLabel,
   blurTarget,
   fitLabels = false,
-  minHeight = 48,
+  minHeight = 44,
   multilineLabels = false,
   onChange,
   options,
   tabPaddingHorizontal = 8,
-  textSize = 14,
+  textSize = 13.5,
   value,
 }: GlassSegmentedControlProps<Value>) {
   const colors = useAppThemeColors();
   const { frames, onItemLayout } = useIndicatorFrames<string>();
+  const showDots = options.length <= 3;
 
   return (
     <View
@@ -49,28 +56,20 @@ export function GlassSegmentedControl<Value extends SegmentValue>({
       style={[
         styles.container,
         {
-          backgroundColor: colorWithAlpha(colors.surface, 0.72),
+          backgroundColor: colors.isDark ? "#17171c" : "#eeeef1",
           borderColor: colors.border,
         },
+        blurTarget ? elevation("pinned", colors.isDark) : undefined,
       ]}
     >
-      {Platform.OS === "ios" || blurTarget ? (
-        <BlurView
-          blurMethod={
-            Platform.OS === "android" ? "dimezisBlurViewSdk31Plus" : undefined
-          }
-          blurReductionFactor={3}
-          blurTarget={blurTarget}
-          intensity={36}
-          pointerEvents="none"
-          style={StyleSheet.absoluteFill}
-          tint={colors.isDark ? "dark" : "light"}
-        />
-      ) : null}
       <View style={styles.track}>
         <SlidingIndicator
           frame={frames[String(value)]}
-          style={[styles.indicator, { backgroundColor: colors.accent }]}
+          style={[
+            styles.indicator,
+            { backgroundColor: colors.isDark ? "#2a2a33" : "#ffffff" },
+            elevation("thumb", colors.isDark),
+          ]}
         />
         {options.map((option) => {
           const isSelected = option.value === value;
@@ -83,23 +82,38 @@ export function GlassSegmentedControl<Value extends SegmentValue>({
               onPress={() => onChange(option.value)}
               style={({ pressed }) => [
                 styles.tab,
-                { minHeight, paddingHorizontal: tabPaddingHorizontal },
+                {
+                  minHeight: Math.min(minHeight, 48) - 6,
+                  paddingHorizontal: tabPaddingHorizontal,
+                },
                 pressed && styles.pressed,
               ]}
             >
+              {showDots ? (
+                <View
+                  style={[
+                    styles.dot,
+                    isSelected
+                      ? { backgroundColor: colors.accentSolid, borderWidth: 0 }
+                      : { borderColor: colors.muted },
+                  ]}
+                />
+              ) : null}
               <Text
                 adjustsFontSizeToFit={fitLabels || multilineLabels}
                 minimumFontScale={
                   fitLabels || multilineLabels ? 0.78 : undefined
                 }
                 numberOfLines={multilineLabels ? 2 : 1}
-                className="font-manrope-bold"
+                className="shrink font-medium"
                 style={{
                   color: isSelected
-                    ? colors.accentForeground
-                    : colors.foreground,
-                  fontSize: textSize,
-                  lineHeight: multilineLabels ? textSize * 1.2 : undefined,
+                    ? colors.foreground
+                    : colors.foregroundSecondary,
+                  fontSize: Math.min(textSize, 14),
+                  lineHeight: multilineLabels
+                    ? Math.min(textSize, 14) * 1.2
+                    : undefined,
                   textAlign: "center",
                 }}
               >
@@ -114,29 +128,19 @@ export function GlassSegmentedControl<Value extends SegmentValue>({
 }
 
 const styles = StyleSheet.create({
-  container: {
-    borderRadius: 999,
-    borderWidth: 1,
-    overflow: "hidden",
-  },
-  track: {
-    flexDirection: "row",
-    margin: 4,
-    position: "relative",
-  },
-  indicator: {
-    borderRadius: 999,
-  },
+  container: { borderRadius: 12, borderCurve: "continuous", borderWidth: 1 },
+  track: { flexDirection: "row", margin: 3, position: "relative" },
+  indicator: { borderRadius: 9, borderCurve: "continuous" },
   tab: {
     alignItems: "center",
-    borderRadius: 999,
+    borderRadius: 9,
     flex: 1,
+    flexDirection: "row",
+    gap: 6,
     justifyContent: "center",
     minWidth: 0,
-    paddingHorizontal: 8,
     zIndex: 1,
   },
-  pressed: {
-    opacity: 0.72,
-  },
+  dot: { width: 6, height: 6, borderRadius: 3, borderWidth: 1.25 },
+  pressed: { opacity: 0.72 },
 });

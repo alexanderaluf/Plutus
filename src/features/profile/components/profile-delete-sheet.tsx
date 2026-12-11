@@ -1,4 +1,4 @@
-import { Button } from "heroui-native";
+import { Button } from "@/shared/ui/clerk/button";
 import { BottomSheet } from "@/shared/ui/app-bottom-sheet";
 import { haptics } from "@/shared/lib/haptics";
 import { useEffect, useRef, useState } from "react";
@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Text } from "@/shared/ui/app-text";
 import { AppBottomSheetPortal } from "@/shared/ui/app-bottom-sheet-portal";
-import { FilledIcon } from "@/shared/ui/filled-icon";
+import { SheetHeader } from "@/shared/ui/clerk/sheet";
 import { useBottomSheetInitialPositionFix } from "@/shared/ui/use-bottom-sheet-initial-position-fix";
 
 import { useProfiles } from "../profile-provider";
@@ -94,8 +94,8 @@ export function ProfileDeleteSheet({
           enableHandlePanningGesture={!busy}
           enableContentPanningGesture={!busy}
           contentContainerClassName="px-5 pb-0 pt-2"
-          backgroundClassName="rounded-t-[28px] bg-surface"
-          handleIndicatorClassName="w-10 bg-muted/40"
+          backgroundClassName="rounded-t-[22px] bg-overlay"
+          handleIndicatorClassName="h-1 w-9 bg-muted/40"
           onClose={() => {
             // Ignore the native sheet's initial closed position on Android.
             if (closing.current) onDismiss();
@@ -106,19 +106,12 @@ export function ProfileDeleteSheet({
             className="gap-5"
             style={{ paddingBottom: Math.max(insets.bottom, 16) + 12 }}
           >
-            <View className="items-center gap-3">
-              <View className="size-14 items-center justify-center rounded-full bg-danger/10">
-                <FilledIcon name="delete" size={30} tone="danger" />
-              </View>
-              <BottomSheet.Title className="text-center text-danger">
-                {t("profile.manage.delete.title", {
-                  name: profile.name,
-                })}
-              </BottomSheet.Title>
-            </View>
-            <BottomSheet.Description className="font-sans text-base leading-6">
-              {t("profile.manage.delete.description")}
-            </BottomSheet.Description>
+            <SheetHeader
+              danger
+              description={t("profile.manage.delete.description")}
+              icon="delete"
+              title={t("profile.manage.delete.title", { name: profile.name })}
+            />
             {profiles.length === 1 && (
               <Text className="font-sans text-sm leading-5 text-muted">
                 {t("profile.manage.delete.lastProfile")}

@@ -112,7 +112,6 @@ test("every create/edit plays commit and every delete plays destructive, after t
     "src/features/accounts/account-create-screen.tsx",
     "src/features/budgets/budget-editor-screen.tsx",
     "src/features/budgets/budget-details-screen.tsx",
-    "src/features/budgets/components/budget-transaction-sheet.tsx",
     "src/features/categories/category-editor-screen.tsx",
     "src/features/recurring/recurring-editor-screen.tsx",
     "src/features/recurring/recurring-details-screen.tsx",

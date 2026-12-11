@@ -22,6 +22,10 @@ import {
   hasPrivateNumber,
   maskPrivateNumbers,
 } from "@/shared/lib/number-scramble";
+import {
+  textVariantStyle,
+  type TextVariant,
+} from "@/shared/theme/typography";
 import { useAmountPrivacy, useAmountPrivacyPage } from "./amount-privacy";
 
 type LocalizedTextProps = TextProps & {
@@ -31,21 +35,61 @@ type LocalizedTextProps = TextProps & {
 };
 const WebText = NativeText as ComponentType<LocalizedTextProps>;
 
-type AppTextProps = TextProps & { privacyAnimation?: boolean };
+/** Classes, not inline colours, so a theme switch needs no re-render. */
+const TONES = {
+  foreground: "text-foreground",
+  secondary: "text-foreground-secondary",
+  muted: "text-muted",
+  accent: "text-brand",
+  success: "text-success",
+  warning: "text-warning",
+  danger: "text-danger",
+} as const;
+
+export type TextTone = keyof typeof TONES;
+
+type AppTextProps = TextProps & {
+  privacyAnimation?: boolean;
+  /** Clerk text style (src/shared/theme/typography.ts). */
+  variant?: TextVariant;
+  /** Text colour; defaults to the foreground when `variant` is set. */
+  tone?: TextTone;
+};
+
+// Nested text passes `font-inherit` to keep its parent's weight.
+const HAS_FONT_CLASS = /(^|\s)font-/;
+const CENTERED = /(^|\s)text-center(\s|$)/;
 
 export function Text({
   style,
   privacyAnimation = true,
-  ...props
+  variant,
+  tone,
+  className: ownClassName,
+  ...rest
 }: AppTextProps) {
   const { direction, language } = useAppLocalization();
   const privacy = useAmountPrivacy();
   const page = useAmountPrivacyPage();
-  const content = plainText(props.children);
+  const content = plainText(rest.children);
+  const toneClass = tone || variant ? TONES[tone ?? "foreground"] : "";
+  const fontClass =
+    variant || HAS_FONT_CLASS.test(ownClassName ?? "") ? "" : "font-sans";
+  const props = {
+    ...rest,
+    className: [fontClass, toneClass, ownClassName].filter(Boolean).join(" "),
+  };
   const localizedStyle = [
     Platform.OS === "web"
       ? undefined
-      : { textAlign: "left" as const, writingDirection: direction },
+      : {
+          // Inline styles beat classes, so honour `text-center` here.
+          textAlign: CENTERED.test(ownClassName ?? "")
+            ? ("center" as const)
+            : ("left" as const),
+          writingDirection: direction,
+        },
+    variant ? textVariantStyle(variant, language === "he") : undefined,
     style,
   ];
 

@@ -41,6 +41,7 @@ import {
   useCollapsingHeader,
 } from "@/shared/ui/collapsing-header";
 import { useReorderKey } from "@/shared/lib/use-list-order";
+import { HeaderDots } from "@/shared/ui/clerk/backgrounds";
 import { TAB_HEADER_HEIGHT, TabHeader } from "@/shared/navigation/tab-header";
 import { useTabEntrance } from "@/shared/navigation/tab-entry";
 import {
@@ -238,6 +239,7 @@ function ProfileSearch() {
           />
         ) : (
           <SearchTransactionCell
+            capped={!groupByDay}
             row={item}
             project={project}
             onPress={onTransactionPress}
@@ -251,6 +253,7 @@ function ProfileSearch() {
       todayKey,
       yesterdayKey,
       project,
+      groupByDay,
       onTransactionPress,
       rowEntering,
       entryKey,
@@ -353,6 +356,7 @@ function ProfileSearch() {
   return (
     <>
       <View style={styles.fill}>
+        <HeaderDots />
         <Animated.FlatList
           ref={listRef}
           data={rows}

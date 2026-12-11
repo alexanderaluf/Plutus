@@ -40,12 +40,15 @@ import {
   EdgeToEdgeLayout,
   EdgeToEdgeScrollView,
 } from "@/shared/ui/edge-to-edge-layout";
+import { HeaderDots } from "@/shared/ui/clerk/backgrounds";
+import { ClerkEmptyState } from "@/shared/ui/clerk/controls";
+import { CodePill, SectionLabel } from "@/shared/ui/clerk/surfaces";
+import { TrayRowCell } from "@/shared/ui/clerk/tray-list";
 import { FilledIcon } from "@/shared/ui/filled-icon";
 import { BottomSafeAreaGradient } from "@/shared/ui/safe-area-gradients";
 import { useBottomSheetInitialPositionFix } from "@/shared/ui/use-bottom-sheet-initial-position-fix";
-import { BlurTargetView } from "expo-blur";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Button } from "heroui-native";
+import { Button } from "@/shared/ui/clerk/button";
 import {
   useCallback,
   useEffect,
@@ -314,20 +317,17 @@ export function AccountDetailsScreen() {
           isFirst={index === 0}
         />
       ) : (
-        <View
-          className={`border-x border-border bg-surface px-4 ${
-            item.first ? "rounded-t-[24px] border-t pt-1" : ""
-          } ${item.last ? "rounded-b-[24px] border-b pb-1" : ""}`}
-          style={{ borderCurve: "continuous" }}
-        >
-          <IndexedTransactionRow
-            entry={item.entry}
-            project={project}
-            showBorder={!item.last}
-            showAccountName={false}
-            onPress={onTransactionPress}
-          />
-        </View>
+        <TrayRowCell first={item.first} last={item.last}>
+          <View className="px-3">
+            <IndexedTransactionRow
+              entry={item.entry}
+              project={project}
+              showBorder={!item.last}
+              showAccountName={false}
+              onPress={onTransactionPress}
+            />
+          </View>
+        </TrayRowCell>
       )}
       </Reanimated.View>
     ),
@@ -482,7 +482,7 @@ export function AccountDetailsScreen() {
             onPress={() => router.dismissTo("/accounts")}
             style={styles.action}
           >
-            <Text className="text-accent">
+            <Text className="text-brand">
               {t("accounts.common.backToAccounts")}
             </Text>
           </Pressable>
@@ -494,7 +494,8 @@ export function AccountDetailsScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.background }]}>
-      <BlurTargetView ref={blurTargetRef} style={{ flex: 1 }}>
+      <View ref={blurTargetRef} style={{ flex: 1 }}>
+        <HeaderDots />
         <Animated.FlatList
           data={rows}
           keyExtractor={(row) => `${rowOrderKey}:${row.kind}:${row.id}`}
@@ -541,22 +542,16 @@ export function AccountDetailsScreen() {
                   />
                 </View>
                 {periodCount > 0 ? (
-                  <View className="flex-row items-center gap-2 px-1 pb-1 pt-2">
-                    <Text
-                      accessibilityRole="header"
-                      numberOfLines={1}
-                      className="min-w-0 shrink font-manrope-bold text-[19px] leading-[24px] tracking-[-0.2px] text-foreground"
+                  <View className="pb-1">
+                    <SectionLabel
+                      trailing={
+                        <CodePill>
+                          {periodCount.toLocaleString(language)}
+                        </CodePill>
+                      }
                     >
                       {t("accounts.details.timeline")}
-                    </Text>
-                    <View className="shrink-0 rounded-full border border-border/70 bg-surface px-2.5 py-0.5">
-                      <Text
-                        className="font-manrope-semibold text-[11px] leading-[15px] text-muted"
-                        style={{ fontVariant: ["tabular-nums"] }}
-                      >
-                        {periodCount.toLocaleString(language)}
-                      </Text>
-                    </View>
+                    </SectionLabel>
                   </View>
                 ) : null}
               </EntranceSections>
@@ -566,37 +561,26 @@ export function AccountDetailsScreen() {
             <EntranceView
               key={rowKey}
               slot={4}
-              className="mt-2 items-center gap-3 rounded-[24px] border border-border bg-surface px-6 py-8"
-              style={{ borderCurve: "continuous" }}
+              className="mt-2"
             >
-              <View
-                className="size-11 items-center justify-center rounded-2xl bg-surface-secondary"
-                style={{ borderCurve: "continuous" }}
-              >
-                <FilledIcon name="receipt" size={20} tone="muted" />
-              </View>
-              <Text className="text-center font-sans text-[14px] leading-[20px] text-muted">
-                {transactionCount
-                  ? t("accounts.details.noPeriodTransactions")
-                  : t("accounts.details.emptyAccount")}
-              </Text>
-              {transactionCount > 0 && !allTime ? (
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => setAllTime(true)}
-                  className="min-h-10 flex-row items-center gap-1.5 rounded-full border border-border bg-surface-secondary px-4"
-                  style={({ pressed }) => ({ opacity: pressed ? 0.68 : 1 })}
-                >
-                  <FilledIcon name="history" size={16} tone="accent" />
-                  <Text className="font-manrope-semibold text-[13px] leading-[18px] text-accent">
-                    {t("accounts.details.showAllHistory")}
-                  </Text>
-                </Pressable>
-              ) : null}
+              <ClerkEmptyState
+                actionLabel={
+                  transactionCount > 0 && !allTime
+                    ? t("accounts.details.showAllHistory")
+                    : undefined
+                }
+                description={
+                  transactionCount
+                    ? t("accounts.details.noPeriodTransactions")
+                    : t("accounts.details.emptyAccount")
+                }
+                icon="receipt"
+                onAction={() => setAllTime(true)}
+              />
             </EntranceView>
           }
         />
-      </BlurTargetView>
+      </View>
       <BottomSafeAreaGradient fadeHeight={134} />
       <CollapsingHeader
         horizontalInset={14}
@@ -611,12 +595,14 @@ export function AccountDetailsScreen() {
             accessibilityLabel={t("accounts.details.back")}
             onPress={goBack}
           >
-            <FilledIcon name="arrow-left" size={26} />
+            <FilledIcon name="arrow-left" size={19} />
           </Button>
           <Text
             accessibilityRole="header"
             numberOfLines={1}
-            className="flex-1 font-manrope-bold text-2xl text-foreground"
+            className="flex-1"
+            variant="title"
+            style={{ fontSize: 21, lineHeight: 27 }}
           >
             {t("accounts.details.title")}
           </Text>
@@ -627,7 +613,7 @@ export function AccountDetailsScreen() {
             accessibilityState={{ expanded: isMenuOpen }}
             onPress={openMenu}
           >
-            <FilledIcon name="more-vert" size={26} />
+            <FilledIcon name="more-vert" size={19} />
           </Button>
         </View>
       </CollapsingHeader>
@@ -672,8 +658,8 @@ export function AccountDetailsScreen() {
               easing: Easing.bezier(0.23, 1, 0.32, 1),
             }}
             contentContainerClassName="px-5 pb-0 pt-1"
-            backgroundClassName="rounded-t-[28px] bg-surface"
-            handleIndicatorClassName="w-10 bg-muted/40"
+            backgroundClassName="rounded-t-[22px] bg-overlay"
+            handleIndicatorClassName="h-1 w-9 bg-muted/40"
             onClose={() => {
               // Mounting closed can emit onClose before the opening layout.
               if (!menuClosing.current) return;
@@ -701,7 +687,7 @@ export function AccountDetailsScreen() {
                     <BottomSheet.Title>
                       {t("accounts.details.delete.title")}
                     </BottomSheet.Title>
-                    <BottomSheet.Description className="font-sans text-base leading-6">
+                    <BottomSheet.Description>
                       {transactionCount
                         ? t("accounts.details.delete.withTransactions", {
                             name: account.name,
@@ -764,7 +750,7 @@ export function AccountDetailsScreen() {
                       variant="secondary"
                       onPress={editAccount}
                     >
-                      <FilledIcon name="pencil" size={22} />
+                      <FilledIcon name="pencil" size={17} />
                       <Button.Label>
                         {t("accounts.details.delete.edit")}
                       </Button.Label>
@@ -777,7 +763,7 @@ export function AccountDetailsScreen() {
                         setMenu("confirm");
                       }}
                     >
-                      <FilledIcon name="delete" tone="danger" size={22} />
+                      <FilledIcon name="delete" tone="danger" size={17} />
                       <Button.Label>
                         {t("accounts.details.delete.action")}
                       </Button.Label>
@@ -801,9 +787,9 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 8,
   },
-  sections: { gap: 24, paddingTop: 12 },
+  sections: { gap: 16, paddingTop: 12 },
   periodGroup: { gap: 12 },
-  dock: { position: "absolute", left: 12, right: 12, zIndex: 20 },
+  dock: { position: "absolute", left: 16, right: 16, zIndex: 20 },
   action: {
     minHeight: 52,
     flexDirection: "row",

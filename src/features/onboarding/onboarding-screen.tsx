@@ -32,8 +32,13 @@ import { LANGUAGE_OPTIONS } from "@/localization/languages";
 import { useAppLocalization } from "@/localization/localization-provider";
 import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
 import { Text } from "@/shared/ui/app-text";
+import { HeaderDots } from "@/shared/ui/clerk/backgrounds";
+import { BevelFill, primaryFill } from "@/shared/ui/clerk/button";
+import { CheckRing } from "@/shared/ui/clerk/controls";
+import { CodePill, Keycap } from "@/shared/ui/clerk/surfaces";
+import { elevation } from "@/shared/theme/elevation";
 import { FilledIcon, type FilledIconName } from "@/shared/ui/filled-icon";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
@@ -314,37 +319,42 @@ export function OnboardingScreen({
         onPress={onPress}
         style={({ pressed }) => [
           styles.row,
+          styles.tableRow,
           {
             backgroundColor: selected
-              ? colorWithAlpha(theme.accent, 0.12)
-              : theme.surfaceSecondary,
-            borderColor: selected ? theme.accent : theme.border,
+              ? colorWithAlpha(theme.accentSolid, theme.isDark ? 0.14 : 0.06)
+              : pressed
+                ? theme.surfaceSecondary
+                : theme.surface,
+            borderBottomColor: theme.border,
           },
-          pressed && styles.pressed,
         ]}
       >
-        <View
-          style={[
-            styles.mark,
-            {
-              backgroundColor: selected ? theme.accent : "transparent",
-              borderColor: selected ? theme.accent : theme.muted,
-            },
-          ]}
-        >
-          {selected && (
-            <FilledIcon name="check" size={14} tone="accent-foreground" />
-          )}
-        </View>
-        <View className="flex-1 gap-0.5">
-          <Text className="font-sans text-base leading-5 text-foreground">
-            {label}
-          </Text>
+        <View className="min-w-0 flex-1 gap-0.5">
+          <Text variant="bodyMedium">{label}</Text>
           {detail && (
-            <Text className="font-sans text-xs text-muted">{detail}</Text>
+            <Text tone="secondary" variant="monoSm">
+              {detail}
+            </Text>
           )}
         </View>
+        <CheckRing checked={selected} />
       </Pressable>
+    );
+  }
+
+  /** Radio and checkbox rows share one Clerk card. */
+  function choiceTable(rows: ReactNode) {
+    return (
+      <View
+        style={[
+          styles.table,
+          elevation("card", theme.isDark),
+          { backgroundColor: theme.surface },
+        ]}
+      >
+        <View style={styles.tableClip}>{rows}</View>
+      </View>
     );
   }
 
@@ -362,21 +372,23 @@ export function OnboardingScreen({
         onPress={onPress}
         style={({ pressed }) => [
           styles.row,
+          styles.table,
+          elevation("card", theme.isDark),
           {
-            backgroundColor: theme.surfaceSecondary,
-            borderColor: theme.border,
+            backgroundColor: pressed ? theme.surfaceSecondary : theme.surface,
           },
-          pressed && styles.pressed,
         ]}
       >
-        <FilledIcon name={icon} color={theme.accent} size={22} />
-        <View className="flex-1 gap-0.5">
-          <Text className="font-sans text-base text-foreground">{label}</Text>
+        <Keycap icon={icon} size={40} />
+        <View className="min-w-0 flex-1 gap-0.5">
+          <Text variant="cardTitle">{label}</Text>
           {detail && (
-            <Text className="font-sans text-xs text-muted">{detail}</Text>
+            <Text tone="secondary" variant="caption">
+              {detail}
+            </Text>
           )}
         </View>
-        <FilledIcon name="chevron-right" color={theme.muted} size={18} />
+        <FilledIcon name="chevron-right" color={theme.muted} size={17} />
       </Pressable>
     );
   }
@@ -424,20 +436,21 @@ export function OnboardingScreen({
                   styles.day,
                   {
                     backgroundColor: selected
-                      ? theme.accent
-                      : theme.surfaceSecondary,
-                    borderColor: selected ? theme.accent : theme.border,
-                    borderRadius: Math.round(size / 3),
+                      ? theme.accentSolid
+                      : theme.surface,
+                    borderColor: selected ? theme.accentSolid : theme.border,
+                    borderRadius: Math.round(size * 0.24),
                     height: size,
                     width: size,
                   },
                 ]}
               >
                 <Text
-                  className="font-sans"
+                  className="font-medium"
                   style={{
-                    color: selected ? theme.accentForeground : theme.foreground,
-                    fontSize: Math.max(12, Math.round(size * 0.38)),
+                    color: selected ? "#ffffff" : theme.foreground,
+                    fontSize: Math.max(12, Math.round(size * 0.34)),
+                    fontVariant: ["tabular-nums"],
                     textAlign: "center",
                   }}
                 >
@@ -454,23 +467,26 @@ export function OnboardingScreen({
   function stepIntro(index: number) {
     const stepKey = STEPS[index];
     return (
-      <View className="items-center gap-2">
-        <View
-          style={[
-            styles.badge,
-            { backgroundColor: colorWithAlpha(theme.accent, 0.12) },
-          ]}
-        >
-          <FilledIcon name={ICONS[index]} color={theme.accent} size={32} />
+      <View className="items-center gap-2 px-2">
+        <View className="pb-2">
+          <Keycap
+            icon={ICONS[index]}
+            iconSize={26}
+            size={58}
+            tone={theme.accent}
+          />
         </View>
         <Text
           accessibilityRole="header"
-          className="text-center font-manrope-bold text-2xl text-foreground"
+          className="text-center"
+          variant="title"
         >
           {t(`onboarding.${stepKey}`)}
         </Text>
         <Text
-          className={`text-center font-sans text-muted ${stepKey === "month" ? "text-xs leading-4" : "text-sm leading-5"}`}
+          className="text-center"
+          tone="secondary"
+          variant={stepKey === "month" ? "caption" : "body"}
         >
           {t(`onboarding.${stepKey}Description`)}
         </Text>
@@ -496,7 +512,7 @@ export function OnboardingScreen({
         </>
       );
     if (stepKey === "language")
-      return (
+      return choiceTable(
         <>
           {SETUP_LANGUAGES.map((languageOption) =>
             choice(
@@ -508,10 +524,10 @@ export function OnboardingScreen({
               },
             ),
           )}
-        </>
+        </>,
       );
     if (stepKey === "control")
-      return (
+      return choiceTable(
         <>
           {choice(
             t("onboarding.backupConsent"),
@@ -527,7 +543,7 @@ export function OnboardingScreen({
             undefined,
             true,
           )}
-        </>
+        </>,
       );
     if (stepKey === "name") {
       const nameInput = (
@@ -552,11 +568,11 @@ export function OnboardingScreen({
               : "font-sans text-base text-foreground"
           }
           style={[
-            Platform.OS === "ios" ? styles.nameInputIOS : styles.row,
+            Platform.OS === "ios" ? styles.nameInputIOS : styles.field,
             {
               backgroundColor:
-                Platform.OS === "ios" ? "transparent" : theme.surfaceSecondary,
-              borderColor: theme.border,
+                Platform.OS === "ios" ? "transparent" : theme.fieldBackground,
+              borderColor: theme.fieldBorder,
               textAlign: isRTL ? "right" : "left",
             },
           ]}
@@ -565,10 +581,10 @@ export function OnboardingScreen({
       return Platform.OS === "ios" ? (
         <View
           style={[
-            styles.nameInputContainerIOS,
+            styles.field,
             {
-              backgroundColor: theme.surfaceSecondary,
-              borderColor: theme.border,
+              backgroundColor: theme.fieldBackground,
+              borderColor: theme.fieldBorder,
             },
           ]}
         >
@@ -586,18 +602,22 @@ export function OnboardingScreen({
         currency?.code,
       );
     if (stepKey === "date")
-      return DATE_FORMATS.map((format) =>
-        choice(
-          format,
-          format === dateFormat,
-          () => setDateFormat(format),
-          formatAppDate(new Date(2026, 8, 14), format),
+      return choiceTable(
+        DATE_FORMATS.map((format) =>
+          choice(
+            format,
+            format === dateFormat,
+            () => setDateFormat(format),
+            formatAppDate(new Date(2026, 8, 14), format),
+          ),
         ),
       );
     if (stepKey === "week")
-      return WEEKDAYS.map((day, dayIndex) =>
-        choice(t(`onboarding.${day}`), weekStartDay === dayIndex, () =>
-          setWeekStartDay(dayIndex),
+      return choiceTable(
+        WEEKDAYS.map((day, dayIndex) =>
+          choice(t(`onboarding.${day}`), weekStartDay === dayIndex, () =>
+            setWeekStartDay(dayIndex),
+          ),
         ),
       );
     return null;
@@ -614,11 +634,14 @@ export function OnboardingScreen({
             { paddingTop: insets.top + 63, paddingBottom: contentBottom },
           ]}
         >
+          <HeaderDots />
           {stepIntro(index)}
           {monthDayGrid()}
         </View>
       );
     return (
+      <>
+      <HeaderDots />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
@@ -630,9 +653,11 @@ export function OnboardingScreen({
         {stepIntro(index)}
         <View className="gap-2.5">{stepControls(index)}</View>
       </ScrollView>
+      </>
     );
   }
 
+  const primary = primaryFill(theme);
   const actionLabel = t(
     key === "welcome"
       ? "onboarding.fresh"
@@ -662,29 +687,28 @@ export function OnboardingScreen({
             <View style={styles.header}>
               <Text
                 accessibilityLiveRegion="polite"
-                className="font-sans text-xs text-muted"
+                tone="secondary"
+                variant="overline"
               >
                 {t("onboarding.progress", {
                   current: step + 1,
                   total: STEPS.length,
                 })}
               </Text>
-              <Text
-                className="font-sans text-xs text-foreground"
-                style={styles.languageIndicator}
-              >
-                {language.toUpperCase()}
-              </Text>
+              <View style={styles.languageIndicator}>
+                <CodePill>{language.toUpperCase()}</CodePill>
+              </View>
             </View>
             <View
               style={[
                 styles.track,
-                { backgroundColor: theme.surfaceSecondary },
+                { backgroundColor: theme.surfaceTertiary },
               ]}
             >
               <View
                 style={{
-                  backgroundColor: theme.accent,
+                  borderRadius: 999,
+                  backgroundColor: theme.accentSolid,
                   height: "100%",
                   width: `${((step + 1) / STEPS.length) * 100}%`,
                 }}
@@ -728,11 +752,8 @@ export function OnboardingScreen({
                   onPress={() => goToStep(step - 1, -1)}
                   style={({ pressed }) => [
                     styles.action,
-                    styles.backAction,
-                    {
-                      backgroundColor: theme.surfaceSecondary,
-                      borderColor: theme.border,
-                    },
+                    elevation("secondary", theme.isDark),
+                    { backgroundColor: theme.isDark ? "#2f3038" : "#ffffff" },
                     pressed && styles.pressed,
                     busy && styles.disabled,
                   ]}
@@ -740,12 +761,12 @@ export function OnboardingScreen({
                   <FilledIcon
                     name="arrow-left"
                     color={theme.foreground}
-                    size={22}
+                    size={18}
                   />
                   <Text
                     numberOfLines={1}
-                    style={{ flexShrink: 1 }}
-                    className="font-manrope-bold text-base text-foreground"
+                    style={styles.actionLabel}
+                    variant="button"
                   >
                     {t("onboarding.back")}
                   </Text>
@@ -767,23 +788,27 @@ export function OnboardingScreen({
                 }}
                 style={({ pressed }) => [
                   styles.action,
-                  { backgroundColor: theme.accent },
+                  primary.style,
                   pressed && styles.pressed,
                   disabled && styles.disabled,
                 ]}
               >
-                <FilledIcon
-                  name={key === "week" ? "check" : "chevron-right"}
-                  size={24}
-                  tone="accent-foreground"
-                />
+                <View style={styles.actionFill}>
+                  <BevelFill stops={primary.stops} />
+                </View>
                 <Text
                   numberOfLines={1}
-                  style={{ flexShrink: 1 }}
-                  className="font-manrope-bold text-base text-accent-foreground"
+                  style={[styles.actionLabel, { color: "#ffffff" }]}
+                  variant="button"
                 >
                   {actionLabel}
                 </Text>
+                <FilledIcon
+                  name={key === "week" ? "check" : "chevron-right"}
+                  size={17}
+                  color="#ffffff"
+                  weight={600}
+                />
               </Pressable>
             </Animated.View>
           </Animated.View>
@@ -804,7 +829,8 @@ export function OnboardingScreen({
           <ActivityIndicator size="large" color={theme.accent} />
           <Text
             accessibilityLiveRegion="polite"
-            className="text-center font-sans text-lg text-foreground"
+            className="text-center"
+            variant="heading"
           >
             {t("onboarding.saving")}
           </Text>
@@ -826,7 +852,7 @@ const styles = StyleSheet.create({
   languageIndicator: { position: "absolute", right: 16 },
   track: {
     borderRadius: 999,
-    height: 3,
+    height: 4,
     marginHorizontal: 20,
     overflow: "hidden",
   },
@@ -841,21 +867,22 @@ const styles = StyleSheet.create({
   staticStep: { flex: 1, paddingHorizontal: 20, paddingTop: 12 },
   row: {
     alignItems: "center",
-    borderRadius: 18,
-    borderWidth: 1,
     flexDirection: "row",
     gap: 12,
-    minHeight: 54,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
+    minHeight: 56,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
   },
-  nameInputContainerIOS: {
+  table: { borderCurve: "continuous", borderRadius: 16 },
+  tableClip: { borderRadius: 16, overflow: "hidden" },
+  tableRow: { borderBottomWidth: StyleSheet.hairlineWidth },
+  field: {
     alignItems: "center",
-    borderRadius: 18,
+    borderRadius: 12,
     borderWidth: 1,
     flexDirection: "row",
-    minHeight: 54,
-    paddingHorizontal: 16,
+    minHeight: 52,
+    paddingHorizontal: 14,
     paddingVertical: 10,
   },
   nameInputIOS: {
@@ -866,21 +893,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     margin: 0,
     padding: 0,
-  },
-  mark: {
-    alignItems: "center",
-    borderRadius: 11,
-    borderWidth: 1,
-    height: 22,
-    justifyContent: "center",
-    width: 22,
-  },
-  badge: {
-    alignItems: "center",
-    borderRadius: 34,
-    height: 68,
-    justifyContent: "center",
-    width: 68,
   },
   dayGrid: {
     alignSelf: "center",
@@ -904,15 +916,23 @@ const styles = StyleSheet.create({
   },
   action: {
     alignItems: "center",
-    borderRadius: 29,
+    borderRadius: 10,
     flexDirection: "row",
-    gap: 10,
-    height: 58,
+    gap: 8,
+    height: 50,
     justifyContent: "center",
-    overflow: "hidden",
   },
+  actionFill: {
+    borderRadius: 10,
+    bottom: 0,
+    left: 0,
+    overflow: "hidden",
+    position: "absolute",
+    right: 0,
+    top: 0,
+  },
+  actionLabel: { flexShrink: 1, fontSize: 15.5, lineHeight: 20 },
   actionSlot: { flex: 1 },
-  backAction: { borderWidth: 1 },
   pressed: { opacity: 0.72 },
   disabled: { opacity: 0.5 },
 });

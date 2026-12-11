@@ -1,4 +1,5 @@
-import { Button, useBottomSheetAwareHandlers } from "heroui-native";
+import { useBottomSheetAwareHandlers } from "heroui-native";
+import { Button } from "@/shared/ui/clerk/button";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Keyboard, Pressable, TextInput, View } from "react-native";
@@ -20,6 +21,9 @@ import {
 } from "@/shared/ui/app-bottom-sheet";
 import { AppBottomSheetPortal } from "@/shared/ui/app-bottom-sheet-portal";
 import { Text } from "@/shared/ui/app-text";
+import { CheckRing } from "@/shared/ui/clerk/controls";
+import { SheetGroup } from "@/shared/ui/clerk/sheet";
+import { Hairline, RecordTile } from "@/shared/ui/clerk/surfaces";
 import { FilledIcon, type FilledIconName } from "@/shared/ui/filled-icon";
 import { RecordIcon } from "@/shared/ui/record-icon";
 import { useBottomSheetInitialPositionFix } from "@/shared/ui/use-bottom-sheet-initial-position-fix";
@@ -57,8 +61,8 @@ function Section({
   return (
     <View className="gap-3 border-b border-border py-5">
       <View className="flex-row items-center gap-2">
-        <FilledIcon name={icon} size={18} tone="muted" />
-        <Text className="font-manrope-bold text-base text-foreground">
+        <FilledIcon name={icon} size={14} tone="muted" />
+        <Text accessibilityRole="header" tone="secondary" variant="overline">
           {title}
         </Text>
       </View>
@@ -84,11 +88,11 @@ function ShowAllToggle({
       onPress={onPress}
       className="min-h-10 flex-row items-center gap-1 self-start"
     >
-      <Text className="font-manrope-bold text-[13px] text-accent">
+      <Text className="font-manrope-semibold text-[13px] text-brand">
         {expanded ? t("search.filters.showLess") : t("search.filters.showAll")}
       </Text>
       {!expanded ? (
-        <Text className="font-manrope-semibold text-[13px] text-muted">
+        <Text className="font-manrope-medium text-[13px] text-muted">
           {t("search.filters.more", { count: hidden })}
         </Text>
       ) : null}
@@ -118,13 +122,15 @@ function OptionRows({
       );
 
   return (
-    <View>
-      {visible.map((option) => {
+    <View className="gap-1.5">
+      <SheetGroup>
+      {visible.map((option, index) => {
         const checked = selected.includes(option.id);
         const color = option.color ?? theme.accent;
         return (
+          <View key={option.id}>
+          {index > 0 ? <Hairline inset={60} /> : null}
           <Pressable
-            key={option.id}
             accessibilityRole="checkbox"
             accessibilityState={{ checked }}
             accessibilityLabel={t("search.filters.option", {
@@ -132,48 +138,35 @@ function OptionRows({
               count: option.count,
             })}
             onPress={() => onToggle(option.id)}
-            className="min-h-13 flex-row items-center gap-3 rounded-2xl py-1.5"
+            className="min-h-13 flex-row items-center gap-3 px-3 py-2"
             style={({ pressed }) => ({
+              backgroundColor: checked
+                ? colorWithAlpha(theme.accentSolid, theme.isDark ? 0.14 : 0.06)
+                : "transparent",
               opacity: pressed ? 0.7 : 1,
-              paddingStart: option.depth * 22,
+              paddingStart: 12 + option.depth * 18,
             })}
           >
-            <View
-              className="size-9 items-center justify-center rounded-xl"
-              style={{ backgroundColor: colorWithAlpha(color, 0.16) }}
-            >
+            <RecordTile color={color} size={option.depth ? 30 : 34}>
               <RecordIcon
                 color={color}
                 name={option.icon ?? "wallet"}
                 pathData={option.iconPath}
-                size={option.depth ? 16 : 18}
+                size={option.depth ? 15 : 17}
               />
-            </View>
-            <Text
-              numberOfLines={1}
-              className={`flex-1 text-sm text-foreground ${
-                option.depth ? "font-sans" : "font-manrope-semibold"
-              }`}
-            >
+            </RecordTile>
+            <Text className="min-w-0 flex-1" numberOfLines={1} variant="bodyMedium">
               {option.label}
             </Text>
-            <Text className="font-sans text-xs text-muted">{option.count}</Text>
-            <View
-              className={`size-6 items-center justify-center rounded-lg ${
-                checked ? "bg-accent" : "border-2 border-border"
-              }`}
-            >
-              {checked ? (
-                <FilledIcon
-                  color={theme.accentForeground}
-                  name="check"
-                  size={16}
-                />
-              ) : null}
-            </View>
+            <Text tone="secondary" variant="monoSm">
+              {option.count}
+            </Text>
+            <CheckRing checked={checked} />
           </Pressable>
+          </View>
         );
       })}
+      </SheetGroup>
       {options.length > COLLAPSED_ROWS ? (
         <ShowAllToggle
           expanded={expanded}
@@ -244,24 +237,26 @@ function AmountInput({
   const { onFocus, onBlur } = useBottomSheetAwareHandlers();
   return (
     <View className="flex-1 gap-1.5">
-      <Text className="font-sans text-xs text-muted">{label}</Text>
+      <Text variant="captionMedium">{label}</Text>
       <TextInput
         accessibilityLabel={label}
         keyboardType="decimal-pad"
         placeholder="0"
-        placeholderTextColor={theme.muted}
+        placeholderTextColor={theme.fieldPlaceholder}
         value={value}
         onChangeText={onChange}
         onFocus={onFocus}
         onBlur={onBlur}
         style={{
-          minHeight: 50,
-          borderRadius: 16,
+          minHeight: 48,
+          borderRadius: 10,
+          borderWidth: 1,
+          borderColor: theme.fieldBorder,
           paddingHorizontal: 14,
-          backgroundColor: theme.surfaceSecondary,
+          backgroundColor: theme.fieldBackground,
           color: theme.foreground,
-          fontFamily: "Huninn_400Regular",
-          fontSize: 16,
+          fontFamily: "Geist_500Medium",
+          fontSize: 15.5,
           direction,
           textAlign: "auto",
           writingDirection: direction,
@@ -342,11 +337,11 @@ export function SearchFilterSheet({
           keyboardBlurBehavior="restore"
           android_keyboardInputMode="adjustResize"
           contentContainerClassName="h-full px-0 pb-0 pt-2"
-          backgroundClassName="rounded-t-[28px] bg-surface"
-          handleIndicatorClassName="w-10 bg-muted/40"
+          backgroundClassName="rounded-t-[22px] bg-overlay"
+          handleIndicatorClassName="h-1 w-9 bg-muted/40"
         >
           <View className="flex-1">
-            <View className="flex-row items-center justify-between border-b border-border px-5 pb-4">
+            <View className="flex-row items-center justify-between border-b border-border px-5 pb-3.5 pt-1">
               <BottomSheet.Title>{t("search.filters.title")}</BottomSheet.Title>
               <Pressable
                 accessibilityRole="button"
@@ -360,7 +355,7 @@ export function SearchFilterSheet({
                   setMaxText("");
                 }}
               >
-                <Text className="font-manrope-bold text-sm text-accent">
+                <Text className="font-manrope-semibold text-sm text-brand">
                   {t("search.filters.reset")}
                 </Text>
               </Pressable>
@@ -426,7 +421,7 @@ export function SearchFilterSheet({
                     onChange={setMaxText}
                   />
                 </View>
-                <Text className="font-sans text-xs text-muted">
+                <Text className="font-sans text-[12.5px] text-foreground-secondary">
                   {t("search.amount.hint")}
                 </Text>
               </Section>
@@ -456,7 +451,7 @@ export function SearchFilterSheet({
                       <FilledIcon
                         name="notes"
                         size={15}
-                        tone={draft.withNotes ? "accent-foreground" : "muted"}
+                        tone={draft.withNotes ? "accent" : "muted"}
                       />
                     }
                     selected={draft.withNotes}
@@ -473,7 +468,7 @@ export function SearchFilterSheet({
                       <FilledIcon
                         name="receipt"
                         size={15}
-                        tone={draft.withReceipt ? "accent-foreground" : "muted"}
+                        tone={draft.withReceipt ? "accent" : "muted"}
                       />
                     }
                     selected={draft.withReceipt}
@@ -493,6 +488,7 @@ export function SearchFilterSheet({
               style={{ paddingBottom: Math.max(insets.bottom, 16) }}
             >
               <Button
+                size="lg"
                 variant="primary"
                 onPress={() => {
                   Keyboard.dismiss();

@@ -70,12 +70,11 @@ function mountSheet(
       }),
     },
     "heroui-native": { Button: button },
+    "@/shared/ui/clerk/button": { Button: button },
+    "@/shared/ui/clerk/sheet": { SheetHeader: "SheetHeader" },
     "@/shared/ui/app-bottom-sheet": { BottomSheet: root },
     "react-native-safe-area-context": {
       useSafeAreaInsets: () => ({ top: 24, bottom: 24 }),
-    },
-    "@material-symbols-svg/react-native/rounded/icons/warning": {
-      WarningFill: "Warning",
     },
     "@/data/local-data-provider": {
       useLocalData: () => ({ document: {}, updateDocument: write }),

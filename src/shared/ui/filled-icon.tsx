@@ -1,252 +1,238 @@
-import { AccountBalanceFill } from "@material-symbols-svg/react-native/rounded/icons/account-balance";
-import { AccountBalanceWalletFill } from "@material-symbols-svg/react-native/rounded/icons/account-balance-wallet";
-import {
-    AddFill,
-    AddFillW600,
-} from "@material-symbols-svg/react-native/rounded/icons/add";
-import { AddCardFill } from "@material-symbols-svg/react-native/rounded/icons/add-card";
-import { ArrowUpwardFillW600 } from "@material-symbols-svg/react-native/rounded/icons/arrow-upward";
-import { ChatBubbleFill } from "@material-symbols-svg/react-native/rounded/icons/chat-bubble";
-import { GraphicEqFillW600 } from "@material-symbols-svg/react-native/rounded/icons/graphic-eq";
-import { StopFillW600 } from "@material-symbols-svg/react-native/rounded/icons/stop";
-import { ArrowBackFill } from "@material-symbols-svg/react-native/rounded/icons/arrow-back";
-import { ArrowForwardFill } from "@material-symbols-svg/react-native/rounded/icons/arrow-forward";
-import { ArrowOutwardFill } from "@material-symbols-svg/react-native/rounded/icons/arrow-outward";
-import { BackupFill } from "@material-symbols-svg/react-native/rounded/icons/backup";
-import { CallReceivedFill } from "@material-symbols-svg/react-native/rounded/icons/call-received";
-import { CameraFill } from "@material-symbols-svg/react-native/rounded/icons/camera";
-import { CheckFill } from "@material-symbols-svg/react-native/rounded/icons/check";
-import { ChevronLeftFill } from "@material-symbols-svg/react-native/rounded/icons/chevron-left";
-import { ChevronRightFill } from "@material-symbols-svg/react-native/rounded/icons/chevron-right";
-import { CloseFill } from "@material-symbols-svg/react-native/rounded/icons/close";
-import { ContactlessFill } from "@material-symbols-svg/react-native/rounded/icons/contactless";
-import { ContentCopyFill } from "@material-symbols-svg/react-native/rounded/icons/content-copy";
-import { CreditCardFill } from "@material-symbols-svg/react-native/rounded/icons/credit-card";
-import { CsvFill } from "@material-symbols-svg/react-native/rounded/icons/csv";
-import { CurrencyExchangeFill } from "@material-symbols-svg/react-native/rounded/icons/currency-exchange";
-import { DarkModeFill } from "@material-symbols-svg/react-native/rounded/icons/dark-mode";
-import { DataObjectFill } from "@material-symbols-svg/react-native/rounded/icons/data-object";
-import { DatabaseUploadFill } from "@material-symbols-svg/react-native/rounded/icons/database-upload";
-import { DeleteFill } from "@material-symbols-svg/react-native/rounded/icons/delete";
-import { DirectionsCarFill } from "@material-symbols-svg/react-native/rounded/icons/directions-car";
-import {
-    DonutLargeFill,
-    DonutLargeFillW600,
-} from "@material-symbols-svg/react-native/rounded/icons/donut-large";
-import { EditFill } from "@material-symbols-svg/react-native/rounded/icons/edit";
-import { EditSquareFill } from "@material-symbols-svg/react-native/rounded/icons/edit-square";
-import { ExperimentFill } from "@material-symbols-svg/react-native/rounded/icons/experiment";
-import { FilterAltFill } from "@material-symbols-svg/react-native/rounded/icons/filter-alt";
-import { FolderZipFill } from "@material-symbols-svg/react-native/rounded/icons/folder-zip";
-import { FormatPaintFill } from "@material-symbols-svg/react-native/rounded/icons/format-paint";
-import { HelpFill } from "@material-symbols-svg/react-native/rounded/icons/help";
-import { HomeFill } from "@material-symbols-svg/react-native/rounded/icons/home";
-import { KeyboardArrowUpFill } from "@material-symbols-svg/react-native/rounded/icons/keyboard-arrow-up";
-import { LocalCafeFill } from "@material-symbols-svg/react-native/rounded/icons/local-cafe";
-import { ManageAccountsFill } from "@material-symbols-svg/react-native/rounded/icons/manage-accounts";
-import { MicFill, MicFillW600 } from "@material-symbols-svg/react-native/rounded/icons/mic";
-import { NotificationsFill } from "@material-symbols-svg/react-native/rounded/icons/notifications";
-import { NotificationsActiveFill } from "@material-symbols-svg/react-native/rounded/icons/notifications-active";
-import { PaymentsFill } from "@material-symbols-svg/react-native/rounded/icons/payments";
-import { PersonFill } from "@material-symbols-svg/react-native/rounded/icons/person";
-import { PhotoLibraryFill } from "@material-symbols-svg/react-native/rounded/icons/photo-library";
-import { RestaurantFill } from "@material-symbols-svg/react-native/rounded/icons/restaurant";
-import { SaveFill } from "@material-symbols-svg/react-native/rounded/icons/save";
-import { HistoryFill } from "@material-symbols-svg/react-native/rounded/icons/history";
-import { KeepFill } from "@material-symbols-svg/react-native/rounded/icons/keep";
-import { KeepOffFill } from "@material-symbols-svg/react-native/rounded/icons/keep-off";
-import { MoreVertFill } from "@material-symbols-svg/react-native/rounded/icons/more-vert";
-import { SendFill } from "@material-symbols-svg/react-native/rounded/icons/send";
-import { QueryStatsFill } from "@material-symbols-svg/react-native/rounded/icons/query-stats";
-import { BackspaceFill } from "@material-symbols-svg/react-native/rounded/icons/backspace";
-import { DialpadFill } from "@material-symbols-svg/react-native/rounded/icons/dialpad";
-import { EditNoteFill } from "@material-symbols-svg/react-native/rounded/icons/edit-note";
-import { EventRepeatFill } from "@material-symbols-svg/react-native/rounded/icons/event-repeat";
-import { FaceFill } from "@material-symbols-svg/react-native/rounded/icons/face";
-import { FingerprintFill } from "@material-symbols-svg/react-native/rounded/icons/fingerprint";
-import { LockFill } from "@material-symbols-svg/react-native/rounded/icons/lock";
-import { LockOpenFill } from "@material-symbols-svg/react-native/rounded/icons/lock-open";
-import { SavingsFill } from "@material-symbols-svg/react-native/rounded/icons/savings";
-import { ScheduleFill } from "@material-symbols-svg/react-native/rounded/icons/schedule";
-import {
-    SearchFill,
-    SearchFillW600,
-} from "@material-symbols-svg/react-native/rounded/icons/search";
-import { SearchOffFill } from "@material-symbols-svg/react-native/rounded/icons/search-off";
-import { SettingsFill } from "@material-symbols-svg/react-native/rounded/icons/settings";
-import { ShoppingBagFill } from "@material-symbols-svg/react-native/rounded/icons/shopping-bag";
-import { SwapHorizFill } from "@material-symbols-svg/react-native/rounded/icons/swap-horiz";
-import { TrendingDownFill } from "@material-symbols-svg/react-native/rounded/icons/trending-down";
-import { TrendingUpFill } from "@material-symbols-svg/react-native/rounded/icons/trending-up";
-import { TranslateFill } from "@material-symbols-svg/react-native/rounded/icons/translate";
-import { TrophyFill } from "@material-symbols-svg/react-native/rounded/icons/trophy";
-import { TuneFill } from "@material-symbols-svg/react-native/rounded/icons/tune";
-import { CalendarMonthFill } from "@material-symbols-svg/react-native/rounded/icons/calendar-month";
-import { LocationOnFill } from "@material-symbols-svg/react-native/rounded/icons/location-on";
-import { NotesFill } from "@material-symbols-svg/react-native/rounded/icons/notes";
-import { ReceiptLongFill } from "@material-symbols-svg/react-native/rounded/icons/receipt-long";
-import { SellFill } from "@material-symbols-svg/react-native/rounded/icons/sell";
-import { SortFill } from "@material-symbols-svg/react-native/rounded/icons/sort";
-import { SmartToyFill } from "@material-symbols-svg/react-native/rounded/icons/smart-toy";
-import { VerifiedUserFill } from "@material-symbols-svg/react-native/rounded/icons/verified-user";
-import { VisibilityFill } from "@material-symbols-svg/react-native/rounded/icons/visibility";
-import { VisibilityOffFill } from "@material-symbols-svg/react-native/rounded/icons/visibility-off";
-import type {
-    IconProps,
-    MaterialSymbolsComponent,
-} from "@material-symbols-svg/react-native/rounded/w400";
-import { useThemeColor } from "heroui-native";
+import ArrowDownLeftIcon from "lucide-react-native/icons/arrow-down-left";
+import ArrowLeftIcon from "lucide-react-native/icons/arrow-left";
+import ArrowLeftRightIcon from "lucide-react-native/icons/arrow-left-right";
+import ArrowRightIcon from "lucide-react-native/icons/arrow-right";
+import ArrowUpIcon from "lucide-react-native/icons/arrow-up";
+import ArrowUpDownIcon from "lucide-react-native/icons/arrow-up-down";
+import ArrowUpRightIcon from "lucide-react-native/icons/arrow-up-right";
+import AudioLinesIcon from "lucide-react-native/icons/audio-lines";
+import BanknoteIcon from "lucide-react-native/icons/banknote";
+import BellIcon from "lucide-react-native/icons/bell";
+import BellRingIcon from "lucide-react-native/icons/bell-ring";
+import BotIcon from "lucide-react-native/icons/bot";
+import BracesIcon from "lucide-react-native/icons/braces";
+import CalendarIcon from "lucide-react-native/icons/calendar";
+import CalendarSyncIcon from "lucide-react-native/icons/calendar-sync";
+import CameraIcon from "lucide-react-native/icons/camera";
+import CarIcon from "lucide-react-native/icons/car";
+import ChartLineIcon from "lucide-react-native/icons/chart-line";
+import ChartPieIcon from "lucide-react-native/icons/chart-pie";
+import CheckIcon from "lucide-react-native/icons/check";
+import ChevronDownIcon from "lucide-react-native/icons/chevron-down";
+import ChevronLeftIcon from "lucide-react-native/icons/chevron-left";
+import ChevronRightIcon from "lucide-react-native/icons/chevron-right";
+import ChevronUpIcon from "lucide-react-native/icons/chevron-up";
+import CircleQuestionMarkIcon from "lucide-react-native/icons/circle-question-mark";
+import ClockIcon from "lucide-react-native/icons/clock";
+import CoffeeIcon from "lucide-react-native/icons/coffee";
+import CopyIcon from "lucide-react-native/icons/copy";
+import CreditCardIcon from "lucide-react-native/icons/credit-card";
+import DatabaseBackupIcon from "lucide-react-native/icons/database-backup";
+import DeleteIcon from "lucide-react-native/icons/delete";
+import EllipsisVerticalIcon from "lucide-react-native/icons/ellipsis-vertical";
+import EyeIcon from "lucide-react-native/icons/eye";
+import EyeOffIcon from "lucide-react-native/icons/eye-off";
+import FileSpreadsheetIcon from "lucide-react-native/icons/file-spreadsheet";
+import FingerprintPatternIcon from "lucide-react-native/icons/fingerprint-pattern";
+import FlaskConicalIcon from "lucide-react-native/icons/flask-conical";
+import FolderArchiveIcon from "lucide-react-native/icons/folder-archive";
+import GripIcon from "lucide-react-native/icons/grip";
+import HistoryIcon from "lucide-react-native/icons/history";
+import HouseIcon from "lucide-react-native/icons/house";
+import ImagesIcon from "lucide-react-native/icons/images";
+import InfoIcon from "lucide-react-native/icons/info";
+import LandmarkIcon from "lucide-react-native/icons/landmark";
+import LanguagesIcon from "lucide-react-native/icons/languages";
+import ListFilterIcon from "lucide-react-native/icons/list-filter";
+import LockIcon from "lucide-react-native/icons/lock";
+import LockOpenIcon from "lucide-react-native/icons/lock-open";
+import MapPinIcon from "lucide-react-native/icons/map-pin";
+import MessageCircleIcon from "lucide-react-native/icons/message-circle";
+import MicIcon from "lucide-react-native/icons/mic";
+import MoonIcon from "lucide-react-native/icons/moon";
+import NfcIcon from "lucide-react-native/icons/nfc";
+import NotebookPenIcon from "lucide-react-native/icons/notebook-pen";
+import PaintbrushIcon from "lucide-react-native/icons/paintbrush";
+import PencilIcon from "lucide-react-native/icons/pencil";
+import PiggyBankIcon from "lucide-react-native/icons/piggy-bank";
+import PinIcon from "lucide-react-native/icons/pin";
+import PinOffIcon from "lucide-react-native/icons/pin-off";
+import PlusIcon from "lucide-react-native/icons/plus";
+import ReceiptTextIcon from "lucide-react-native/icons/receipt-text";
+import SaveIcon from "lucide-react-native/icons/save";
+import ScanFaceIcon from "lucide-react-native/icons/scan-face";
+import SearchIcon from "lucide-react-native/icons/search";
+import SearchXIcon from "lucide-react-native/icons/search-x";
+import SendHorizontalIcon from "lucide-react-native/icons/send-horizontal";
+import SettingsIcon from "lucide-react-native/icons/settings";
+import ShieldCheckIcon from "lucide-react-native/icons/shield-check";
+import ShoppingBagIcon from "lucide-react-native/icons/shopping-bag";
+import SlidersHorizontalIcon from "lucide-react-native/icons/sliders-horizontal";
+import SquareIcon from "lucide-react-native/icons/square";
+import SquarePenIcon from "lucide-react-native/icons/square-pen";
+import TagIcon from "lucide-react-native/icons/tag";
+import TextIcon from "lucide-react-native/icons/text";
+import Trash2Icon from "lucide-react-native/icons/trash-2";
+import TrendingDownIcon from "lucide-react-native/icons/trending-down";
+import TrendingUpIcon from "lucide-react-native/icons/trending-up";
+import TriangleAlertIcon from "lucide-react-native/icons/triangle-alert";
+import TrophyIcon from "lucide-react-native/icons/trophy";
+import UserIcon from "lucide-react-native/icons/user";
+import UserCogIcon from "lucide-react-native/icons/user-cog";
+import UtensilsIcon from "lucide-react-native/icons/utensils";
+import WalletIcon from "lucide-react-native/icons/wallet";
+import XIcon from "lucide-react-native/icons/x";
+import type { StyleProp, ViewStyle } from "react-native";
+import type { LucideIcon } from "lucide-react-native";
 
 import { useAppLocalization } from "@/localization/localization-provider";
+import { useAppThemeColors } from "@/shared/theme/app-theme";
 
+/**
+ * Interface icons: Lucide strokes, one import per icon so the bundle carries
+ * only these. Records keep the glyph the person picked (`RecordIcon`).
+ */
 const icons = {
-  account: PersonFill,
-  "account-cog": ManageAccountsFill,
-  "arrow-bottom-left": CallReceivedFill,
-  "arrow-left": ArrowBackFill,
-  "arrow-upward": ArrowUpwardFillW600,
-  "chat-bubble": ChatBubbleFill,
-  "graphic-eq": GraphicEqFillW600,
-  "mic-bold": MicFillW600,
-  stop: StopFillW600,
-  "arrow-top-right": ArrowOutwardFill,
-  calendar: CalendarMonthFill,
-  bank: AccountBalanceFill,
-  backup: BackupFill,
-  bell: NotificationsFill,
-  camera: CameraFill,
-  car: DirectionsCarFill,
-  cash: PaymentsFill,
-  "chart-donut-variant": DonutLargeFill,
-  check: CheckFill,
-  "chevron-right": ChevronRightFill,
-  "chevron-up": KeyboardArrowUpFill,
-  clock: ScheduleFill,
-  close: CloseFill,
-  "code-json": DataObjectFill,
-  coffee: LocalCafeFill,
-  copy: ContentCopyFill,
-  cog: SettingsFill,
-  "credit-card": CreditCardFill,
-  "credit-card-chip": CreditCardFill,
-  "credit-card-plus": AddCardFill,
-  "currency-exchange": CurrencyExchangeFill,
-  "currency-usd": PaymentsFill,
-  "database-import": DatabaseUploadFill,
-  delete: DeleteFill,
-  experiment: ExperimentFill,
-  eye: VisibilityFill,
-  "eye-off": VisibilityOffFill,
-  "file-delimited": CsvFill,
-  filter: FilterAltFill,
-  "folder-zip": FolderZipFill,
-  food: RestaurantFill,
-  "format-paint": FormatPaintFill,
-  help: HelpFill,
-  history: HistoryFill,
-  "more-vert": MoreVertFill,
-  pin: KeepFill,
-  "pin-off": KeepOffFill,
-  home: HomeFill,
-  "home-variant": HomeFill,
-  magnify: SearchFill,
-  mic: MicFill,
-  "magnify-close": SearchOffFill,
-  "map-marker": LocationOnFill,
-  notes: NotesFill,
-  nfc: ContactlessFill,
-  "notifications-active": NotificationsActiveFill,
-  "new-chat": EditSquareFill,
-  pencil: EditFill,
-  "photo-library": PhotoLibraryFill,
-  "piggy-bank": SavingsFill,
-  backspace: BackspaceFill,
-  dialpad: DialpadFill,
-  "edit-note": EditNoteFill,
-  "event-repeat": EventRepeatFill,
-  face: FaceFill,
-  fingerprint: FingerprintFill,
-  lock: LockFill,
-  "lock-open": LockOpenFill,
-  "query-stats": QueryStatsFill,
-  receipt: ReceiptLongFill,
-  plus: AddFill,
-  "plus-thick": AddFill,
-  save: SaveFill,
-  send: SendFill,
-  "shield-check": VerifiedUserFill,
-  sort: SortFill,
-  shopping: ShoppingBagFill,
-  "smart-toy": SmartToyFill,
-  "swap-horizontal": SwapHorizFill,
-  tag: SellFill,
-  "trending-down": TrendingDownFill,
-  "trending-up": TrendingUpFill,
-  translate: TranslateFill,
-  trophy: TrophyFill,
-  tune: TuneFill,
-  wallet: AccountBalanceWalletFill,
-  "weather-night": DarkModeFill,
-} as const satisfies Record<string, MaterialSymbolsComponent>;
+  account: UserIcon,
+  "account-cog": UserCogIcon,
+  "arrow-bottom-left": ArrowDownLeftIcon,
+  "arrow-left": ArrowLeftIcon,
+  "arrow-upward": ArrowUpIcon,
+  "chat-bubble": MessageCircleIcon,
+  "graphic-eq": AudioLinesIcon,
+  "mic-bold": MicIcon,
+  stop: SquareIcon,
+  "arrow-top-right": ArrowUpRightIcon,
+  calendar: CalendarIcon,
+  bank: LandmarkIcon,
+  backup: DatabaseBackupIcon,
+  bell: BellIcon,
+  camera: CameraIcon,
+  car: CarIcon,
+  cash: BanknoteIcon,
+  "chart-donut-variant": ChartPieIcon,
+  check: CheckIcon,
+  "chevron-right": ChevronRightIcon,
+  "chevron-up": ChevronUpIcon,
+  clock: ClockIcon,
+  close: XIcon,
+  "code-json": BracesIcon,
+  coffee: CoffeeIcon,
+  copy: CopyIcon,
+  cog: SettingsIcon,
+  "credit-card": CreditCardIcon,
+  "credit-card-chip": CreditCardIcon,
+  "credit-card-plus": PlusIcon,
+  "currency-exchange": ArrowLeftRightIcon,
+  "currency-usd": BanknoteIcon,
+  "database-import": DatabaseBackupIcon,
+  delete: Trash2Icon,
+  experiment: FlaskConicalIcon,
+  eye: EyeIcon,
+  "eye-off": EyeOffIcon,
+  "file-delimited": FileSpreadsheetIcon,
+  filter: ListFilterIcon,
+  "folder-zip": FolderArchiveIcon,
+  food: UtensilsIcon,
+  "format-paint": PaintbrushIcon,
+  help: CircleQuestionMarkIcon,
+  history: HistoryIcon,
+  "more-vert": EllipsisVerticalIcon,
+  pin: PinIcon,
+  "pin-off": PinOffIcon,
+  home: HouseIcon,
+  "home-variant": HouseIcon,
+  magnify: SearchIcon,
+  mic: MicIcon,
+  "magnify-close": SearchXIcon,
+  "map-marker": MapPinIcon,
+  notes: TextIcon,
+  nfc: NfcIcon,
+  "notifications-active": BellRingIcon,
+  "new-chat": SquarePenIcon,
+  pencil: PencilIcon,
+  "photo-library": ImagesIcon,
+  "piggy-bank": PiggyBankIcon,
+  backspace: DeleteIcon,
+  dialpad: GripIcon,
+  "edit-note": NotebookPenIcon,
+  "event-repeat": CalendarSyncIcon,
+  face: ScanFaceIcon,
+  fingerprint: FingerprintPatternIcon,
+  lock: LockIcon,
+  "lock-open": LockOpenIcon,
+  "query-stats": ChartLineIcon,
+  receipt: ReceiptTextIcon,
+  plus: PlusIcon,
+  "plus-thick": PlusIcon,
+  save: SaveIcon,
+  send: SendHorizontalIcon,
+  "shield-check": ShieldCheckIcon,
+  sort: ArrowUpDownIcon,
+  shopping: ShoppingBagIcon,
+  "smart-toy": BotIcon,
+  "swap-horizontal": ArrowLeftRightIcon,
+  tag: TagIcon,
+  "trending-down": TrendingDownIcon,
+  "trending-up": TrendingUpIcon,
+  translate: LanguagesIcon,
+  trophy: TrophyIcon,
+  tune: SlidersHorizontalIcon,
+  wallet: WalletIcon,
+  "weather-night": MoonIcon,
+  warning: TriangleAlertIcon,
+  info: InfoIcon,
+  "chevron-left": ChevronLeftIcon,
+  "chevron-down": ChevronDownIcon,
+  "arrow-right": ArrowRightIcon,
+} as const satisfies Record<string, LucideIcon>;
 
 export type FilledIconName = keyof typeof icons;
 
-const boldIcons = {
-  "chart-donut-variant": DonutLargeFillW600,
-  magnify: SearchFillW600,
-  "plus-thick": AddFillW600,
-} satisfies Partial<Record<FilledIconName, MaterialSymbolsComponent>>;
+const rtlIcons: Partial<Record<FilledIconName, LucideIcon>> = {
+  "arrow-left": ArrowRightIcon,
+  "arrow-right": ArrowLeftIcon,
+  "chevron-right": ChevronLeftIcon,
+  "chevron-left": ChevronRightIcon,
+};
 
-const rtlIcons = {
-  "arrow-left": ArrowForwardFill,
-  "chevron-right": ChevronLeftFill,
-} satisfies Partial<Record<FilledIconName, MaterialSymbolsComponent>>;
-
-type FilledIconProps = Omit<IconProps, "color"> & {
+type FilledIconProps = {
   color?: string;
   name: FilledIconName;
-  tone?: "accent" | "accent-foreground" | "danger" | "foreground" | "muted" | "success";
+  size?: number;
+  style?: StyleProp<ViewStyle>;
+  tone?:
+    | "accent"
+    | "accent-foreground"
+    | "danger"
+    | "foreground"
+    | "muted"
+    | "success"
+    | "warning";
+  /** 600 draws a heavier stroke, for icons on solid fills. */
   weight?: 400 | 600;
 };
 
 export function FilledIcon({
   color,
   name,
+  size = 20,
   style,
   tone = "foreground",
   weight = 400,
-  ...props
 }: FilledIconProps) {
   const { isRTL } = useAppLocalization();
-  const [accent, accentForeground, danger, foreground, muted, success] =
-    useThemeColor([
-      "accent",
-      "accent-foreground",
-      "danger",
-      "foreground",
-      "muted",
-      "success",
-    ]);
-  const themeColors = {
-    accent,
-    "accent-foreground": accentForeground,
-    danger,
-    foreground,
-    muted,
-    success,
-  };
-  const Icon =
-    isRTL && name in rtlIcons
-      ? rtlIcons[name as keyof typeof rtlIcons]
-      : weight === 600 && name in boldIcons
-      ? boldIcons[name as keyof typeof boldIcons]
-      : icons[name];
+  const theme = useAppThemeColors();
+  const Icon = (isRTL && rtlIcons[name]) || icons[name];
+  const ink =
+    color ?? (tone === "accent-foreground" ? theme.accentForeground : theme[tone]);
 
   return (
     <Icon
-      color={color ?? themeColors[tone]}
+      color={ink}
+      size={size}
+      strokeWidth={weight === 600 ? 2.4 : 1.9}
       style={style}
-      {...props}
     />
   );
 }

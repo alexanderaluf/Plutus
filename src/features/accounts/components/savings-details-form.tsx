@@ -14,6 +14,8 @@ import {
 import { useCurrencyFormat } from "@/shared/lib/use-currency-format";
 import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
 import { Text } from "@/shared/ui/app-text";
+import { CheckRing } from "@/shared/ui/clerk/controls";
+import { choicePillStyle } from "@/shared/ui/clerk/editor";
 import { FilledIcon } from "@/shared/ui/filled-icon";
 
 import {
@@ -105,26 +107,30 @@ export function SavingsDetailsForm({
           accessibilityRole="button"
           accessibilityState={{ expanded: showProducts }}
           onPress={() => setShowProducts((current) => !current)}
-          className="min-h-16 flex-row items-center gap-3 rounded-2xl px-4 py-3"
-          style={{ backgroundColor: theme.surfaceSecondary, ...CONTINUOUS }}
+          className="min-h-16 flex-row items-center gap-3 rounded-xl px-4 py-3"
+          style={{
+            backgroundColor: theme.fieldBackground,
+            borderColor: theme.fieldBorder,
+            borderWidth: 1,
+            ...CONTINUOUS,
+          }}
         >
           <View className="flex-1 gap-1">
-            <Text className="font-manrope-semibold text-sm text-foreground">
-              {product.label}
-            </Text>
-            <Text className="font-sans text-xs leading-4 text-muted">
+            <Text variant="bodyMedium">{product.label}</Text>
+            <Text tone="secondary" variant="caption">
               {product.description}
             </Text>
           </View>
           <FilledIcon
-            name={showProducts ? "close" : "chevron-right"}
-            size={20}
+            name={showProducts ? "chevron-up" : "chevron-down"}
+            size={18}
+            tone="muted"
           />
         </Pressable>
         {showProducts && (
           <View
-            className="overflow-hidden rounded-2xl"
-            style={{ backgroundColor: theme.surfaceSecondary, ...CONTINUOUS }}
+            className="overflow-hidden rounded-xl border border-border"
+            style={{ backgroundColor: theme.surface, ...CONTINUOUS }}
           >
             {productOptions.map((option, index) => {
               const selected = option.value === value.productType;
@@ -144,22 +150,19 @@ export function SavingsDetailsForm({
                         ? StyleSheet.hairlineWidth
                         : 0,
                     borderBottomColor: theme.border,
-                    backgroundColor: selected
-                      ? colorWithAlpha(theme.accent, 0.12)
-                      : "transparent",
+                    backgroundColor: colorWithAlpha(
+                      theme.accentSolid,
+                      selected ? (theme.isDark ? 0.14 : 0.06) : 0,
+                    ),
                   }}
                 >
                   <View className="flex-1 gap-1">
-                    <Text className="font-manrope-semibold text-sm text-foreground">
-                      {option.label}
-                    </Text>
-                    <Text className="font-sans text-xs leading-4 text-muted">
+                    <Text variant="bodyMedium">{option.label}</Text>
+                    <Text tone="secondary" variant="caption">
                       {option.description}
                     </Text>
                   </View>
-                  {selected && (
-                    <FilledIcon name="check" size={20} tone="accent" />
-                  )}
+                  <CheckRing checked={selected} />
                 </Pressable>
               );
             })}
@@ -340,15 +343,14 @@ export function SavingsDetailsForm({
 
       <FormCard>
         <View className="gap-1">
-          <Text className="font-manrope-semibold text-[13px] leading-[18px] text-muted">
+          <Text tone="secondary" variant="overline">
             {t("accounts.savings.fullWithdrawalEstimate")}
           </Text>
           <Text
             adjustsFontSizeToFit
             minimumFontScale={0.7}
             numberOfLines={1}
-            className="font-manrope-bold text-[28px] leading-[34px] text-accent"
-            style={TABULAR}
+            variant="stat"
           >
             {formatCurrency(estimate.estimatedNetWithdrawal, currencyCode)}
           </Text>
@@ -538,6 +540,7 @@ function ChoiceGroup<T extends string>({
   options: readonly { value: T; label: string }[];
   value: T;
 }) {
+  const theme = useAppThemeColors();
   return (
     <View className="gap-2">
       <FieldLabel>{label}</FieldLabel>
@@ -549,12 +552,11 @@ function ChoiceGroup<T extends string>({
               key={option.value}
               accessibilityRole="radio"
               accessibilityState={{ checked: selected }}
-              className={`min-h-11 justify-center rounded-xl border-[1.5px] px-3.5 py-2 ${selected ? "border-accent bg-accent/15" : "border-transparent bg-surface-secondary"}`}
+              className="min-h-10 justify-center rounded-full px-3.5 py-2"
               onPress={() => onChange(option.value)}
+              style={choicePillStyle(theme, selected)}
             >
-              <Text
-                className={`font-manrope-semibold text-[13px] ${selected ? "text-accent" : "text-foreground"}`}
-              >
+              <Text tone={selected ? "accent" : "secondary"} variant="chip" style={{ fontSize: 13 }}>
                 {option.label}
               </Text>
             </Pressable>
@@ -577,9 +579,11 @@ function EstimateRow({
   const { formatCurrency } = useCurrencyFormat();
   return (
     <View className="flex-row items-center justify-between gap-3">
-      <Text className="font-sans text-xs text-muted">{label}</Text>
+      <Text tone="secondary" variant="caption">{label}</Text>
       <Text
-        className={`font-manrope-semibold text-xs ${value < 0 ? "text-danger" : "text-foreground"}`}
+        tone={value < 0 ? "danger" : "foreground"}
+        variant="captionMedium"
+        style={TABULAR}
       >
         {value < 0 ? "−" : ""}
         {formatCurrency(value, currencyCode)}

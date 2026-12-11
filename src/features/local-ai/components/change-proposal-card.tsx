@@ -2,8 +2,6 @@ import { AppAlert } from "@/shared/ui/app-alert";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
-  Pressable,
   Switch,
   TextInput,
   View,
@@ -19,8 +17,12 @@ import {
   type TransactionOption,
 } from "@/features/transactions/components/transaction-selection-section";
 import { useCurrencyFormat } from "@/shared/lib/use-currency-format";
-import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
+import { useAppThemeColors } from "@/shared/theme/app-theme";
+import { elevation } from "@/shared/theme/elevation";
 import { Text } from "@/shared/ui/app-text";
+import { ActionButton } from "@/shared/ui/clerk/button";
+import { Chip, StatusBadge } from "@/shared/ui/clerk/controls";
+import { RecordTile } from "@/shared/ui/clerk/surfaces";
 import { FilledIcon, type FilledIconName } from "@/shared/ui/filled-icon";
 import { RecordIcon } from "@/shared/ui/record-icon";
 
@@ -113,16 +115,13 @@ function useFormatter(currency: string | null) {
 function Visual({ visual, fallback, size, tint }: { visual?: RecordVisual | null; fallback: FilledIconName; size: number; tint: string }) {
   const color = visual?.color ?? tint;
   return (
-    <View
-      className="items-center justify-center rounded-full"
-      style={{ width: size, height: size, backgroundColor: colorWithAlpha(color, 0.18) }}
-    >
+    <RecordTile color={color} size={size}>
       {visual ? (
         <RecordIcon color={visual.color} name={visual.icon} pathData={visual.iconPath} size={Math.round(size * 0.5)} />
       ) : (
-        <FilledIcon name={fallback} size={Math.round(size * 0.5)} color={color} />
+        <FilledIcon name={fallback} size={Math.round(size * 0.46)} color={color} />
       )}
-    </View>
+    </RecordTile>
   );
 }
 
@@ -145,20 +144,20 @@ function FieldRow({
   const removed = proposal.operation === "delete";
   return (
     <View className="min-h-12 flex-row items-center gap-3 py-2">
-      <FilledIcon name={FIELD_ICONS[field] ?? "notes"} size={18} tone="muted" />
-      <Text className="w-24 text-[13px] text-muted">
+      <FilledIcon name={FIELD_ICONS[field] ?? "notes"} size={16} tone="muted" />
+      <Text className="w-24" tone="secondary" variant="caption">
         {t(`localAI.fields.${field}` as "localAI.fields.name", { defaultValue: field })}
       </Text>
       <View className="flex-1 flex-row items-center justify-end gap-2">
         {linked && <RecordIcon color={linked.color} name={linked.icon} pathData={linked.iconPath} size={18} />}
         <View className="shrink items-end">
           {proposal.operation === "update" && (
-            <Text className="text-[12px] text-muted" style={{ textDecorationLine: "line-through" }}>
+            <Text tone="muted" variant="caption" style={{ textDecorationLine: "line-through" }}>
               {format(field, before)}
             </Text>
           )}
           <Text
-            className="font-manrope-semibold text-[14px]"
+            variant="bodyMedium"
             style={{ color: removed ? colors.danger : colors.foreground, textAlign: "right" }}
           >
             {format(field, removed ? before : after)}
@@ -166,19 +165,6 @@ function FieldRow({
         </View>
       </View>
     </View>
-  );
-}
-
-function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      onPress={onPress}
-      className={`rounded-full border px-3.5 py-2 ${selected ? "border-accent bg-accent" : "border-border bg-background"}`}
-    >
-      <Text className={`text-[13px] ${selected ? "font-manrope-semibold text-background" : "text-foreground"}`}>{label}</Text>
-    </Pressable>
   );
 }
 
@@ -276,7 +262,7 @@ function ProposalEditor({
           case "choice":
             return (
               <View key={item.field} className="gap-2">
-                <Text className="text-[13px] text-muted">{label}</Text>
+                <Text tone="secondary" variant="captionMedium">{label}</Text>
                 <View className="flex-row flex-wrap gap-2">
                   {(item.options ?? []).map((choice) => (
                     <Chip
@@ -292,7 +278,7 @@ function ProposalEditor({
           case "toggle":
             return (
               <View key={item.field} className="flex-row items-center justify-between py-1">
-                <Text className="text-[15px] text-foreground">{label}</Text>
+                <Text variant="bodyMedium">{label}</Text>
                 <Switch value={current === true} onValueChange={(next) => onChange(item.field, next)} />
               </View>
             );
@@ -300,7 +286,7 @@ function ProposalEditor({
             const shown = typeof current === "string" && current ? localDay(new Date(current.length === 10 ? `${current}T12:00:00` : current)) : "";
             return (
               <View key={item.field} className="gap-2">
-                <Text className="text-[13px] text-muted">{label}</Text>
+                <Text tone="secondary" variant="captionMedium">{label}</Text>
                 <View className="flex-row gap-2">
                   <Chip label={t("localAI.proposal.today")} selected={shown === days.today} onPress={() => onChange(item.field, days.today)} />
                   <Chip label={t("localAI.proposal.yesterday")} selected={shown === days.yesterday} onPress={() => onChange(item.field, days.yesterday)} />
@@ -309,7 +295,8 @@ function ProposalEditor({
                     value={shown}
                     onChangeText={(text) => onChange(item.field, text)}
                     placeholder="YYYY-MM-DD"
-                    className="h-10 flex-1 rounded-full border border-border bg-background px-3.5 text-[14px] text-foreground"
+                    className="h-10 flex-1 rounded-[10px] border px-3 font-sans text-[14px] text-foreground"
+                    style={{ backgroundColor: colors.fieldBackground, borderColor: colors.fieldBorder }}
                     placeholderTextColor={colors.muted}
                   />
                 </View>
@@ -319,13 +306,14 @@ function ProposalEditor({
           default:
             return (
               <View key={item.field} className="gap-2">
-                <Text className="text-[13px] text-muted">{label}</Text>
+                <Text tone="secondary" variant="captionMedium">{label}</Text>
                 <TextInput
                   accessibilityLabel={label}
                   value={current == null ? "" : String(current)}
                   onChangeText={(text) => onChange(item.field, text)}
                   keyboardType={item.kind === "amount" ? "decimal-pad" : "default"}
-                  className={`min-h-12 rounded-2xl border border-border bg-background px-4 text-foreground ${item.kind === "amount" ? "font-manrope-bold text-[20px]" : "text-[15px]"}`}
+                  className={`min-h-12 rounded-xl border px-3.5 text-foreground ${item.kind === "amount" ? "font-manrope-bold text-[20px]" : "font-sans text-[15px]"}`}
+                  style={{ backgroundColor: colors.fieldBackground, borderColor: colors.fieldBorder }}
                   placeholderTextColor={colors.muted}
                   cursorColor={colors.accent}
                 />
@@ -414,40 +402,55 @@ export function ChangeProposalCard({
 
   return (
     <View
-      className="overflow-hidden rounded-[26px] border bg-surface"
-      style={{ borderColor: colorWithAlpha(tint, pending ? 0.5 : 0.18) }}
+      collapsable={false}
+      style={[
+        {
+          borderRadius: 18,
+          borderCurve: "continuous",
+          padding: 5,
+          backgroundColor: colors.shell,
+        },
+        elevation("shell", colors.isDark),
+      ]}
       accessibilityLabel={t("localAI.proposal.cardLabel", { entity, name: proposal.entityName })}
     >
-      <View className="gap-3 px-4 pb-3 pt-4">
-        <View className="flex-row items-center justify-between">
-          <View className="flex-row items-center gap-1.5 rounded-full px-2.5 py-1" style={{ backgroundColor: colorWithAlpha(tint, 0.14) }}>
+      <View
+        className="overflow-hidden pb-3"
+        style={[
+          {
+            borderRadius: 13,
+            borderCurve: "continuous",
+            backgroundColor: colors.surface,
+          },
+          elevation("raised", colors.isDark),
+        ]}
+      >
+      <View className="gap-3 px-3.5 pb-3 pt-3.5">
+        <View className="flex-row items-center justify-between gap-2">
+          <View className="min-w-0 shrink flex-row items-center gap-1.5">
             <FilledIcon name={OPERATION_ICON[proposal.operation]} size={14} color={tint} />
-            <Text className="font-manrope-semibold text-[12px]" style={{ color: tint }}>
+            <Text className="shrink" numberOfLines={1} variant="overline" style={{ color: tint }}>
               {t(`localAI.proposal.titles.${proposal.operation}`, { entity })}
             </Text>
           </View>
           {statusLabel && (
-            <View className="rounded-full px-2.5 py-1" style={{ backgroundColor: colorWithAlpha(statusColor, 0.15) }}>
-              <Text className="font-manrope-semibold text-[12px]" style={{ color: statusColor }}>
-                {statusLabel}
-              </Text>
-            </View>
+            <StatusBadge color={status === "cancelled" ? undefined : statusColor} label={statusLabel} />
           )}
         </View>
         <View className="flex-row items-center gap-3.5">
-          <Visual visual={proposal.visual} fallback={proposal.entityType === "goal" ? "trophy" : proposal.entityType === "loan" ? "receipt" : proposal.entityType === "asset" ? "home-variant" : "wallet"} size={52} tint={tint} />
+          <Visual visual={proposal.visual} fallback={proposal.entityType === "goal" ? "trophy" : proposal.entityType === "loan" ? "receipt" : proposal.entityType === "asset" ? "home-variant" : "wallet"} size={46} tint={tint} />
           <View className="flex-1">
-            <Text numberOfLines={2} className="font-manrope-bold text-[18px] text-foreground" style={proposal.operation === "delete" ? { textDecorationLine: "line-through" } : undefined}>
+            <Text numberOfLines={2} variant="heading" style={proposal.operation === "delete" ? { textDecorationLine: "line-through" } : undefined}>
               {proposal.entityName}
             </Text>
             {typeof record?.category === "string" && (
-              <Text numberOfLines={1} className="text-[13px] text-muted">
+              <Text numberOfLines={1} tone="secondary" variant="caption">
                 {record.category}
               </Text>
             )}
           </View>
           {headerAmount !== null && (
-            <Text className="font-manrope-bold text-[20px]" style={{ color: proposal.operation === "delete" ? colors.danger : amountColor }}>
+            <Text variant="heading" style={{ fontSize: 20, lineHeight: 26, fontVariant: ["tabular-nums"], color: proposal.operation === "delete" ? colors.danger : amountColor }}>
               {`${direction > 0 ? "+" : direction < 0 ? "−" : ""}${format(headerAmountField!, headerAmount)}`}
             </Text>
           )}
@@ -455,7 +458,7 @@ export function ChangeProposalCard({
       </View>
 
       {!editing && rows.length > 0 && (
-        <View className="mx-4 rounded-2xl bg-background px-3.5">
+        <View className="mx-3.5 rounded-xl border border-border bg-surface-secondary px-3">
           {rows.map((row, index) => (
             <View collapsable={false} key={row.field} className={index ? "border-t border-border" : ""}>
               <FieldRow field={row.field} before={row.before} after={row.after} proposal={proposal} format={format} />
@@ -465,46 +468,42 @@ export function ChangeProposalCard({
       )}
 
       {pending && editing && (
-        <View className="mx-4 gap-3 rounded-2xl bg-background p-3.5">
+        <View className="mx-3.5 gap-3 rounded-xl border border-border bg-surface-secondary p-3">
           <ProposalEditor
             fields={proposal.editableFields}
             draft={draft}
             onChange={(field, value) => setDraft((current) => ({ ...current, [field]: value }))}
           />
           <View className="flex-row justify-end gap-2">
-            <Pressable
-              accessibilityRole="button"
+            <ActionButton
+              label={t("localAI.proposal.discardEdits")}
               onPress={() => {
                 setDraft({});
                 setEditing(false);
               }}
-              className="rounded-full px-4 py-2.5"
-            >
-              <Text className="text-foreground">{t("localAI.proposal.discardEdits")}</Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
+              size="sm"
+              variant="secondary"
+            />
+            <ActionButton
               disabled={!Object.keys(draft).length || busy}
+              label={t("localAI.proposal.applyEdits")}
               onPress={() => {
                 onRevise(draft);
                 setDraft({});
                 setEditing(false);
               }}
-              className="rounded-full bg-accent px-4 py-2.5"
-              style={{ opacity: Object.keys(draft).length ? 1 : 0.5 }}
-            >
-              <Text className="font-manrope-semibold text-background">{t("localAI.proposal.applyEdits")}</Text>
-            </Pressable>
+              size="sm"
+            />
           </View>
         </View>
       )}
 
-      <View className="gap-2 px-4 pt-3">
+      <View className="gap-2 px-3.5 pt-3">
         {proposal.sideEffects.length > 0 && (
           <View className="gap-1">
-            <Text className="font-manrope-semibold text-[13px] text-foreground">{t("localAI.proposal.sideEffects")}</Text>
+            <Text variant="captionMedium">{t("localAI.proposal.sideEffects")}</Text>
             {proposal.sideEffects.map((effect, index) => (
-              <Text key={`${effect.kind}-${index}`} className="text-[13px] text-muted">
+              <Text key={`${effect.kind}-${index}`} tone="secondary" variant="caption">
                 •{" "}
                 {t(`localAI.sideEffects.${effect.kind}` as "localAI.sideEffects.records_deleted", {
                   ...effect.params,
@@ -521,57 +520,52 @@ export function ChangeProposalCard({
         )}
         {proposal.warnings.map((warning) => (
           <View key={warning} className="flex-row gap-2">
-            <FilledIcon name="bell" size={15} tone={proposal.destructive ? "danger" : "muted"} />
-            <Text className="flex-1 text-[13px]" style={{ color: proposal.destructive ? colors.danger : colors.muted }}>
+            <FilledIcon name="warning" size={15} tone={proposal.destructive ? "danger" : "muted"} />
+            <Text className="flex-1" variant="caption" style={{ color: proposal.destructive ? colors.danger : colors.muted }}>
               {warning}
             </Text>
           </View>
         ))}
-        {!!error && <Text className="text-[13px] text-danger">{error}</Text>}
+        {!!error && <Text tone="danger" variant="caption">{error}</Text>}
         {!pending && result && result.status !== "completed" && result.status !== "cancelled" && (
-          <Text className="text-[13px] text-danger">
+          <Text tone="danger" variant="caption">
             {t(`localAI.proposal.results.${result.status}`, { name: proposal.entityName })}
           </Text>
         )}
       </View>
+      </View>
 
-      {(pending || status === "executing") ? (
-        <View className="flex-row items-center gap-2 px-4 pb-4 pt-3">
+      {pending || status === "executing" ? (
+        <View className="flex-row items-center gap-2 px-1.5 pb-1 pt-2">
           {proposal.editableFields.length > 0 && !editing && (
-            <Pressable
-              accessibilityRole="button"
+            <ActionButton
               disabled={busy}
+              icon="pencil"
+              label={t("localAI.proposal.edit")}
               onPress={() => setEditing(true)}
-              className="flex-row items-center gap-1.5 rounded-full border border-border px-3.5 py-2.5"
-            >
-              <FilledIcon name="pencil" size={16} />
-              <Text className="text-[14px] text-foreground">{t("localAI.proposal.edit")}</Text>
-            </Pressable>
+              size="sm"
+              variant="secondary"
+            />
           )}
           <View className="flex-1" />
-          <Pressable accessibilityRole="button" disabled={busy} onPress={onCancel} className="rounded-full border border-border px-4 py-2.5">
-            <Text className="text-[14px] text-foreground">{t("localAI.proposal.cancel")}</Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityHint={t("localAI.proposal.confirmHint")}
-            disabled={busy || editing}
+          <ActionButton
+            disabled={busy}
+            label={t("localAI.proposal.cancel")}
+            onPress={onCancel}
+            size="sm"
+            variant="secondary"
+          />
+          <ActionButton
+            busy={busy}
+            disabled={editing}
+            label={t(`localAI.proposal.confirm.${proposal.operation}`)}
             onPress={confirm}
-            className="min-w-24 flex-row items-center justify-center gap-1.5 rounded-full px-4 py-2.5"
-            style={{ backgroundColor: tint, opacity: editing ? 0.5 : 1 }}
-          >
-            {busy ? (
-              <ActivityIndicator size="small" color={colors.background} />
-            ) : (
-              <Text className="font-manrope-bold text-[14px]" style={{ color: colors.background }}>
-                {t(`localAI.proposal.confirm.${proposal.operation}`)}
-              </Text>
-            )}
-          </Pressable>
+            size="sm"
+            style={{ minWidth: 92 }}
+            variant={proposal.operation === "delete" ? "danger" : "primary"}
+          />
         </View>
-      ) : (
-        <View className="h-4" />
-      )}
+      ) : null}
     </View>
   );
 }

@@ -5,6 +5,7 @@ import { Linking, Pressable, StyleSheet, View } from "react-native";
 
 import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
 import { Text } from "@/shared/ui/app-text";
+import { Hairline, TrayCard } from "@/shared/ui/clerk/surfaces";
 import { FilledIcon } from "@/shared/ui/filled-icon";
 
 type CreditLink = {
@@ -13,7 +14,6 @@ type CreditLink = {
     | "credits.links.plutus.accessibilityLabel"
     | "credits.links.projectAurora.accessibilityLabel";
   image: ImageSource;
-  imageSize?: number;
   subtitleKey:
     | "credits.links.alexanderAluf.subtitle"
     | "credits.links.plutus.subtitle"
@@ -36,7 +36,6 @@ const developerLinks: CreditLink[] = [
   {
     accessibilityLabelKey: "credits.links.plutus.accessibilityLabel",
     image: require("../../../../assets/icons-android/splash-icon-dark.png"),
-    imageSize: 68,
     subtitleKey: "credits.links.plutus.subtitle",
     titleKey: "credits.links.plutus.title",
     url: "https://github.com/alexanderaluf/Plutus",
@@ -54,7 +53,7 @@ const collaborationLink: CreditLink = {
 function CreditLinkRow({ link }: { link: CreditLink }) {
   const theme = useAppThemeColors();
   const { t } = useTranslation();
-  const imageSize = link.imageSize ?? 44;
+  const imageSize = 42;
 
   async function openLink() {
     try {
@@ -72,7 +71,7 @@ function CreditLinkRow({ link }: { link: CreditLink }) {
       accessibilityHint={t("credits.openInBrowser")}
       accessibilityLabel={t(link.accessibilityLabelKey)}
       accessibilityRole="link"
-      className="flex-row items-center py-2.5"
+      className="flex-row items-center gap-3.5 px-3.5 py-3"
       onPress={openLink}
       style={({ pressed }) => ({ opacity: pressed ? 0.58 : 1 })}
     >
@@ -81,7 +80,7 @@ function CreditLinkRow({ link }: { link: CreditLink }) {
         style={{
           borderColor: colorWithAlpha(theme.foreground, 0.1),
           borderWidth: StyleSheet.hairlineWidth,
-          borderRadius: imageSize > 44 ? 20 : 14,
+          borderRadius: 10,
           height: imageSize,
           width: imageSize,
         }}
@@ -93,56 +92,35 @@ function CreditLinkRow({ link }: { link: CreditLink }) {
           style={styles.image}
         />
       </View>
-      <View className="ms-3.5 flex-1">
-        <Text className="font-manrope-semibold text-[15px] leading-5 text-foreground">
+      <View className="min-w-0 flex-1">
+        <Text variant="bodyMedium">
           {t(link.titleKey)}
         </Text>
-        <Text className="mt-0.5 font-sans text-[13px] leading-4 text-muted">
+        <Text tone="secondary" variant="caption">
           {t(link.subtitleKey)}
         </Text>
       </View>
-      <FilledIcon name="arrow-top-right" size={19} tone="muted" />
+      <FilledIcon name="arrow-top-right" size={16} tone="muted" />
     </Pressable>
   );
 }
 
 export function CreditsFooter() {
-  const theme = useAppThemeColors();
   const { t } = useTranslation();
 
   return (
-    <View
-      className="mt-6 pt-7"
-      style={{
-        borderTopColor: colorWithAlpha(theme.foreground, 0.12),
-        borderTopWidth: StyleSheet.hairlineWidth,
-      }}
-    >
-      <Text className="font-sans text-[11px] font-semibold uppercase tracking-[1.6px] text-muted">
-        {t("credits.developedBy")}
-      </Text>
-      <Text className="mt-1.5 font-manrope-bold text-[21px] leading-7 text-foreground">
-        {t("credits.links.alexanderAluf.title")}
-      </Text>
-      <View className="mt-5 gap-3">
-        {developerLinks.map((link) => (
-          <CreditLinkRow key={link.url} link={link} />
+    <View className="gap-4 pt-2">
+      <TrayCard title={t("credits.developedBy")}>
+        {developerLinks.map((link, index) => (
+          <View key={link.url}>
+            {index > 0 ? <Hairline inset={70} /> : null}
+            <CreditLinkRow link={link} />
+          </View>
         ))}
-      </View>
-      <View
-        className="mt-8 pt-7"
-        style={{
-          borderTopColor: colorWithAlpha(theme.foreground, 0.12),
-          borderTopWidth: StyleSheet.hairlineWidth,
-        }}
-      >
-        <Text className="font-sans text-[11px] font-semibold uppercase tracking-[1.6px] text-muted">
-          {t("credits.inCollaborationWith")}
-        </Text>
-        <View className="mt-5">
-          <CreditLinkRow link={collaborationLink} />
-        </View>
-      </View>
+      </TrayCard>
+      <TrayCard title={t("credits.inCollaborationWith")}>
+        <CreditLinkRow link={collaborationLink} />
+      </TrayCard>
     </View>
   );
 }

@@ -13,6 +13,8 @@ import type { TransactionType } from "@/data/model/transaction-record";
 import { useAppLocalization } from "@/localization/localization-provider";
 import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
 import { Text } from "@/shared/ui/app-text";
+import { elevation } from "@/shared/theme/elevation";
+import { Keycap } from "@/shared/ui/clerk/surfaces";
 import { FilledIcon, type FilledIconName } from "@/shared/ui/filled-icon";
 import { RecordIcon } from "@/shared/ui/record-icon";
 
@@ -169,15 +171,13 @@ export function TransactionExtrasSection({
       <View
         style={[
           styles.card,
-          {
-            backgroundColor: theme.surface,
-            borderColor: theme.border,
-          },
+          { backgroundColor: theme.surface },
+          elevation("card", theme.isDark),
         ]}
       >
         <View style={styles.notesRow}>
           <View style={styles.notesIconSlot}>
-            <FilledIcon name="notes" size={18} tone="muted" />
+            <Keycap icon="notes" size={32} />
           </View>
           <TextInput
             accessibilityLabel={t("transactions.form.description")}
@@ -186,7 +186,7 @@ export function TransactionExtrasSection({
             maxLength={300}
             multiline
             placeholder={t("transactions.form.descriptionPlaceholder")}
-            placeholderTextColor={colorWithAlpha(theme.foreground, 0.36)}
+            placeholderTextColor={theme.fieldPlaceholder}
             textAlignVertical="top"
             value={description}
             onChangeText={onChangeDescription}
@@ -204,7 +204,7 @@ export function TransactionExtrasSection({
         <View
           style={[
             styles.divider,
-            { backgroundColor: colorWithAlpha(theme.border, 0.75) },
+            { backgroundColor: theme.border },
           ]}
         />
 
@@ -259,23 +259,11 @@ export function TransactionExtrasSection({
               { opacity: pressed ? 0.68 : 1 },
             ]}
           >
-            <View
-              style={[
-                styles.receiptBadge,
-                {
-                  backgroundColor: colorWithAlpha(
-                    theme.accent,
-                    theme.isDark ? 0.18 : 0.11,
-                  ),
-                },
-              ]}
-            >
-              <FilledIcon name="camera" size={18} tone="accent" />
-            </View>
-            <Text className="flex-1 font-manrope-medium text-sm text-foreground">
+            <Keycap icon="camera" size={32} />
+            <Text className="flex-1" variant="bodyMedium">
               {t("transactions.form.addReceipt")}
             </Text>
-            <FilledIcon name="plus" size={18} tone="accent" />
+            <FilledIcon name="plus" size={16} tone="muted" />
           </Pressable>
         )}
       </View>
@@ -286,7 +274,8 @@ export function TransactionExtrasSection({
           style={[
             styles.card,
             styles.attributeCard,
-            { backgroundColor: theme.surface, borderColor: theme.border },
+            { backgroundColor: theme.surface },
+            elevation("card", theme.isDark),
           ]}
         >
         <View style={styles.attributeWrap}>
@@ -384,8 +373,7 @@ export function TransactionExtrasSection({
                 style={({ pressed }) => [
                   styles.attributeChip,
                   {
-                    backgroundColor: theme.surfaceSecondary,
-                    borderColor: "transparent",
+                    borderColor: theme.fieldBorder,
                     opacity: pressed ? 0.7 : 1,
                   },
                 ]}
@@ -393,11 +381,11 @@ export function TransactionExtrasSection({
                 <FilledIcon name={attr.icon} size={15} tone="muted" />
                 <Text
                   numberOfLines={1}
-                  style={[styles.attributeText, { color: theme.muted }]}
+                  style={[styles.attributeText, { color: theme.foregroundSecondary }]}
                 >
                   {attr.title}
                 </Text>
-                <FilledIcon name="plus" size={14} tone="muted" />
+                <FilledIcon name="plus" size={13} tone="muted" />
               </Pressable>
             );
           })}
@@ -421,20 +409,18 @@ export function TransactionExtrasSection({
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 24,
+    borderRadius: 16,
     borderCurve: "continuous",
-    borderWidth: 1,
-    overflow: "hidden",
   },
   notesRow: {
     flexDirection: "row",
     alignItems: "flex-start",
-    paddingHorizontal: 16,
+    paddingHorizontal: 14,
     paddingVertical: 10,
-    gap: 10,
+    gap: 12,
   },
   notesIconSlot: {
-    paddingTop: 10,
+    paddingTop: 3,
   },
   notesInput: {
     flex: 1,
@@ -442,13 +428,13 @@ const styles = StyleSheet.create({
     minHeight: 42,
     maxHeight: 110,
     paddingVertical: 8,
-    fontFamily: "Huninn_400Regular",
-    fontSize: 16,
-    lineHeight: 22,
+    fontFamily: "Geist_400Regular",
+    fontSize: 14.5,
+    lineHeight: 20,
   },
   divider: {
     height: StyleSheet.hairlineWidth,
-    marginHorizontal: 14,
+    marginStart: 58,
   },
   receiptActionRow: {
     minHeight: 54,
@@ -456,15 +442,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     flexDirection: "row",
     alignItems: "center",
-    gap: 11,
-  },
-  receiptBadge: {
-    width: 32,
-    height: 32,
-    borderRadius: 11,
-    borderCurve: "continuous",
-    alignItems: "center",
-    justifyContent: "center",
+    gap: 12,
   },
   receiptPreviewWrap: {
     padding: 12,
@@ -472,7 +450,7 @@ const styles = StyleSheet.create({
   },
   receiptPreviewBox: {
     height: 180,
-    borderRadius: 16,
+    borderRadius: 12,
     borderCurve: "continuous",
     borderWidth: 1,
     overflow: "hidden",
@@ -496,31 +474,30 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   attributeChip: {
-    minHeight: 44,
+    minHeight: 38,
     maxWidth: "100%",
-    paddingHorizontal: 13,
-    paddingVertical: 8,
-    borderRadius: 21,
-    borderCurve: "continuous",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+    borderStyle: "dashed",
     borderWidth: 1,
     flexDirection: "row",
     alignItems: "center",
     gap: 7,
   },
   selectedAttributeChip: {
-    minHeight: 42,
+    minHeight: 38,
     maxWidth: "100%",
-    borderRadius: 21,
-    borderCurve: "continuous",
-    borderWidth: 1.5,
+    borderRadius: 999,
+    borderWidth: 1,
     flexDirection: "row",
     alignItems: "center",
     paddingEnd: 8,
   },
   selectedChipBody: {
     flexShrink: 1,
-    minHeight: 40,
-    paddingStart: 7,
+    minHeight: 36,
+    paddingStart: 6,
     paddingEnd: 6,
     flexDirection: "row",
     alignItems: "center",
@@ -534,7 +511,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   attributeText: {
-    fontFamily: "Huninn_400Regular",
+    fontFamily: "Geist_500Medium",
     fontSize: 13.5,
     lineHeight: 18,
     flexShrink: 1,

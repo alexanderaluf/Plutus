@@ -11,6 +11,7 @@ import Animated, {
   LinearTransition,
   ReduceMotion,
 } from "react-native-reanimated";
+import { HeaderDots } from "@/shared/ui/clerk/backgrounds";
 import {
   CollapsingHeader,
   CollapsingHeaderSpacer,
@@ -45,6 +46,7 @@ export function TabPage({
 
   return (
     <View style={{ flex: 1 }}>
+      <HeaderDots />
       <NativeAnimated.ScrollView
         className="flex-1"
         contentContainerClassName="gap-7 px-5"

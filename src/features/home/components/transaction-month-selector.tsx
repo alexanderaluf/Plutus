@@ -1,19 +1,13 @@
-import { BlurView } from "expo-blur";
 import type { RefObject } from "react";
-import {
-  Platform,
-  Pressable,
-  StyleSheet,
-  View,
-  type ViewInstance,
-} from "react-native";
+import { StyleSheet, View, type ViewInstance } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { formatAppDate } from "@/data/model/onboarding";
 import type { AppDateFormat } from "@/data/model/backup-document";
 import { Text } from "@/shared/ui/app-text";
-import { FilledIcon } from "@/shared/ui/filled-icon";
-import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
+import { IconKey } from "@/shared/ui/clerk/controls";
+import { useAppThemeColors } from "@/shared/theme/app-theme";
+import { elevation } from "@/shared/theme/elevation";
 
 type Props = {
   start: Date;
@@ -22,10 +16,7 @@ type Props = {
   dateFormat: AppDateFormat;
   onPrevious: () => void;
   onNext: () => void;
-  /**
-   * The content this picker floats over. Android can only blur a
-   * `BlurTargetView` that is not an ancestor of the picker; iOS needs none.
-   */
+  /** Set when the picker floats over scrolling content: it gets a shadow. */
   blurTarget?: RefObject<ViewInstance | null>;
 };
 
@@ -59,40 +50,15 @@ export function TransactionMonthSelector({
     <View
       style={[
         styles.container,
-        {
-          backgroundColor: colorWithAlpha(colors.surface, 0.78),
-          borderColor: colors.border,
-        },
+        { backgroundColor: colors.surface },
+        elevation(blurTarget ? "pinned" : "raised", colors.isDark),
       ]}
     >
-      {/* Same frosted glass as the bottom navigation. */}
-      {Platform.OS === "ios" || blurTarget ? (
-        <BlurView
-          blurMethod={
-            Platform.OS === "android" ? "dimezisBlurViewSdk31Plus" : undefined
-          }
-          blurReductionFactor={3}
-          blurTarget={blurTarget}
-          intensity={36}
-          pointerEvents="none"
-          style={StyleSheet.absoluteFill}
-          tint={colors.isDark ? "dark" : "light"}
-        />
-      ) : null}
-      <Pressable
-        accessibilityRole="button"
+      <IconKey
         accessibilityLabel={t("home.monthSelector.previousMonth")}
+        icon="chevron-left"
         onPress={onPrevious}
-        style={({ pressed }) => [
-          styles.arrow,
-          {
-            backgroundColor: colors.surfaceSecondary,
-            opacity: pressed ? 0.6 : 1,
-          },
-        ]}
-      >
-        <FilledIcon name="arrow-left" size={20} />
-      </Pressable>
+      />
       <View
         style={styles.label}
         accessible
@@ -100,38 +66,21 @@ export function TransactionMonthSelector({
         accessibilityLiveRegion="polite"
       >
         <Text
-          className="font-manrope-semibold text-sm text-foreground"
+          className="font-manrope-semibold text-[14.5px] leading-[19px] text-foreground"
           style={styles.center}
         >
           {label}
         </Text>
-        <Text
-          className="mt-0.5 font-sans text-[10px] text-muted"
-          style={styles.center}
-        >
+        <Text tone="secondary" variant="monoSm" style={styles.center}>
           {range}
         </Text>
       </View>
-      <Pressable
-        accessibilityRole="button"
+      <IconKey
         accessibilityLabel={t("home.monthSelector.nextMonth")}
-        accessibilityState={{ disabled: isCurrent }}
         disabled={isCurrent}
+        icon="chevron-right"
         onPress={onNext}
-        style={({ pressed }) => [
-          styles.arrow,
-          {
-            backgroundColor: colors.surfaceSecondary,
-            opacity: isCurrent ? 0.3 : pressed ? 0.6 : 1,
-          },
-        ]}
-      >
-        <FilledIcon
-          name="arrow-left"
-          size={20}
-          style={{ transform: [{ rotate: "180deg" }] }}
-        />
-      </Pressable>
+      />
     </View>
   );
 }
@@ -140,20 +89,11 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
     alignItems: "center",
-    borderWidth: 1,
-    borderRadius: 999,
+    borderRadius: 14,
+    borderCurve: "continuous",
     marginTop: 8,
-    overflow: "hidden",
-    paddingHorizontal: 5,
-    paddingVertical: 5,
+    padding: 6,
   },
-  arrow: {
-    height: 44,
-    width: 44,
-    borderRadius: 999,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  label: { flex: 1, paddingVertical: 4 },
+  label: { flex: 1, paddingVertical: 2 },
   center: { textAlign: "center" },
 });

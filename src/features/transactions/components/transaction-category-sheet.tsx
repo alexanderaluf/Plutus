@@ -4,15 +4,15 @@ import {
 } from "@/shared/ui/app-bottom-sheet";
 
 import { useEffect, useRef, useState } from "react";
-import { Platform, Pressable, View } from "react-native";
+import { Platform, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { colorForeground } from "@/shared/icons/colors";
-import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
-import { Text } from "@/shared/ui/app-text";
 import { AppBottomSheetPortal } from "@/shared/ui/app-bottom-sheet-portal";
 import { useBottomSheetInitialPositionFix } from "@/shared/ui/use-bottom-sheet-initial-position-fix";
+import { ListRow } from "@/shared/ui/clerk/controls";
+import { SheetGroup, SheetHeader } from "@/shared/ui/clerk/sheet";
+import { Hairline, RecordTile, SectionLabel } from "@/shared/ui/clerk/surfaces";
 import { RecordIcon } from "@/shared/ui/record-icon";
 
 import type { TransactionOption } from "./transaction-selection-section";
@@ -31,46 +31,25 @@ function CategoryRow({
   subtitle?: string;
   onPress: () => void;
 }) {
-  const theme = useAppThemeColors();
   return (
-    <Pressable
-      accessibilityRole={multiple ? "checkbox" : "radio"}
-      accessibilityState={{ checked: selected }}
+    <ListRow
       accessibilityLabel={option.name}
+      accessibilityRole={multiple ? "checkbox" : "radio"}
+      leading={
+        <RecordTile color={option.color} size={36}>
+          <RecordIcon
+            color={option.color}
+            name={option.icon}
+            pathData={option.iconPath}
+            size={17}
+          />
+        </RecordTile>
+      }
       onPress={onPress}
-      className="min-h-16 flex-row items-center gap-4 rounded-2xl px-2 py-2"
-      style={({ pressed }) => ({
-        backgroundColor: selected
-          ? colorWithAlpha(option.color, theme.isDark ? 0.24 : 0.16)
-          : "transparent",
-        opacity: pressed ? 0.68 : 1,
-        borderCurve: "continuous",
-      })}
-    >
-      <View
-        className="size-12 items-center justify-center rounded-full"
-        style={{
-          backgroundColor: selected
-            ? option.color
-            : colorWithAlpha(option.color, 0.18),
-        }}
-      >
-        <RecordIcon
-          color={selected ? colorForeground(option.color) : option.color}
-          name={option.icon}
-          pathData={option.iconPath}
-          size={25}
-        />
-      </View>
-      <View className="flex-1 gap-0.5">
-        <Text className="font-manrope-semibold text-base text-foreground">
-          {option.name}
-        </Text>
-        {subtitle ? (
-          <Text className="font-sans text-sm text-muted">{subtitle}</Text>
-        ) : null}
-      </View>
-    </Pressable>
+      selected={selected}
+      subtitle={subtitle}
+      title={option.name}
+    />
   );
 }
 
@@ -159,48 +138,56 @@ export function TransactionCategorySheet({
           enableOverDrag={false}
           topInset={insets.top}
           contentContainerClassName="h-full px-0 pb-0 pt-2"
-          backgroundClassName="rounded-t-[28px] bg-surface"
-          handleIndicatorClassName="w-10 bg-muted/40"
+          backgroundClassName="rounded-t-[22px] bg-overlay"
+          handleIndicatorClassName="h-1 w-9 bg-muted/40"
         >
           <View onLayout={openAfterLayout} className="flex-1">
-            <View className="border-b border-border px-5 pb-4">
-              <BottomSheet.Title>
-                {t("transactions.categorySheet.title", {
+            <View className="border-b border-border px-5 pb-3.5 pt-1">
+              <SheetHeader
+                title={t("transactions.categorySheet.title", {
                   name: parent.name,
                 })}
-              </BottomSheet.Title>
+              />
             </View>
             <BottomSheetScrollView
               showsVerticalScrollIndicator={false}
               contentContainerStyle={{
-                paddingHorizontal: 20,
-                paddingTop: 8,
+                paddingHorizontal: 16,
+                paddingTop: 14,
                 // Keeps the last row clear of the Android navigation buttons.
                 paddingBottom: Math.max(insets.bottom, 16) + 12,
               }}
             >
-              <CategoryRow
-                option={parent}
-                multiple={multiple}
-                selected={isChosen(parent.id)}
-                subtitle={t("transactions.categorySheet.parentOption")}
-                onPress={() => select(parent.id)}
-              />
-              {options.length ? (
-                <Text className="px-1 pb-1 pt-4 font-manrope-semibold text-xs uppercase tracking-wider text-muted">
-                  {t("transactions.categorySheet.subcategories")}
-                </Text>
-              ) : null}
-              {options.map((child) => (
+              <SheetGroup>
                 <CategoryRow
-                  key={child.id}
-                  option={child}
+                  option={parent}
                   multiple={multiple}
-                  selected={isChosen(child.id)}
-                  subtitle={child.description}
-                  onPress={() => select(child.id)}
+                  selected={isChosen(parent.id)}
+                  subtitle={t("transactions.categorySheet.parentOption")}
+                  onPress={() => select(parent.id)}
                 />
-              ))}
+              </SheetGroup>
+              {options.length ? (
+                <View className="gap-2 pt-4">
+                  <SectionLabel>
+                    {t("transactions.categorySheet.subcategories")}
+                  </SectionLabel>
+                  <SheetGroup>
+                    {options.map((child, index) => (
+                      <View key={child.id}>
+                        {index > 0 ? <Hairline inset={62} /> : null}
+                        <CategoryRow
+                          option={child}
+                          multiple={multiple}
+                          selected={isChosen(child.id)}
+                          subtitle={child.description}
+                          onPress={() => select(child.id)}
+                        />
+                      </View>
+                    ))}
+                  </SheetGroup>
+                </View>
+              ) : null}
             </BottomSheetScrollView>
           </View>
         </BottomSheet.Content>

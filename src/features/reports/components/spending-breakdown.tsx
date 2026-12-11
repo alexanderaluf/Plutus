@@ -6,14 +6,22 @@ import {
   type ConsumptionCategory,
   type ConsumptionFlow,
 } from "@/data/selectors/consumption-report-selectors";
-import { colorForeground } from "@/shared/icons/colors";
 import { useAppDate } from "@/shared/lib/use-app-date";
 import {
   useAmountVisibility,
   useCurrencyFormat,
 } from "@/shared/lib/use-currency-format";
-import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
+import { useAppThemeColors } from "@/shared/theme/app-theme";
 import { Text } from "@/shared/ui/app-text";
+import { TopGlow } from "@/shared/ui/clerk/backgrounds";
+import { IconKey } from "@/shared/ui/clerk/controls";
+import {
+  ClerkShellCard,
+  Hairline,
+  Keycap,
+  RecordTile,
+  TrayCard,
+} from "@/shared/ui/clerk/surfaces";
 import { FilledIcon } from "@/shared/ui/filled-icon";
 import { RecordIcon } from "@/shared/ui/record-icon";
 import { Link } from "expo-router";
@@ -29,7 +37,6 @@ import Animated, {
 } from "react-native-reanimated";
 import { ExpensePieChart } from "./expense-pie-chart";
 import {
-  CONTINUOUS,
   ReportEmptyState,
   ReportPill,
   ShareBar,
@@ -54,17 +61,14 @@ function SliceBadge({
   icon: SliceIcon | undefined;
 }) {
   return (
-    <View
-      className="size-11 shrink-0 items-center justify-center rounded-2xl"
-      style={{ backgroundColor: slice.color, borderCurve: "continuous" }}
-    >
+    <RecordTile color={slice.color}>
       <RecordIcon
-        color={colorForeground(slice.color)}
+        color={slice.color}
         name={icon?.icon ?? "help"}
         pathData={icon?.iconPath}
-        size={21}
+        size={19}
       />
-    </View>
+    </RecordTile>
   );
 }
 
@@ -75,7 +79,6 @@ function SliceBadge({
  */
 export function SpendingBreakdown({ flow }: { flow: ConsumptionFlow }) {
   const { t, i18n } = useTranslation();
-  const theme = useAppThemeColors();
   const { document } = useLocalData();
   const { formatCurrency, amountsHidden } = useCurrencyFormat();
   const { toggle: toggleAmounts } = useAmountVisibility();
@@ -98,56 +101,46 @@ export function SpendingBreakdown({ flow }: { flow: ConsumptionFlow }) {
 
   return (
     <Animated.View layout={PANEL_LAYOUT} collapsable={false} className="gap-3">
-      <View className="gap-3">
-        <View className="flex-row items-center gap-2.5">
-          <View
-            className="size-9 shrink-0 items-center justify-center rounded-xl"
-            style={{
-              backgroundColor: colorWithAlpha(theme.accent, 0.14),
-              borderCurve: "continuous",
-            }}
-          >
-            <FilledIcon name="chart-donut-variant" size={18} tone="accent" />
-          </View>
+      <ClerkShellCard
+        background={<TopGlow />}
+        innerClassName="gap-4 p-4"
+        prismatic
+      >
+        <View className="flex-row items-center gap-3">
+          <Keycap icon="chart-donut-variant" />
           <Text
             accessibilityRole="header"
             numberOfLines={1}
-            className="min-w-0 flex-1 font-manrope-semibold text-[15px] leading-[20px] text-foreground"
+            className="min-w-0 flex-1"
+            variant="cardTitle"
           >
             {t("reports.donut.title")}
           </Text>
           <ReportPill label={flow.currencyCode} />
-          <Pressable
-            onPress={() => void toggleAmounts()}
-            hitSlop={6}
-            accessibilityRole="button"
+          <IconKey
             accessibilityLabel={t(
               amountsHidden
                 ? "home.overview.showAmounts"
                 : "home.overview.hideAmounts",
             )}
-            className="size-9 items-center justify-center rounded-full border border-border/80 bg-surface"
-            style={({ pressed }) => ({ opacity: pressed ? 0.68 : 1 })}
-          >
-            <FilledIcon
-              name={amountsHidden ? "eye-off" : "eye"}
-              size={17}
-              tone="muted"
-            />
-          </Pressable>
+            icon={amountsHidden ? "eye-off" : "eye"}
+            iconSize={17}
+            onPress={() => void toggleAmounts()}
+            size={36}
+          />
         </View>
-        <View className="gap-2">
+        <View className="gap-2.5">
           <Text
             adjustsFontSizeToFit
             minimumFontScale={0.62}
             numberOfLines={1}
             selectable={!amountsHidden}
-            className="font-manrope-bold text-[38px] leading-[44px] tracking-[-0.6px] text-foreground"
+            className="font-manrope-bold text-[34px] leading-[40px] tracking-[-1.1px] text-foreground"
             style={TABULAR}
           >
             {money(flow.expense)}
           </Text>
-          <View className="flex-row flex-wrap gap-2">
+          <View className="flex-row flex-wrap gap-1.5">
             <ReportPill
               label={t("reports.overview.expenseCount", {
                 count: flow.expenseCount,
@@ -160,9 +153,12 @@ export function SpendingBreakdown({ flow }: { flow: ConsumptionFlow }) {
             />
           </View>
         </View>
-      </View>
-
-      <ExpensePieChart flow={flow} selectedId={selectedId} onToggle={toggle} />
+        <ExpensePieChart
+          flow={flow}
+          selectedId={selectedId}
+          onToggle={toggle}
+        />
+      </ClerkShellCard>
 
       {/* The page already staggers this section in; only later swaps animate. */}
       <LayoutAnimationConfig skipEntering>
@@ -192,38 +188,34 @@ export function SpendingBreakdown({ flow }: { flow: ConsumptionFlow }) {
             layout={PANEL_LAYOUT}
             className="gap-3"
           >
-            <Text className="text-center font-sans text-[12px] leading-[16px] text-muted">
-              {t("reports.overview.tapHint")}
-            </Text>
-            <View
-              className="overflow-hidden rounded-[24px] border border-border bg-surface"
-              style={CONTINUOUS}
+            <TrayCard
+              footer={
+                <Text
+                  style={{ fontSize: 12.5 }}
+                  tone="secondary"
+                  variant="caption"
+                >
+                  {t("reports.overview.tapHint")}
+                </Text>
+              }
+              title={t("home.sectionSelector.categories")}
             >
               {flow.slices.map((slice, index) => (
                 <View key={slice.id}>
-                  {index > 0 ? (
-                    <View
-                      style={{
-                        height: StyleSheet.hairlineWidth,
-                        backgroundColor: theme.border,
-                        marginStart: 72,
-                        marginEnd: 16,
-                      }}
-                    />
-                  ) : null}
+                  {index > 0 ? <Hairline inset={66} /> : null}
                   <Pressable
                     onPress={() => toggle(slice.id)}
                     accessibilityRole="button"
                     accessibilityLabel={`${slice.label}, ${money(slice.amount)}, ${percent(slice.share)}`}
                     accessibilityHint={t("reports.overview.sliceHint")}
-                    className="flex-row items-center gap-3 px-4 py-3.5"
+                    className="flex-row items-center gap-3 px-3.5 py-3"
                     style={({ pressed }) => ({ opacity: pressed ? 0.68 : 1 })}
                   >
                     <SliceBadge slice={slice} icon={icons.get(slice.id)} />
                     <View className="min-w-0 flex-1 gap-2">
                       <Text
                         numberOfLines={1}
-                        className="font-manrope-bold text-[15px] leading-[20px] text-foreground"
+                        className="font-manrope-semibold text-[15px] leading-[20px] text-foreground"
                       >
                         {slice.label}
                       </Text>
@@ -234,24 +226,23 @@ export function SpendingBreakdown({ flow }: { flow: ConsumptionFlow }) {
                         adjustsFontSizeToFit
                         minimumFontScale={0.78}
                         numberOfLines={1}
-                        className="text-right font-manrope-bold text-[15px] leading-[20px] text-foreground"
+                        className="text-right font-manrope-semibold text-[15px] leading-[20px] text-foreground"
                         style={TABULAR}
                       >
                         {money(slice.amount)}
                       </Text>
                       <Text
                         numberOfLines={1}
-                        className="text-right font-sans text-[12px] leading-[16px] text-muted"
+                        className="text-right font-sans text-[12.5px] leading-[17px] text-foreground-secondary"
                         style={TABULAR}
                       >
                         {percent(slice.share)}
                       </Text>
                     </View>
-                    <FilledIcon name="chevron-right" size={18} tone="muted" />
                   </Pressable>
                 </View>
               ))}
-            </View>
+            </TrayCard>
           </Animated.View>
         )}
       </LayoutAnimationConfig>
@@ -289,11 +280,8 @@ function CategoryDetails({
   const remaining = details.entries.length - latest.length;
 
   return (
-    <View
-      className="overflow-hidden rounded-[24px] border border-border bg-surface"
-      style={CONTINUOUS}
-      accessibilityLiveRegion="polite"
-    >
+    <View accessibilityLiveRegion="polite">
+      <ClerkShellCard innerClassName="">
       <View className="gap-3 p-4">
         <View className="flex-row items-center gap-3">
           <SliceBadge slice={slice} icon={icon} />
@@ -301,27 +289,24 @@ function CategoryDetails({
             <Text
               accessibilityRole="header"
               numberOfLines={1}
-              className="font-manrope-bold text-[15px] leading-[20px] text-foreground"
+              className="font-manrope-semibold text-[15px] leading-[20px] text-foreground"
             >
               {slice.label}
             </Text>
             <Text
               numberOfLines={1}
-              className="font-sans text-[12px] leading-[16px] text-muted"
+              className="font-sans text-[12.5px] leading-[17px] text-foreground-secondary"
             >
               {t("reports.overview.shareOfSpending", { percent: share })}
             </Text>
           </View>
-          <Pressable
-            onPress={onClose}
-            hitSlop={6}
-            accessibilityRole="button"
+          <IconKey
             accessibilityLabel={t("reports.overview.closeDetails")}
-            className="size-9 shrink-0 items-center justify-center rounded-full border border-border/80 bg-surface-secondary/75"
-            style={({ pressed }) => ({ opacity: pressed ? 0.68 : 1 })}
-          >
-            <FilledIcon name="close" size={17} tone="muted" />
-          </Pressable>
+            icon="close"
+            iconSize={16}
+            onPress={onClose}
+            size={36}
+          />
         </View>
         <View className="flex-row flex-wrap items-end justify-between gap-2">
           <Text
@@ -329,7 +314,7 @@ function CategoryDetails({
             minimumFontScale={0.7}
             numberOfLines={1}
             selectable
-            className="min-w-0 shrink font-manrope-bold text-[26px] leading-[32px] tracking-[-0.4px] text-foreground"
+            className="min-w-0 shrink font-manrope-bold text-[26px] leading-[32px] tracking-[-0.8px] text-foreground"
             style={TABULAR}
           >
             {formatCurrency(slice.amount, flow.currencyCode)}
@@ -342,8 +327,8 @@ function CategoryDetails({
         </View>
       </View>
 
-      <View className="border-t border-border/70 px-4 pb-1 pt-3">
-        <Text className="font-manrope-semibold text-[11px] leading-[15px] tracking-[0.4px] text-muted">
+      <View className="border-t border-border px-4 pb-1 pt-3">
+        <Text tone="secondary" variant="overline">
           {t("reports.overview.latestExpenses")}
         </Text>
         {latest.map((entry, index) => (
@@ -359,13 +344,13 @@ function CategoryDetails({
             <View className="min-w-0 flex-1 gap-0.5">
               <Text
                 numberOfLines={1}
-                className="font-manrope-semibold text-[14px] leading-[19px] text-foreground"
+                className="font-manrope-medium text-[14px] leading-[19px] text-foreground"
               >
                 {entry.name}
               </Text>
               <Text
                 numberOfLines={1}
-                className="font-sans text-[12px] leading-[16px] text-muted"
+                className="font-sans text-[12.5px] leading-[17px] text-foreground-secondary"
               >
                 {formatDayMonth(entry.date)} · {entry.account}
               </Text>
@@ -375,7 +360,7 @@ function CategoryDetails({
               minimumFontScale={0.78}
               numberOfLines={1}
               selectable
-              className="max-w-[42%] shrink-0 text-right font-manrope-bold text-[14px] leading-[19px] text-foreground"
+              className="max-w-[42%] shrink-0 text-right font-manrope-semibold text-[14px] leading-[19px] text-foreground"
               style={TABULAR}
             >
               {formatCurrency(entry.amount, flow.currencyCode)}
@@ -383,15 +368,15 @@ function CategoryDetails({
           </View>
         ))}
         {remaining > 0 ? (
-          <Text className="pb-3 font-sans text-[12px] leading-[16px] text-muted">
+          <Text className="pb-3 font-sans text-[12.5px] leading-[17px] text-foreground-secondary">
             {t("reports.overview.moreTransactions", { count: remaining })}
           </Text>
         ) : null}
       </View>
 
       {links.length > 1 ? (
-        <View className="border-t border-border/70 px-4 pt-3">
-          <Text className="font-manrope-semibold text-[11px] leading-[15px] tracking-[0.4px] text-muted">
+        <View className="border-t border-border px-4 pt-3">
+          <Text tone="secondary" variant="overline">
             {t("reports.overview.includedCategories")}
           </Text>
         </View>
@@ -408,22 +393,23 @@ function CategoryDetails({
               category: category.label,
             })}
             className={`min-h-12 flex-row items-center justify-between gap-3 px-4 py-3 ${
-              links.length === 1 || index > 0 ? "border-t border-border/70" : ""
+              links.length === 1 || index > 0 ? "border-t border-border" : ""
             }`}
             style={({ pressed }) => ({ opacity: pressed ? 0.68 : 1 })}
           >
             <Text
               numberOfLines={1}
-              className="min-w-0 flex-1 font-manrope-semibold text-[14px] leading-[19px] text-accent"
+              className="min-w-0 flex-1 font-manrope-medium text-[14px] leading-[19px] text-foreground"
             >
               {links.length === 1
                 ? t("reports.overview.viewCategory")
                 : category.label}
             </Text>
-            <FilledIcon name="chevron-right" size={18} tone="accent" />
+            <FilledIcon name="chevron-right" size={16} tone="muted" />
           </Pressable>
         </Link>
       ))}
+      </ClerkShellCard>
     </View>
   );
 }

@@ -1,4 +1,3 @@
-import { Button } from "heroui-native";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
@@ -13,9 +12,10 @@ import {
 import { useAppDate } from "@/shared/lib/use-app-date";
 import { useCurrencyFormat } from "@/shared/lib/use-currency-format";
 import { useAppThemeColors } from "@/shared/theme/app-theme";
+import { ClerkEmptyState, IconKey } from "@/shared/ui/clerk/controls";
+import { ClerkShellCard } from "@/shared/ui/clerk/surfaces";
 import { Text } from "@/shared/ui/app-text";
-import { FilledIcon } from "@/shared/ui/filled-icon";
-import { CONTINUOUS, TABULAR } from "@/shared/ui/form-ui";
+import { TABULAR } from "@/shared/ui/form-ui";
 import { RecurringRow, RecurringSection } from "./recurring-card";
 
 const CELL = "14.2857%";
@@ -41,7 +41,7 @@ function DayTotals({ events }: { events: RecurringEvent[] }) {
       {lines.map((line, index) => (
         <Text
           key={index}
-          className="font-manrope-bold text-sm"
+          className="font-manrope-semibold text-sm"
           style={{ ...TABULAR, color: line.color, writingDirection: "ltr" }}
         >
           {formatSignedCurrency(line.amount, line.currencyCode)}
@@ -124,15 +124,13 @@ export function RecurringCalendar({
           : { label: t("recurring.pending"), tone: "muted" as const };
   return (
     <>
-      <View
-        className="gap-1 rounded-[28px] border border-border bg-surface px-2 pb-3 pt-2"
-        style={CONTINUOUS}
-      >
-        <View className="flex-row items-center gap-1 ps-3">
+      <ClerkShellCard innerClassName="gap-1 px-2 pb-2 pt-2.5">
+        <View className="flex-row items-center gap-2 ps-2 pe-1">
           <Text
             accessibilityRole="header"
             numberOfLines={1}
-            className="flex-1 font-manrope-bold text-xl text-foreground"
+            className="flex-1"
+            variant="heading"
           >
             {month.toLocaleDateString(i18n.resolvedLanguage, {
               month: "long",
@@ -147,40 +145,28 @@ export function RecurringCalendar({
                 setDay(todayKey);
               }}
               hitSlop={6}
-              className="rounded-full px-3 py-1.5"
-              style={{ backgroundColor: c.surfaceSecondary }}
+              className="clerk-key h-9 justify-center px-3"
             >
-              <Text className="font-manrope-semibold text-[13px] text-accent">
-                {t("recurring.today")}
-              </Text>
+              <Text variant="chip">{t("recurring.today")}</Text>
             </Pressable>
           )}
-          <Button
-            isIconOnly
-            variant="ghost"
+          <IconKey
             accessibilityLabel={t("recurring.previousMonth")}
+            icon="chevron-left"
             onPress={() => shift(-1)}
-          >
-            <FilledIcon
-              name="chevron-right"
-              style={{ transform: [{ rotate: "180deg" }] }}
-              tone="accent"
-              size={26}
-            />
-          </Button>
-          <Button
-            isIconOnly
-            variant="ghost"
+            size={36}
+          />
+          <IconKey
             accessibilityLabel={t("recurring.nextMonth")}
+            icon="chevron-right"
             onPress={() => shift(1)}
-          >
-            <FilledIcon name="chevron-right" tone="accent" size={26} />
-          </Button>
+            size={36}
+          />
         </View>
         <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
           {Array.from({ length: 7 }, (_, i) => (
             <View key={i} style={{ width: CELL, paddingVertical: 8 }}>
-              <Text className="text-center font-manrope-semibold text-xs text-muted">
+              <Text className="text-center font-mono text-[11px] text-foreground-secondary">
                 {new Date(2026, 8, 6 + ((i + weekStartDay) % 7)).toLocaleDateString(
                   i18n.resolvedLanguage,
                   { weekday: "narrow" },
@@ -216,20 +202,20 @@ export function RecurringCalendar({
                   style={{
                     width: 36,
                     height: 36,
-                    borderRadius: 18,
+                    borderRadius: 10,
                     alignItems: "center",
                     justifyContent: "center",
-                    backgroundColor: selected ? c.accent : "transparent",
+                    backgroundColor: selected ? c.primary : "transparent",
                     borderWidth: today && !selected ? 1.5 : 0,
                     borderColor: c.accent,
                   }}
                 >
                   <Text
-                    className="font-manrope-semibold text-[15px]"
+                    className="font-manrope-medium text-[14px]"
                     style={{
                       ...TABULAR,
                       color: selected
-                        ? c.accentForeground
+                        ? "#ffffff"
                         : today
                           ? c.accent
                           : c.foreground,
@@ -255,7 +241,7 @@ export function RecurringCalendar({
             );
           })}
         </View>
-      </View>
+      </ClerkShellCard>
       <RecurringSection
         title={`${selectedDate.toLocaleDateString(i18n.resolvedLanguage, { weekday: "long" })}, ${formatDayMonth(selectedDate)}`}
         action={<DayTotals events={selectedEvents} />}
@@ -287,15 +273,7 @@ export function RecurringCalendar({
             );
           })
         ) : (
-          <View
-            className="items-center gap-2 rounded-[24px] border border-dashed border-border px-4 py-7"
-            style={CONTINUOUS}
-          >
-            <FilledIcon name="event-repeat" size={28} tone="muted" />
-            <Text className="text-center text-[15px] text-muted">
-              {t("recurring.noDay")}
-            </Text>
-          </View>
+          <ClerkEmptyState description={t("recurring.noDay")} icon="event-repeat" />
         )}
       </RecurringSection>
     </>

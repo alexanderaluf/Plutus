@@ -3,10 +3,13 @@ import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import type { selectRecurringSummary } from "@/data/selectors/recurring-selectors";
 import { useCurrencyFormat } from "@/shared/lib/use-currency-format";
-import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
+import { useAppThemeColors } from "@/shared/theme/app-theme";
 import { Text } from "@/shared/ui/app-text";
+import { elevation } from "@/shared/theme/elevation";
+import { TopGlow } from "@/shared/ui/clerk/backgrounds";
+import { ClerkShellCard, InsetTile, Keycap } from "@/shared/ui/clerk/surfaces";
 import { FilledIcon, type FilledIconName } from "@/shared/ui/filled-icon";
-import { CONTINUOUS, FormDivider, TABULAR } from "@/shared/ui/form-ui";
+import { TABULAR } from "@/shared/ui/form-ui";
 
 type Summary = ReturnType<typeof selectRecurringSummary>;
 type Money = { amount: number; currencyCode: string };
@@ -60,8 +63,12 @@ function UnitToggle({
   return (
     <View
       accessibilityRole="tablist"
-      className="flex-row rounded-full p-1"
-      style={{ backgroundColor: c.surfaceSecondary }}
+      className="flex-row rounded-[9px] p-[3px]"
+      style={{
+        backgroundColor: c.isDark ? "#17171c" : "#eeeef1",
+        borderColor: c.border,
+        borderWidth: 1,
+      }}
     >
       {options.map(([option, label]) => {
         const selected = option === value;
@@ -72,12 +79,21 @@ function UnitToggle({
             accessibilityState={{ selected }}
             onPress={() => onChange(option)}
             hitSlop={6}
-            className="rounded-full px-3 py-1.5"
-            style={{ backgroundColor: selected ? c.accent : "transparent" }}
+            className="rounded-md px-2.5 py-1"
+            style={[
+              {
+                backgroundColor: selected
+                  ? c.isDark
+                    ? "#2a2a33"
+                    : "#ffffff"
+                  : "transparent",
+              },
+              selected ? elevation("thumb", c.isDark) : undefined,
+            ]}
           >
             <Text
-              className="font-manrope-semibold text-xs"
-              style={{ color: selected ? c.accentForeground : c.muted }}
+              style={{ color: selected ? c.foreground : c.foregroundSecondary }}
+              variant="chip"
             >
               {label}
             </Text>
@@ -101,19 +117,12 @@ function Tile({
 }) {
   const c = useAppThemeColors();
   return (
-    <View
-      className="min-w-0 flex-1 gap-2 rounded-[18px] p-3"
-      style={{
-        ...CONTINUOUS,
-        backgroundColor: colorWithAlpha(color, c.isDark ? 0.14 : 0.09),
-      }}
-    >
+    <InsetTile className="gap-1 px-3 py-2.5">
       <View className="flex-row items-center gap-1.5">
-        <FilledIcon name={icon} size={16} color={color} />
+        <FilledIcon name={icon} size={14} color={color} />
         <Text
           numberOfLines={1}
-          className="shrink font-manrope-semibold text-[13px]"
-          style={{ color }}
+          className="shrink font-manrope-medium text-[12px] leading-[16px] text-foreground-secondary"
         >
           {label}
         </Text>
@@ -121,9 +130,9 @@ function Tile({
       <Amounts
         values={values}
         color={c.foreground}
-        className="font-manrope-bold text-[17px]"
+        className="font-manrope-semibold text-[16px] leading-[21px]"
       />
-    </View>
+    </InsetTile>
   );
 }
 
@@ -173,15 +182,52 @@ export function RecurringOverview({
         };
   const hasExpenses = summary.expense.length > 0;
   return (
-    <View
-      className="gap-4 rounded-[28px] border border-border bg-surface p-4"
-      style={CONTINUOUS}
+    <ClerkShellCard
+      background={<TopGlow />}
+      footer={
+        hasExpenses ? (
+          <View className="min-h-9 flex-row items-center gap-2.5">
+            <Keycap
+              icon={summary.dueCount > 0 ? "calendar" : "check"}
+              size={28}
+              tone={summary.dueCount > 0 ? undefined : c.success}
+            />
+            {summary.dueCount > 0 ? (
+              <>
+                <View className="min-w-0 flex-1">
+                  <Text variant="captionMedium">{t("recurring.dueMonth")}</Text>
+                  <Text
+                    style={{ fontSize: 12, lineHeight: 16 }}
+                    tone="secondary"
+                    variant="caption"
+                  >
+                    {t("recurring.paymentsLeft", { count: summary.dueCount })}
+                  </Text>
+                </View>
+                <Amounts
+                  values={summary.due}
+                  color={c.foreground}
+                  className="font-manrope-semibold text-[15px] leading-[20px]"
+                />
+              </>
+            ) : (
+              <Text className="flex-1" variant="captionMedium">
+                {t("recurring.allPaidMonth")}
+              </Text>
+            )}
+          </View>
+        ) : undefined
+      }
+      innerClassName="gap-4 p-4"
+      prismatic
     >
       <View className="gap-1">
         <View className="flex-row items-center gap-2">
           <Text
             numberOfLines={1}
-            className="flex-1 font-manrope-semibold text-[15px] text-muted"
+            className="flex-1"
+            tone="secondary"
+            variant="captionMedium"
           >
             {headline.label}
           </Text>
@@ -191,14 +237,14 @@ export function RecurringOverview({
           values={headline.values}
           signed={headline.signed}
           color={headline.color}
-          className="font-manrope-bold text-[34px] leading-[42px]"
+          className="font-manrope-bold text-[32px] leading-[39px] tracking-[-1px]"
         />
-        <Text className="text-[13px] text-muted">
+        <Text tone="secondary" variant="caption" style={{ fontSize: 12.5 }}>
           {t(unit === "month" ? "recurring.perMonth" : "recurring.perYear")}
         </Text>
       </View>
       {both && (
-        <View className="flex-row gap-2">
+        <View className="flex-row gap-2.5">
           <Tile
             label={t("recurring.income")}
             icon="trending-up"
@@ -213,52 +259,6 @@ export function RecurringOverview({
           />
         </View>
       )}
-      {hasExpenses && (
-        <>
-          <FormDivider />
-          {summary.dueCount > 0 ? (
-            <View className="flex-row items-center gap-3">
-              <View
-                className="size-9 items-center justify-center rounded-xl"
-                style={{
-                  ...CONTINUOUS,
-                  backgroundColor: colorWithAlpha(c.accent, 0.14),
-                }}
-              >
-                <FilledIcon name="calendar" size={18} tone="accent" />
-              </View>
-              <View className="min-w-0 flex-1 gap-0.5">
-                <Text className="font-manrope-semibold text-[15px] text-foreground">
-                  {t("recurring.dueMonth")}
-                </Text>
-                <Text className="text-[13px] text-muted">
-                  {t("recurring.paymentsLeft", { count: summary.dueCount })}
-                </Text>
-              </View>
-              <Amounts
-                values={summary.due}
-                color={c.foreground}
-                className="font-manrope-bold text-[17px]"
-              />
-            </View>
-          ) : (
-            <View className="flex-row items-center gap-3">
-              <View
-                className="size-9 items-center justify-center rounded-xl"
-                style={{
-                  ...CONTINUOUS,
-                  backgroundColor: colorWithAlpha(c.success, 0.14),
-                }}
-              >
-                <FilledIcon name="check" size={18} tone="success" />
-              </View>
-              <Text className="flex-1 font-manrope-semibold text-[15px] text-foreground">
-                {t("recurring.allPaidMonth")}
-              </Text>
-            </View>
-          )}
-        </>
-      )}
-    </View>
+    </ClerkShellCard>
   );
 }

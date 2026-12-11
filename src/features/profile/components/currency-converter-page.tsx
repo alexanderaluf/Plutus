@@ -1,13 +1,15 @@
 import { EdgeToEdgeScrollView } from "@/shared/ui/edge-to-edge-layout";
-import { Button, Input } from "heroui-native";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, View } from "react-native";
+import { Pressable, TextInput, View } from "react-native";
 
 import { useLocalData } from "@/data/local-data-provider";
 import { convertCurrency } from "@/data/model/exchange-rate";
 import { selectExchangeRates } from "@/data/selectors/exchange-rate-selectors";
 import { Text } from "@/shared/ui/app-text";
+import { useAppThemeColors } from "@/shared/theme/app-theme";
+import { IconKey } from "@/shared/ui/clerk/controls";
+import { Hairline, PageIntro, TrayCard } from "@/shared/ui/clerk/surfaces";
 import { FilledIcon } from "@/shared/ui/filled-icon";
 
 import {
@@ -42,39 +44,50 @@ function CurrencyPanel({
   onSelectCurrency: () => void;
 }) {
   const { i18n } = useTranslation();
+  const theme = useAppThemeColors();
 
   return (
-    <View className="min-w-0 flex-1 gap-3 rounded-[24px] bg-surface p-4">
-      <Text className="font-manrope-semibold text-xs text-muted">{label}</Text>
-      <Pressable
-        accessibilityLabel={accessibilityLabel}
-        accessibilityRole="button"
-        className="min-h-12 flex-row items-center justify-between rounded-2xl bg-surface-secondary px-3 py-2"
-        onPress={onSelectCurrency}
-        style={({ pressed }) => ({ opacity: pressed ? 0.72 : 1 })}
-      >
-        <View className="min-w-0 flex-1">
-          <Text className="font-manrope-bold text-base text-foreground">
-            {currency.code}
-          </Text>
-          <Text className="font-sans text-xs text-muted" numberOfLines={1}>
-            {getCurrencyDisplayName(
-              currency,
-              i18n.resolvedLanguage ?? i18n.language,
-            )}
-          </Text>
-        </View>
-        <FilledIcon name="chevron-right" size={20} tone="muted" />
-      </Pressable>
-      <Input
-        accessibilityLabel={label}
-        className="h-16 rounded-2xl bg-surface-secondary px-3 text-left font-manrope-bold text-xl"
-        containerClassName="w-full"
-        keyboardType="decimal-pad"
-        onChangeText={onChangeAmount}
-        placeholder={loading ? "…" : "0"}
-        value={amount}
-      />
+    <View className="gap-3 px-3.5 py-5">
+      <View className="flex-row items-center justify-between gap-3">
+        <Text tone="secondary" variant="overline">
+          {label}
+        </Text>
+        <Text
+          className="max-w-[65%]"
+          numberOfLines={1}
+          style={{ fontSize: 12.5 }}
+          tone="secondary"
+          variant="caption"
+        >
+          {getCurrencyDisplayName(
+            currency,
+            i18n.resolvedLanguage ?? i18n.language,
+          )}
+        </Text>
+      </View>
+      <View className="flex-row items-center gap-3">
+        <Pressable
+          accessibilityLabel={accessibilityLabel}
+          accessibilityRole="button"
+          className="clerk-key h-11 flex-row items-center gap-1.5 px-3"
+          onPress={onSelectCurrency}
+          style={({ pressed }) => ({ opacity: pressed ? 0.72 : 1 })}
+        >
+          <Text variant="mono">{currency.code}</Text>
+          <FilledIcon name="chevron-down" size={14} tone="muted" />
+        </Pressable>
+        <TextInput
+          accessibilityLabel={label}
+          className="min-w-0 flex-1 text-right font-manrope-bold text-[28px] text-foreground"
+          keyboardType="decimal-pad"
+          onChangeText={onChangeAmount}
+          placeholder={loading ? "…" : "0"}
+          placeholderTextColor={theme.fieldPlaceholder}
+          selectionColor={theme.accent}
+          style={{ fontVariant: ["tabular-nums"], letterSpacing: -0.8 }}
+          value={amount}
+        />
+      </View>
     </View>
   );
 }
@@ -185,30 +198,39 @@ export function CurrencyConverterPage() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View className="flex-row items-center justify-between gap-4">
-          <View className="min-w-0 flex-1 gap-1">
-            <Text className="font-manrope-bold text-xl text-foreground">
-              {t("converter.heading")}
-            </Text>
-            <Text className="font-sans text-sm leading-5 text-muted">
-              {t("converter.description")}
-            </Text>
-          </View>
-          <Button
-            isIconOnly
-            variant="secondary"
-            accessibilityLabel={t("converter.swap")}
-            onPress={() => {
-              setFromCode(toCode);
-              setToCode(fromCode);
-              setActiveSide((current) => (current === "from" ? "to" : "from"));
-            }}
-          >
-            <FilledIcon name="swap-horizontal" size={22} />
-          </Button>
-        </View>
+        <PageIntro
+          description={t("converter.description")}
+          title={t("converter.heading")}
+        />
 
-        <View className="flex-row items-stretch gap-3">
+        <TrayCard
+          footer={
+            (rate !== null && rateDate) || error ? (
+              <View className="gap-1">
+                {rate !== null && rateDate ? (
+                  <Text tone="secondary" variant="monoSm">
+                    {t("converter.rate", {
+                      from: fromCode,
+                      rate,
+                      to: toCode,
+                      date: rateDate,
+                    })}
+                  </Text>
+                ) : null}
+                {error ? (
+                  <Text
+                    accessibilityRole={isCached ? undefined : "alert"}
+                    style={{ fontSize: 12.5 }}
+                    tone={isCached ? "secondary" : "danger"}
+                    variant="caption"
+                  >
+                    {error}
+                  </Text>
+                ) : null}
+              </View>
+            ) : undefined
+          }
+        >
           <CurrencyPanel
             accessibilityLabel={t("converter.selectFrom")}
             amount={fromAmount}
@@ -221,6 +243,26 @@ export function CurrencyConverterPage() {
             }}
             onSelectCurrency={() => setSelectorSide("from")}
           />
+          <View className="z-10 -my-[19px] items-center">
+            <IconKey
+              accessibilityLabel={t("converter.swap")}
+              onPress={() => {
+                setFromCode(toCode);
+                setToCode(fromCode);
+                setActiveSide((current) =>
+                  current === "from" ? "to" : "from",
+                );
+              }}
+              size={38}
+            >
+              <FilledIcon
+                name="swap-horizontal"
+                size={17}
+                style={{ transform: [{ rotate: "90deg" }] }}
+              />
+            </IconKey>
+          </View>
+          <Hairline />
           <CurrencyPanel
             accessibilityLabel={t("converter.selectTo")}
             amount={toAmount}
@@ -233,28 +275,7 @@ export function CurrencyConverterPage() {
             }}
             onSelectCurrency={() => setSelectorSide("to")}
           />
-        </View>
-
-        {rate !== null && rateDate ? (
-          <Text className="text-center font-sans text-sm text-muted">
-            {t("converter.rate", {
-              from: fromCode,
-              rate,
-              to: toCode,
-              date: rateDate,
-            })}
-          </Text>
-        ) : null}
-        {error ? (
-          <Text
-            accessibilityRole={isCached ? undefined : "alert"}
-            className={`text-center font-sans text-sm ${
-              isCached ? "text-muted" : "text-danger"
-            }`}
-          >
-            {error}
-          </Text>
-        ) : null}
+        </TrayCard>
       </EdgeToEdgeScrollView>
 
       <CurrencySelectorSheet

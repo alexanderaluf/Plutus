@@ -1,5 +1,6 @@
-import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
+import { useAppThemeColors } from "@/shared/theme/app-theme";
 import { Text } from "@/shared/ui/app-text";
+import { Keycap } from "@/shared/ui/clerk/surfaces";
 import { FilledIcon } from "@/shared/ui/filled-icon";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
@@ -16,30 +17,17 @@ export function PeriodCompareRow({ onPress }: { onPress: () => void }) {
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      className="flex-row items-center gap-3.5 rounded-[24px] border border-border bg-surface p-4"
-      style={({ pressed }) => ({
-        opacity: pressed ? 0.68 : 1,
-        borderCurve: "continuous",
-      })}
+      className="clerk-card flex-row items-center gap-3 p-3.5"
+      style={({ pressed }) => ({ opacity: pressed ? 0.68 : 1 })}
     >
-      <View
-        className="size-11 shrink-0 items-center justify-center rounded-2xl"
-        style={{
-          backgroundColor: colorWithAlpha(theme.accent, 0.14),
-          borderCurve: "continuous",
-        }}
-      >
-        <FilledIcon name="query-stats" size={21} tone="accent" />
-      </View>
-      <View className="min-w-0 flex-1 gap-0.5">
-        <Text className="font-manrope-bold text-[15px] leading-[20px] text-foreground">
-          {t("reports.overview.compareTitle")}
-        </Text>
-        <Text className="font-sans text-[12px] leading-[17px] text-muted">
+      <Keycap icon="query-stats" tone={theme.accent} size={40} />
+      <View className="min-w-0 flex-1">
+        <Text variant="cardTitle">{t("reports.overview.compareTitle")}</Text>
+        <Text tone="secondary" variant="caption" style={{ fontSize: 12.5 }}>
           {t("reports.overview.compareDescription")}
         </Text>
       </View>
-      <FilledIcon name="chevron-right" size={18} tone="muted" />
+      <FilledIcon name="chevron-right" size={16} tone="muted" />
     </Pressable>
   );
 }

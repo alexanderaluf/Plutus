@@ -1,4 +1,4 @@
-import { Button } from "heroui-native";
+import { Button } from "@/shared/ui/clerk/button";
 import { BottomSheet } from "@/shared/ui/app-bottom-sheet";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -15,6 +15,7 @@ import {
   useLazySheetOpenState,
 } from "@/shared/lib/use-post-frame-ready";
 import { Text } from "@/shared/ui/app-text";
+import { SheetHeader } from "@/shared/ui/clerk/sheet";
 import { AppBottomSheetPortal } from "@/shared/ui/app-bottom-sheet-portal";
 import { useBottomSheetInitialPositionFix } from "@/shared/ui/use-bottom-sheet-initial-position-fix";
 
@@ -139,8 +140,8 @@ function MountedAccountCurrencyChangeSheet({
           containerStyle={initialPositionFix.containerStyle}
           onChange={initialPositionFix.onChange}
           topInset={insets.top}
-          backgroundClassName="rounded-t-[28px] bg-surface"
-          handleIndicatorClassName="w-10 bg-muted/40"
+          backgroundClassName="rounded-t-[22px] bg-overlay"
+          handleIndicatorClassName="h-1 w-9 bg-muted/40"
           contentContainerClassName="px-5 pt-2"
         >
           {request && (
@@ -149,16 +150,15 @@ function MountedAccountCurrencyChangeSheet({
               className="gap-4"
               style={{ paddingBottom: insets.bottom + 16 }}
             >
-              <BottomSheet.Title>
-                {t("accounts.currencyChange.title")}
-              </BottomSheet.Title>
-              <BottomSheet.Description>
-                {t("accounts.currencyChange.description", {
+              <SheetHeader
+                description={t("accounts.currencyChange.description", {
                   amount: request.amount,
                   from: request.from,
                   to: request.to,
                 })}
-              </BottomSheet.Description>
+                icon="currency-exchange"
+                title={t("accounts.currencyChange.title")}
+              />
               <Button
                 variant="secondary"
                 onPress={() =>
@@ -185,11 +185,11 @@ function MountedAccountCurrencyChangeSheet({
                 </Text>
               )}
               {snapshot && rate && converted !== null && (
-                <View className="gap-2 rounded-2xl bg-surface-secondary p-4">
-                  <Text className="font-manrope-bold text-lg text-foreground">
+                <View className="gap-2 rounded-2xl border border-border bg-surface p-4">
+                  <Text variant="stat">
                     {converted} {request.to}
                   </Text>
-                  <Text className="text-sm text-muted">
+                  <Text tone="secondary" variant="caption">
                     {t("accounts.currencyChange.rateDetails", {
                       from: request.from,
                       rate,
@@ -198,7 +198,7 @@ function MountedAccountCurrencyChangeSheet({
                     })}
                   </Text>
                   {(cached || oldRate) && (
-                    <Text className="text-sm text-muted">
+                    <Text tone="secondary" variant="caption">
                       {t("accounts.currencyChange.rateStatus", {
                         source: cached
                           ? t("accounts.currencyChange.savedRate")

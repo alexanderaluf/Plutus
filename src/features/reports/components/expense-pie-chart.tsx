@@ -199,7 +199,7 @@ export function ExpensePieChart({
                 <Text
                   numberOfLines={2}
                   ellipsizeMode="tail"
-                  className="font-manrope-semibold text-xs text-foreground"
+                  className="font-manrope-medium text-xs text-foreground"
                   style={{
                     width: "100%",
                     textAlign: right ? "left" : "right",

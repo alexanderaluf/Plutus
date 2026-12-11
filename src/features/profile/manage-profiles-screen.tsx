@@ -48,7 +48,7 @@ export function ManageProfilesScreen() {
     >
       <EdgeToEdgeScrollView
         className="flex-1"
-        contentContainerClassName="px-5 pb-8 pt-5"
+        contentContainerClassName="px-4 pb-8 pt-4"
         showsVerticalScrollIndicator={false}
       >
         <ProfileList

@@ -11,7 +11,7 @@ import {
 import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
 import { listOrderSignature } from "@/shared/lib/list-order";
 import { Text } from "@/shared/ui/app-text";
-import { FilledIcon } from "@/shared/ui/filled-icon";
+import { SectionLabel } from "@/shared/ui/clerk/surfaces";
 import { RecordIcon } from "@/shared/ui/record-icon";
 
 import { FilterPill } from "./filter-pill";
@@ -87,7 +87,7 @@ export function ActiveFilters({
         showsHorizontalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         className="-ms-5 flex-1"
-        contentContainerClassName="gap-2 ps-5 pe-2"
+        contentContainerClassName="gap-2 ps-5 pe-2 py-1"
       >
         {chips.map((chip) => (
           <FilterPill
@@ -116,7 +116,7 @@ export function ActiveFilters({
         }
         className="min-h-10 justify-center ps-2"
       >
-        <Text className="font-manrope-bold text-[13px] text-accent">
+        <Text className="font-manrope-semibold text-[13px] text-brand">
           {t("search.filters.clearAll")}
         </Text>
       </Pressable>
@@ -145,12 +145,7 @@ export function CategoryShortcuts({
 
   return (
     <View className="gap-3">
-      <View className="flex-row items-center gap-2">
-        <FilledIcon name="chart-donut-variant" size={17} tone="muted" />
-        <Text className="font-manrope-bold text-sm text-foreground">
-          {t("search.filters.quickCategories")}
-        </Text>
-      </View>
+      <SectionLabel>{t("search.filters.quickCategories")}</SectionLabel>
       <View className="flex-row flex-wrap gap-2">
         {top.map((item) => {
           const color = item.color ?? theme.accent;

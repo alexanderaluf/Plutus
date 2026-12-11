@@ -1,23 +1,19 @@
 import { useRouter } from "expo-router";
-import { Button } from "heroui-native";
+import { Button } from "@/shared/ui/clerk/button";
 import { type ReactNode, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, View, type ViewInstance } from "react-native";
+import { Pressable, type ViewInstance } from "react-native";
 import Animated from "react-native-reanimated";
 import { categoryEntrance } from "./category-motion";
 import type { Category } from "@/data/selectors/category-selectors";
 import type { CategoryType } from "@/data/model/category-record";
-import { colorForeground } from "@/shared/icons/colors";
 import { Text } from "@/shared/ui/app-text";
+import { choicePillStyle } from "@/shared/ui/clerk/editor";
+import { RecordTile } from "@/shared/ui/clerk/surfaces";
 import { FilledIcon } from "@/shared/ui/filled-icon";
 import { GlassSegmentedControl } from "@/shared/ui/glass-segmented-control";
 import { RecordIcon } from "@/shared/ui/record-icon";
-import {
-  colorWithAlpha,
-  useAppThemeColors,
-} from "@/shared/theme/app-theme";
-
-export const TYPE_COLORS = ["#ef666d", "#80c783", "#58b5f3"] as const;
+import { useAppThemeColors } from "@/shared/theme/app-theme";
 
 export function CategoryHeader({
   title,
@@ -33,7 +29,7 @@ export function CategoryHeader({
   return (
     <Animated.View
       entering={categoryEntrance()}
-      className="flex-row items-center gap-2 px-3 py-2"
+      className="flex-row items-center gap-2 px-4 py-2"
     >
       <Button
         isIconOnly
@@ -44,12 +40,14 @@ export function CategoryHeader({
           router.canGoBack() ? router.back() : router.replace("/")
         }
       >
-        <FilledIcon name="arrow-left" size={26} />
+        <FilledIcon name="arrow-left" size={19} />
       </Button>
       <Text
         accessibilityRole="header"
         numberOfLines={1}
-        className="flex-1 font-manrope-bold text-2xl text-foreground"
+        className="flex-1 ps-1"
+        style={{ fontSize: 21, lineHeight: 27 }}
+        variant="title"
       >
         {title}
       </Text>
@@ -85,7 +83,6 @@ export function CategoryTypeSelector({
       minHeight={minHeight}
       onChange={onChange}
       options={options}
-      textSize={16}
       value={value}
     />
   );
@@ -99,23 +96,14 @@ export function CategoryBadge({
   small?: boolean;
 }) {
   return (
-    <View
-      style={{
-        width: small ? 30 : 56,
-        height: small ? 30 : 56,
-        borderRadius: small ? 9 : 15,
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: category.color,
-      }}
-    >
+    <RecordTile color={category.color} size={small ? 36 : 52}>
       <RecordIcon
         name={category.icon}
         pathData={category.iconPath}
-        color={colorForeground(category.color)}
-        size={small ? 18 : 29}
+        color={category.color}
+        size={small ? 17 : 24}
       />
-    </View>
+    </RecordTile>
   );
 }
 
@@ -151,27 +139,25 @@ export function CategoryChip({
       onAccessibilityAction={(event) => {
         if (event.nativeEvent.actionName === "delete") onLongPress?.();
       }}
-      className="min-h-11 flex-row items-center gap-2 rounded-full border px-3 py-2"
-      style={{
-        borderColor: selected ? theme.accent : theme.border,
-        backgroundColor: selected
-          ? colorWithAlpha(theme.accent, 0.14)
-          : theme.surface,
-      }}
+      className="min-h-9 flex-row items-center gap-1.5 rounded-full px-3 py-1.5"
+      style={choicePillStyle(theme, !!selected, category?.color)}
     >
       {category ? (
         <RecordIcon
           name={category.icon}
           pathData={category.iconPath}
           color={category.color}
-          size={20}
+          size={16}
         />
       ) : (
-        <FilledIcon name="filter" size={20} tone="accent" />
+        <FilledIcon name="filter" size={15} tone="muted" />
       )}
       <Text
-        className="font-manrope-medium text-sm"
-        style={{ color: selected ? theme.accent : theme.foreground }}
+        style={{
+          color: selected ? theme.foreground : theme.foregroundSecondary,
+          fontSize: 13,
+        }}
+        variant="chip"
       >
         {category?.name ?? t("categories.common.all")}
       </Text>

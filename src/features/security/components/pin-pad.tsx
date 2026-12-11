@@ -9,7 +9,8 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-import { useAppThemeColors } from "@/shared/theme/app-theme";
+import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
+import { elevation } from "@/shared/theme/elevation";
 import { Text } from "@/shared/ui/app-text";
 import { FilledIcon, type FilledIconName } from "@/shared/ui/filled-icon";
 
@@ -44,10 +45,18 @@ export function PinDots({
       {Array.from({ length: PIN_LENGTH }, (_, index) => (
         <View
           key={index}
-          className="size-4 rounded-full border-2"
+          collapsable={false}
+          className="size-3.5 rounded-full"
           style={{
-            borderColor: errorKey && filled === 0 ? c.danger : c.accent,
-            backgroundColor: index < filled ? c.accent : "transparent",
+            borderWidth: 1.5,
+            borderColor:
+              errorKey && filled === 0
+                ? c.dangerSolid
+                : index < filled
+                  ? c.accentSolid
+                  : c.fieldBorder,
+            backgroundColor:
+              index < filled ? c.accentSolid : colorWithAlpha(c.accentSolid, 0),
           }}
         />
       ))}
@@ -74,22 +83,29 @@ function Key({
   onPress: () => void;
   children?: ReactNode;
 }) {
+  const c = useAppThemeColors();
   return (
     <Pressable
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
       disabled={disabled}
       onPress={onPress}
-      className="size-[74px] items-center justify-center rounded-full bg-surface"
-      style={({ pressed }) => ({
-        opacity: disabled ? 0.4 : pressed ? 0.6 : 1,
-        transform: [{ scale: pressed ? 0.94 : 1 }],
-      })}
+      className="h-[66px] w-[84px] items-center justify-center"
+      style={({ pressed }) => [
+        {
+          borderRadius: 16,
+          borderCurve: "continuous",
+          backgroundColor: c.isDark ? "#26262e" : "#ffffff",
+          opacity: disabled ? 0.4 : pressed ? 0.75 : 1,
+          transform: [{ scale: pressed ? 0.96 : 1 }],
+        },
+        elevation("secondary", c.isDark),
+      ]}
     >
       {label ? (
         <Text
           allowFontScaling={false}
-          className="font-manrope-semibold text-[28px] text-foreground"
+          className="font-manrope-medium text-[26px] text-foreground"
           style={{ writingDirection: "ltr" }}
         >
           {label}
@@ -122,9 +138,9 @@ export function PinKeypad({
   ];
 
   return (
-    <View className="items-center gap-4" style={{ direction: "ltr" }}>
+    <View className="items-center gap-3" style={{ direction: "ltr" }}>
       {rows.map((row) => (
-        <View key={row[0]} className="flex-row gap-6">
+        <View key={row[0]} className="flex-row gap-3">
           {row.map((digit) => (
             <Key
               key={digit}
@@ -136,16 +152,16 @@ export function PinKeypad({
           ))}
         </View>
       ))}
-      <View className="flex-row gap-6">
+      <View className="flex-row gap-3">
         {extraAction ? (
           <Key
             accessibilityLabel={extraAction.label}
             onPress={extraAction.onPress}
           >
-            <FilledIcon name={extraAction.icon} size={30} tone="accent" />
+            <FilledIcon name={extraAction.icon} size={25} tone="accent" />
           </Key>
         ) : (
-          <View className="size-[74px]" />
+          <View className="h-[66px] w-[84px]" />
         )}
         <Key
           label="0"
@@ -158,7 +174,7 @@ export function PinKeypad({
           disabled={disabled}
           onPress={onDelete}
         >
-          <FilledIcon name="backspace" size={26} tone="muted" />
+          <FilledIcon name="backspace" size={22} tone="muted" />
         </Key>
       </View>
     </View>

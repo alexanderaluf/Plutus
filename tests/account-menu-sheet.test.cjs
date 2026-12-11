@@ -100,6 +100,7 @@ function mountScreen(
       useSafeAreaInsets: () => ({ top: 24, bottom: 24 }),
     },
     "heroui-native": { Button: button },
+    "@/shared/ui/clerk/button": { Button: button },
     "@/shared/ui/app-bottom-sheet": { BottomSheet: sheet },
     "@/shared/ui/use-bottom-sheet-initial-position-fix": {
       useBottomSheetInitialPositionFix: () => ({ onChange: () => {} }),
@@ -548,8 +549,9 @@ test("an empty period offers the account's full history", () => {
   assert.deepEqual(rowIds(screen), []);
   const showAll = screen
     .nodes(screen.list().props.ListEmptyComponent)
-    .find((node) => node.type === "Pressable");
-  showAll.props.onPress();
+    .find((node) => node.type === "ClerkEmptyState");
+  assert.equal(showAll.props.actionLabel, "accounts.details.showAllHistory");
+  showAll.props.onAction();
   screen.render();
   assert.deepEqual(rowIds(screen), ["previous-month"]);
   screen.unmount();

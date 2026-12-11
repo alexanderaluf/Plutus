@@ -1,14 +1,23 @@
 import { useAppDate } from "@/shared/lib/use-app-date";
 import type { Budget } from "@/data/selectors/budget-selectors";
 import { useAppLocalization } from "@/localization/localization-provider";
-import { colorForeground } from "@/shared/icons/colors";
 import { useCurrencyFormat } from "@/shared/lib/use-currency-format";
-import { useAppThemeColors } from "@/shared/theme/app-theme";
+import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
 import { Text } from "@/shared/ui/app-text";
 import { FilledIcon, type FilledIconName } from "@/shared/ui/filled-icon";
+import { TopGlow } from "@/shared/ui/clerk/backgrounds";
+import { CheckRing, MetricBar, StatusBadge } from "@/shared/ui/clerk/controls";
+import {
+  ClerkCard,
+  ClerkShellCard,
+  InsetTile,
+  Keycap,
+  RecordTile,
+} from "@/shared/ui/clerk/surfaces";
 import { RecordIcon } from "@/shared/ui/record-icon";
 import { useRouter } from "expo-router";
-import { Button, Switch as HeroSwitch } from "heroui-native";
+import { Switch as HeroSwitch } from "heroui-native";
+import { Button } from "@/shared/ui/clerk/button";
 import type { PropsWithChildren, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -77,11 +86,14 @@ export function BudgetHeader({
           router.canGoBack() ? router.back() : router.replace("/")
         }
       >
-        <FilledIcon name="arrow-left" size={26} />
+        <FilledIcon name="arrow-left" size={19} />
       </Button>
       <Text
         accessibilityRole="header"
-        className="flex-1 font-manrope-bold text-2xl text-foreground"
+        className="flex-1 ps-1"
+        numberOfLines={1}
+        style={{ fontSize: 21, lineHeight: 27 }}
+        variant="title"
       >
         {title}
       </Text>
@@ -91,9 +103,7 @@ export function BudgetHeader({
 }
 export function BudgetPanel({ children }: PropsWithChildren) {
   return (
-    <View className="gap-4 rounded-[28px] border border-border bg-surface p-5">
-      {children}
-    </View>
+    <ClerkCard className="gap-4 p-4">{children}</ClerkCard>
   );
 }
 export function BudgetField(props: TextInputProps) {
@@ -101,20 +111,20 @@ export function BudgetField(props: TextInputProps) {
   const { direction } = useAppLocalization();
   return (
     <TextInput
-      placeholderTextColor={c.muted}
+      placeholderTextColor={c.fieldPlaceholder}
       {...props}
       style={[
         {
-          minHeight: 58,
-          borderRadius: 16,
-          paddingHorizontal: 16,
-          paddingVertical: 14,
-          backgroundColor: c.surface,
+          minHeight: 48,
+          borderRadius: 10,
+          paddingHorizontal: 14,
+          paddingVertical: 10,
+          backgroundColor: c.fieldBackground,
           color: c.foreground,
-          fontFamily: "Huninn_400Regular",
-          fontSize: 17,
+          fontFamily: "Geist_400Regular",
+          fontSize: 15.5,
           borderWidth: 1,
-          borderColor: c.border,
+          borderColor: c.fieldBorder,
           direction,
           textAlign: "auto",
           writingDirection: direction,
@@ -147,49 +157,30 @@ export function BudgetOption({
       onPress={onPress}
       style={({ pressed }) => ({
         opacity: pressed ? 0.7 : 1,
-        borderWidth: 2,
-        borderColor: selected ? c.accent : "transparent",
-        backgroundColor: c.surface,
-        borderRadius: 24,
-        padding: 16,
+        borderWidth: 1,
+        borderColor: selected ? c.accentSolid : c.border,
+        backgroundColor: selected
+          ? colorWithAlpha(c.accentSolid, c.isDark ? 0.14 : 0.06)
+          : c.surface,
+        borderRadius: 14,
+        paddingHorizontal: 14,
+        paddingVertical: 12,
         flexDirection: "row",
         alignItems: "center",
-        gap: 14,
+        gap: 12,
       })}
     >
-      {icon && <FilledIcon name={icon} size={25} tone="accent" />}
+      {icon && <Keycap icon={icon} size={34} />}
       {children}
       <View style={{ flex: 1 }}>
-        <Text
-          className="font-manrope-semibold text-lg"
-          style={{ color: selected ? c.accent : c.foreground }}
-        >
-          {title}
-        </Text>
+        <Text variant="bodyMedium">{title}</Text>
         {description ? (
-          <Text className="mt-1 font-sans text-sm leading-6 text-muted">
+          <Text className="mt-0.5" tone="secondary" variant="caption">
             {description}
           </Text>
         ) : null}
       </View>
-      {selected !== undefined && (
-        <View
-          style={{
-            width: 24,
-            height: 24,
-            borderRadius: 12,
-            borderWidth: 2,
-            borderColor: selected ? c.accent : c.muted,
-            backgroundColor: selected ? c.accent : "transparent",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          {selected && (
-            <FilledIcon name="check" size={17} tone="accent-foreground" />
-          )}
-        </View>
-      )}
+      {selected !== undefined && <CheckRing checked={selected} />}
     </Pressable>
   );
 }
@@ -213,13 +204,13 @@ export function BudgetToggle({
       accessibilityState={{ checked: value, disabled }}
       disabled={disabled}
       onPress={() => onChange(!value)}
-      className="flex-row items-center gap-3 py-3"
+      className="flex-row items-center gap-3"
     >
       <View className="flex-1">
-        <Text className="font-manrope-semibold text-lg text-foreground">
+        <Text variant="bodyMedium">
           {title}
         </Text>
-        <Text className="mt-1 font-sans text-sm leading-5 text-muted">
+        <Text className="mt-0.5" tone="secondary" variant="caption">
           {description}
         </Text>
       </View>
@@ -231,10 +222,7 @@ export function BudgetToggle({
         <HeroSwitch
           isSelected={value}
           isDisabled={disabled}
-          style={{ width: 60, height: 28 }}
-        >
-          <HeroSwitch.Thumb style={{ width: 36, height: 24 }} />
-        </HeroSwitch>
+        />
       </View>
     </Pressable>
   );
@@ -245,23 +233,14 @@ export function BudgetBadge({
   budget: { icon: string; iconPath: string | null; color: string };
 }) {
   return (
-    <View
-      style={{
-        backgroundColor: budget.color,
-        width: 54,
-        height: 54,
-        borderRadius: 16,
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
+    <RecordTile color={budget.color} size={44}>
       <RecordIcon
         name={budget.icon}
         pathData={budget.iconPath}
-        color={colorForeground(budget.color)}
-        size={29}
+        color={budget.color}
+        size={21}
       />
-    </View>
+    </RecordTile>
   );
 }
 export function BudgetProgress({
@@ -271,32 +250,7 @@ export function BudgetProgress({
   percent: number;
   color: string;
 }) {
-  const c = useAppThemeColors();
-  return (
-    <View
-      accessibilityRole="progressbar"
-      accessibilityValue={{
-        min: 0,
-        max: 100,
-        now: Math.min(100, Math.round(percent)),
-      }}
-      style={{
-        height: 8,
-        backgroundColor: c.border,
-        borderRadius: 8,
-        overflow: "hidden",
-      }}
-    >
-      <View
-        style={{
-          height: 8,
-          width: `${Math.min(100, Math.max(0, percent))}%`,
-          backgroundColor: color,
-          borderRadius: 8,
-        }}
-      />
-    </View>
-  );
+  return <MetricBar color={color} value={percent / 100} />;
 }
 export function BudgetSummary({
   budget,
@@ -307,104 +261,137 @@ export function BudgetSummary({
 }) {
   const { formatCurrency } = useCurrencyFormat();
   const { t } = useTranslation();
+  const c = useAppThemeColors();
   const labels = useBudgetLabels();
   const b = budget;
   const money = (v: number) =>
     `${v < 0 ? "−" : ""}${formatCurrency(v, b.currencyCode)}`;
+  const over = b.remaining < 0;
+  const status =
+    b.transactionType === 1
+      ? b.percent >= 100
+        ? t("budgets.summary.goalReached")
+        : t("budgets.summary.inProgress")
+      : over
+        ? t("budgets.summary.overBudget")
+        : t("budgets.summary.withinBudget");
+  const bad = b.transactionType === 0 && over;
   return (
-    <BudgetPanel>
+    <ClerkShellCard
+      background={compact ? undefined : <TopGlow color={b.color} />}
+      footer={
+        compact ? undefined : (
+          <View className="gap-1 py-0.5">
+            <Text
+              style={{ fontSize: 12.5, lineHeight: 18 }}
+              tone="secondary"
+              variant="captionMedium"
+            >
+              {!b.active
+                ? t("budgets.summary.outsideRange")
+                : b.transactionType === 1
+                  ? t("budgets.summary.dailyIncome", {
+                      amount: money(b.dailyAllowance),
+                      count: b.daysLeft,
+                    })
+                  : t("budgets.summary.dailyExpense", {
+                      action:
+                        b.transactionType === 2
+                          ? t("budgets.summary.transfer")
+                          : t("budgets.summary.spend"),
+                      amount: money(b.dailyAllowance),
+                      count: b.daysLeft,
+                    })}
+            </Text>
+            {b.rollover > 0 && (
+              <Text style={{ fontSize: 12.5 }} tone="secondary" variant="caption">
+                {t("budgets.summary.rollover", { amount: money(b.rollover) })}
+              </Text>
+            )}
+          </View>
+        )
+      }
+      innerClassName="gap-4 p-4"
+    >
       <View className="flex-row items-center gap-3">
         <BudgetBadge budget={b} />
-        <View className="flex-1 gap-1">
-          <Text className="font-manrope-bold text-xl text-foreground">
+        <View className="min-w-0 flex-1">
+          <Text numberOfLines={1} variant="heading">
             {b.name}
           </Text>
           <Text
-            className="font-manrope-medium text-xs"
-            style={{ color: b.color }}
+            numberOfLines={1}
+            style={{ fontSize: 12.5 }}
+            tone="secondary"
+            variant="caption"
           >
             {labels.periods[b.period]} · {labels.scopes[b.budgetType]} ·{" "}
             {labels.modes[b.budgetMode]}
           </Text>
         </View>
-        <Text style={{ color: b.color }} className="font-manrope-bold">
-          {Math.round(b.percent)}%
-        </Text>
+        <StatusBadge
+          label={compact ? `${Math.round(b.percent)}%` : status}
+          tone={bad ? "danger" : "success"}
+        />
       </View>
       {!compact && (
-        <View className="flex-row justify-between gap-3">
-          <Text className="text-muted">
-            {t("budgets.common.typeBudget", {
-              type: labels.types[b.transactionType],
-            })}
-          </Text>
-          <Text className="text-foreground">
-            {b.transactionType === 1
-              ? b.percent >= 100
-                ? t("budgets.summary.goalReached")
-                : t("budgets.summary.inProgress")
-              : b.remaining < 0
-                ? t("budgets.summary.overBudget")
-                : t("budgets.summary.withinBudget")}
-          </Text>
-        </View>
-      )}
-      <View className="flex-row justify-between gap-3">
-        <View>
-          <Text className="mb-1 text-muted">
-            {labels.tracked[b.transactionType]}
-          </Text>
-          <Text className="font-manrope-semibold text-xl text-foreground">
-            {money(b.tracked)}
-          </Text>
-        </View>
-        <View>
-          <Text className="mb-1 text-muted">
-            {b.transactionType === 1
-              ? t("budgets.summary.goal")
-              : t("budgets.summary.budget")}
-          </Text>
-          <Text className="font-manrope-semibold text-xl text-foreground">
-            {money(b.limit)}
-          </Text>
-        </View>
-      </View>
-      <BudgetProgress percent={b.percent} color={b.color} />
-      {!compact && (
-        <>
-          <Text className="text-muted">
-            {b.remaining < 0
+        <View className="gap-0.5">
+          <Text tone="secondary" variant="caption" style={{ fontSize: 12.5 }}>
+            {over
               ? t("budgets.summary.aboveTarget")
-              : t("budgets.summary.remaining")}{" "}
-            <Text className="font-manrope-semibold text-foreground">
+              : t("budgets.summary.remaining")}
+          </Text>
+          <View className="flex-row items-end justify-between gap-3">
+            <Text
+              adjustsFontSizeToFit
+              className="min-w-0 flex-1"
+              minimumFontScale={0.65}
+              numberOfLines={1}
+              style={{ fontSize: 30, lineHeight: 37 }}
+              tone={bad ? "danger" : "foreground"}
+              variant="stat"
+            >
               {money(Math.abs(b.remaining))}
             </Text>
-          </Text>
-          <Text className="text-sm leading-6" style={{ color: b.color }}>
-            {!b.active
-              ? t("budgets.summary.outsideRange")
-              : b.transactionType === 1
-                ? t("budgets.summary.dailyIncome", {
-                    amount: money(b.dailyAllowance),
-                    count: b.daysLeft,
-                  })
-                : t("budgets.summary.dailyExpense", {
-                    action:
-                      b.transactionType === 2
-                        ? t("budgets.summary.transfer")
-                        : t("budgets.summary.spend"),
-                    amount: money(b.dailyAllowance),
-                    count: b.daysLeft,
-                  })}
-          </Text>
-          {b.rollover > 0 && (
-            <Text className="text-sm text-muted">
-              {t("budgets.summary.rollover", { amount: money(b.rollover) })}
+            <Text className="pb-1.5" tone="secondary" variant="mono">
+              {Math.round(b.percent)}%
             </Text>
-          )}
-        </>
+          </View>
+        </View>
       )}
-    </BudgetPanel>
+      <BudgetProgress percent={b.percent} color={bad ? c.dangerSolid : b.color} />
+      <View className="flex-row gap-2.5">
+        {[
+          [labels.tracked[b.transactionType], money(b.tracked)],
+          [
+            b.transactionType === 1
+              ? t("budgets.summary.goal")
+              : t("budgets.summary.budget"),
+            money(b.limit),
+          ],
+        ].map(([label, value]) => (
+          <InsetTile key={label}>
+            <Text
+              numberOfLines={1}
+              style={{ fontSize: 12, lineHeight: 16 }}
+              tone="secondary"
+              variant="captionMedium"
+            >
+              {label}
+            </Text>
+            <Text
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
+              numberOfLines={1}
+              style={{ fontVariant: ["tabular-nums"] }}
+              variant="cardTitle"
+            >
+              {value}
+            </Text>
+          </InsetTile>
+        ))}
+      </View>
+    </ClerkShellCard>
   );
 }
 export function BudgetRing({
@@ -416,41 +403,42 @@ export function BudgetRing({
 }) {
   const c = useAppThemeColors();
   const { t } = useTranslation();
-  const length = 2 * Math.PI * 62;
+  const length = 2 * Math.PI * 52;
   return (
     <View
       style={{
-        width: 154,
-        height: 154,
+        width: 124,
+        height: 124,
         alignItems: "center",
         justifyContent: "center",
       }}
     >
-      <Svg width={154} height={154} style={{ position: "absolute" }}>
+      <Svg width={124} height={124} style={{ position: "absolute" }}>
         <Circle
-          cx={77}
-          cy={77}
-          r={62}
-          stroke={c.border}
-          strokeWidth={19}
+          cx={62}
+          cy={62}
+          r={52}
+          stroke={c.isDark ? "#141418" : "#eeeef2"}
+          strokeWidth={12}
           fill="none"
         />
         <Circle
-          cx={77}
-          cy={77}
-          r={62}
+          cx={62}
+          cy={62}
+          r={52}
           stroke={color}
-          strokeWidth={19}
+          strokeLinecap="round"
+          strokeWidth={12}
           fill="none"
           strokeDasharray={`${(length * Math.min(100, percent)) / 100} ${length}`}
           rotation={-90}
-          origin="77,77"
+          origin="62,62"
         />
       </Svg>
-      <Text className="font-manrope-bold text-3xl text-foreground">
-        {Math.round(percent)}%
+      <Text variant="stat">{Math.round(percent)}%</Text>
+      <Text style={{ fontSize: 12 }} tone="secondary" variant="caption">
+        {t("budgets.summary.tracked")}
       </Text>
-      <Text className="text-muted">{t("budgets.summary.tracked")}</Text>
     </View>
   );
 }
@@ -469,12 +457,12 @@ export function BudgetChart({ budget: b }: { budget: Budget }) {
   const y = (amount: number) => 196 - (amount / max) * 158;
   return (
     <BudgetPanel>
-      <Text
-        className="font-manrope-semibold text-lg"
-        style={{ color: b.color }}
-      >
-        {t("budgets.summary.progress")}
-      </Text>
+      <View className="flex-row items-center gap-3">
+        <Keycap icon="query-stats" />
+        <Text className="flex-1" variant="cardTitle">
+          {t("budgets.summary.progress")}
+        </Text>
+      </View>
       <View
         accessible
         accessibilityLabel={t("budgets.summary.chartAccessibility", {
@@ -507,15 +495,16 @@ export function BudgetChart({ budget: b }: { budget: Budget }) {
             y1={y(b.limit)}
             x2={318}
             y2={y(b.limit)}
-            stroke="#ef666d"
+            stroke={c.dangerSolid}
             strokeDasharray="6 4"
           />
           <SvgText
             x={316}
             y={y(b.limit) - 7}
             textAnchor="end"
-            fill="#ef666d"
-            fontSize={10}
+            fill={c.dangerSolid}
+            fontFamily="GeistMono_400Regular"
+            fontSize={9.5}
           >
             {t("budgets.summary.target")}
           </SvgText>
@@ -533,7 +522,9 @@ export function BudgetChart({ budget: b }: { budget: Budget }) {
               .join(" ")}
             fill="none"
             stroke={b.color}
-            strokeWidth={3}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2.5}
           />
           {[0, 0.5, 1].map((f) => (
             <SvgText
@@ -541,7 +532,8 @@ export function BudgetChart({ budget: b }: { budget: Budget }) {
               x={48 + 270 * f}
               y={222}
               fill={c.muted}
-              fontSize={10}
+              fontFamily="GeistMono_400Regular"
+            fontSize={9.5}
               textAnchor={f === 0 ? "start" : f === 1 ? "end" : "middle"}
             >
               {formatDayMonth(
@@ -554,12 +546,16 @@ export function BudgetChart({ budget: b }: { budget: Budget }) {
           ))}
         </Svg>
       </View>
-      <Text className="text-xs text-muted">
+      <Text
+        style={{ fontSize: 12 }}
+        tone="secondary"
+        variant="captionMedium"
+      >
         <Text style={{ color: b.color }}>
           ━ {labels.types[b.transactionType]}
         </Text>{" "}
         ┄ {t("budgets.summary.idealPace")}{" "}
-        <Text style={{ color: "#ef666d" }}>
+        <Text style={{ color: c.dangerSolid }}>
           ┄ {t("budgets.summary.target")}
         </Text>
       </Text>
@@ -579,8 +575,9 @@ function ViewlessGrid({
 }) {
   return (
     <>
-      <Line x1={48} x2={318} y1={y} y2={y} stroke={border} />
-      <SvgText x={40} y={y + 4} textAnchor="end" fill={color} fontSize={10}>
+      <Line x1={48} x2={318} y1={y} y2={y} stroke={border} strokeDasharray="2 4" />
+      <SvgText x={40} y={y + 4} textAnchor="end" fill={color} fontFamily="GeistMono_400Regular"
+            fontSize={9.5}>
         {label}
       </SvgText>
     </>

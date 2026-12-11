@@ -3,7 +3,6 @@ import { View } from "react-native";
 
 import type { AccountActivityTotal } from "@/data/selectors/document-selectors";
 import {
-  CONTINUOUS,
   FigureTile,
   RatioBar,
   TABULAR,
@@ -12,6 +11,7 @@ import { useCurrencyFormat } from "@/shared/lib/use-currency-format";
 import { listOrderSignature } from "@/shared/lib/list-order";
 import { useAppThemeColors } from "@/shared/theme/app-theme";
 import { Text } from "@/shared/ui/app-text";
+import { ClerkShellCard, CodePill } from "@/shared/ui/clerk/surfaces";
 import { FilledIcon } from "@/shared/ui/filled-icon";
 
 export type SpendingComparison = {
@@ -69,15 +69,49 @@ export function AccountActivityCard({
   }
 
   return (
-    <View
-      className="gap-4 overflow-hidden rounded-[28px] border border-border bg-surface p-5"
-      style={CONTINUOUS}
+    <ClerkShellCard
+      footer={
+        compareText || others.length > 0 ? (
+          <View className="gap-2">
+            {compareText ? (
+              <View className="min-h-6 flex-row items-center gap-2">
+                <FilledIcon name={compareIcon} size={15} color={compareTone} />
+                <Text
+                  className="min-w-0 flex-1"
+                  style={{ fontSize: 12.5 }}
+                  tone="secondary"
+                  variant="captionMedium"
+                >
+                  {compareText}
+                </Text>
+              </View>
+            ) : null}
+            {others.length > 0 ? (
+              <View className="flex-row flex-wrap gap-1.5">
+                {others.map((total) => (
+                  <CodePill
+                    // Ranked by volume, which a save can change.
+                    key={`${listOrderSignature(others.map((item) => item.currencyCode))}:${total.currencyCode}`}
+                  >
+                    {`${total.currencyCode} ${
+                      amountsHidden
+                        ? formatCurrency(0, total.currencyCode)
+                        : `+${formatCurrency(total.income, total.currencyCode)} · −${formatCurrency(total.expense, total.currencyCode)}`
+                    }`}
+                  </CodePill>
+                ))}
+              </View>
+            ) : null}
+          </View>
+        ) : undefined
+      }
+      innerClassName="gap-4 p-4"
     >
       <View className="gap-0.5">
         <Text
           accessibilityRole="header"
           numberOfLines={1}
-          className="font-manrope-semibold text-[13px] leading-[18px] text-muted"
+          className="font-manrope-medium text-[13px] leading-[18px] text-foreground-secondary"
         >
           {t("accounts.details.netChange")}
         </Text>
@@ -86,7 +120,7 @@ export function AccountActivityCard({
           minimumFontScale={0.65}
           numberOfLines={1}
           selectable={!amountsHidden}
-          className="font-manrope-bold text-[32px] leading-[40px] tracking-[-0.6px]"
+          className="font-manrope-bold text-[30px] leading-[37px] tracking-[-0.9px]"
           style={{ ...TABULAR, color: netColor }}
         >
           {net === 0
@@ -99,53 +133,16 @@ export function AccountActivityCard({
 
       <View className="flex-row gap-2.5">
         <FigureTile
-          dotColor={theme.success}
+          dotColor={theme.successSolid}
           label={t("accounts.details.moneyIn")}
           value={formatCurrency(primary.income, primary.currencyCode)}
         />
         <FigureTile
-          dotColor={theme.danger}
+          dotColor={theme.dangerSolid}
           label={t("accounts.details.moneyOut")}
           value={formatCurrency(primary.expense, primary.currencyCode)}
         />
       </View>
-
-      {compareText ? (
-        <View
-          className="flex-row items-center gap-2.5 rounded-2xl bg-surface-secondary/70 px-3.5 py-3"
-          style={CONTINUOUS}
-        >
-          <FilledIcon name={compareIcon} size={18} color={compareTone} />
-          <Text className="min-w-0 flex-1 font-sans text-[13px] leading-[18px] text-foreground">
-            {compareText}
-          </Text>
-        </View>
-      ) : null}
-
-      {others.length > 0 ? (
-        <View className="flex-row flex-wrap gap-2 border-t border-border/70 pt-3">
-          {others.map((total) => (
-            <View
-              // Ranked by volume, which a save can change.
-              key={`${listOrderSignature(others.map((item) => item.currencyCode))}:${total.currencyCode}`}
-              className="flex-row items-center gap-2 rounded-xl border border-border/60 bg-surface-secondary/75 px-3 py-1.5"
-              style={CONTINUOUS}
-            >
-              <Text className="font-manrope-semibold text-[11px] leading-[15px] text-muted">
-                {total.currencyCode}
-              </Text>
-              <Text
-                className="font-manrope-bold text-[13px] leading-[17px] text-foreground"
-                style={TABULAR}
-              >
-                {amountsHidden
-                  ? formatCurrency(0, total.currencyCode)
-                  : `+${formatCurrency(total.income, total.currencyCode)} · −${formatCurrency(total.expense, total.currencyCode)}`}
-              </Text>
-            </View>
-          ))}
-        </View>
-      ) : null}
-    </View>
+    </ClerkShellCard>
   );
 }

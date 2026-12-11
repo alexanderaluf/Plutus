@@ -39,6 +39,31 @@ export function TopSafeAreaGradient({
   );
 }
 
+/**
+ * Behind controls pinned below the status bar: rows dissolve as they reach the
+ * controls instead of showing between and beside them. Place it first inside
+ * the pinned container; `top` is that container's distance from the phone edge.
+ */
+export function PinnedControlsFade({ top }: { top: number }) {
+  const { background } = useAppThemeColors();
+
+  return (
+    <LinearGradient
+      pointerEvents="none"
+      aria-hidden
+      style={{ position: "absolute", top: -top, right: 0, bottom: 0, left: 0 }}
+      colors={[
+        colorWithAlpha(background, 0.98),
+        colorWithAlpha(background, 0.94),
+        colorWithAlpha(background, 0),
+      ]}
+      locations={[0, 0.78, 1]}
+      start={{ x: 0.5, y: 0 }}
+      end={{ x: 0.5, y: 1 }}
+    />
+  );
+}
+
 /** Render in a container that reaches the bottom edge; don't pad it for bottom safety. */
 export function BottomSafeAreaGradient({
   fadeHeight = 152,

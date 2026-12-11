@@ -14,7 +14,7 @@ import {
 } from "@/shared/lib/use-post-frame-ready";
 import { useCalendars } from "expo-localization";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Button } from "heroui-native";
+import { ActionButton, Button } from "@/shared/ui/clerk/button";
 import {
   useEffect,
   useMemo,
@@ -29,7 +29,6 @@ import {
   Keyboard,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   StyleSheet,
   View,
   type ViewInstance,
@@ -68,11 +67,14 @@ import { selectExchangeRates } from "@/data/selectors/exchange-rate-selectors";
 import { CurrencySelectorSheet } from "@/features/profile/components/currency-selector-sheet";
 import { useProfiles } from "@/features/profile/profile-provider";
 import { useAppLocalization } from "@/localization/localization-provider";
-import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
+import { useAppThemeColors } from "@/shared/theme/app-theme";
 import { AppAlert } from "@/shared/ui/app-alert";
 import { BottomSheet } from "@/shared/ui/app-bottom-sheet";
 import { AppBottomSheetPortal } from "@/shared/ui/app-bottom-sheet-portal";
 import { Text } from "@/shared/ui/app-text";
+import { ListRow } from "@/shared/ui/clerk/controls";
+import { SheetGroup, SheetHeader } from "@/shared/ui/clerk/sheet";
+import { Hairline } from "@/shared/ui/clerk/surfaces";
 import { FilledIcon } from "@/shared/ui/filled-icon";
 import { GlassSegmentedControl } from "@/shared/ui/glass-segmented-control";
 import {
@@ -789,8 +791,8 @@ export function TransactionEditorScreen({ editId }: { editId?: string }) {
                 style={[styles.formStack, { direction }]}
               >
                 {missingSource ? (
-                  <View className="rounded-2xl border border-danger/30 bg-danger/10 p-4">
-                    <Text className="font-manrope-semibold text-sm text-danger">
+                  <View className="rounded-xl border border-danger/30 bg-danger/10 p-4">
+                    <Text className="font-manrope-medium text-sm text-danger">
                       {t("transactions.form.unavailable")}
                     </Text>
                   </View>
@@ -992,12 +994,14 @@ export function TransactionEditorScreen({ editId }: { editId?: string }) {
                 isDisabled={isSaving}
                 onPress={goBack}
               >
-                <FilledIcon name="arrow-left" size={24} />
+                <FilledIcon name="arrow-left" size={19} />
               </Button>
               <Text
                 accessibilityRole="header"
                 numberOfLines={1}
-                className="flex-1 font-manrope-bold text-xl text-foreground"
+                className="flex-1"
+                variant="title"
+                style={{ fontSize: 21, lineHeight: 27 }}
               >
                 {isEditingRecord
                   ? t("transactions.form.editTitle")
@@ -1008,7 +1012,7 @@ export function TransactionEditorScreen({ editId }: { editId?: string }) {
 
           <Animated.View
             collapsable={false}
-            pointerEvents={isSaving ? "none" : "auto"}
+            pointerEvents={isSaving ? "none" : "box-none"}
             style={[
               styles.selectorDock,
               { top: 64 + insets.top },
@@ -1046,15 +1050,14 @@ export function TransactionEditorScreen({ editId }: { editId?: string }) {
             {!!notice && !error && (
               <Text
                 accessibilityLiveRegion="polite"
-                className="font-sans text-sm text-accent"
+                className="font-sans text-sm text-brand"
               >
                 {notice}
               </Text>
             )}
             <SaveEmphasis ready={isReady && !missingSource}>
             <View style={styles.splitActionRow}>
-              <Pressable
-                accessibilityRole="button"
+              <ActionButton
                 accessibilityLabel={
                   isSaving
                     ? t("transactions.form.savingAccessibility")
@@ -1062,69 +1065,33 @@ export function TransactionEditorScreen({ editId }: { editId?: string }) {
                       ? t("transactions.form.saveChangesAccessibility")
                       : t("transactions.form.addAccessibility")
                 }
-                accessibilityState={{
-                  busy: isSaving,
-                  disabled: isSaving || missingSource,
-                }}
-                disabled={isSaving || missingSource}
-                onPress={() => persist("transaction")}
-                android_ripple={{
-                  color: colorWithAlpha(theme.accentForeground, 0.16),
-                  borderless: false,
-                }}
-                style={({ pressed }) => [
-                  styles.primaryActionButton,
-                  { backgroundColor: theme.accent },
-                  (isSaving || missingSource) && styles.actionDisabled,
-                  Platform.OS === "ios" && pressed && styles.actionPressed,
-                ]}
-              >
-                <FilledIcon
-                  name={
-                    isEditingRecord
-                      ? "save"
-                      : getTransactionTypeVisual(draft.type).icon
-                  }
-                  size={24}
-                  tone="accent-foreground"
-                />
-                <Text
-                  numberOfLines={1}
-                  className="shrink font-manrope-bold text-[17px] text-accent-foreground"
-                >
-                  {isSaving
+                busy={isSaving}
+                disabled={missingSource}
+                icon={
+                  isEditingRecord
+                    ? "save"
+                    : getTransactionTypeVisual(draft.type).icon
+                }
+                label={
+                  isSaving
                     ? t("transactions.form.saving")
                     : isEditingRecord
                       ? t("transactions.form.saveChanges")
-                      : t("transactions.form.add")}
-                </Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
+                      : t("transactions.form.add")
+                }
+                onPress={() => persist("transaction")}
+                style={styles.fill}
+              />
+              <ActionButton
                 accessibilityLabel={t("transactions.form.moreSaveOptions")}
-                accessibilityState={{ disabled: isSaving || missingSource }}
                 disabled={isSaving || missingSource}
+                icon="chevron-up"
                 onPress={() => {
                   Keyboard.dismiss();
                   setActionMenuOpen(true);
                 }}
-                android_ripple={{
-                  color: colorWithAlpha(theme.accentForeground, 0.16),
-                  borderless: false,
-                }}
-                style={({ pressed }) => [
-                  styles.secondaryActionButton,
-                  { backgroundColor: theme.accent },
-                  (isSaving || missingSource) && styles.actionDisabled,
-                  Platform.OS === "ios" && pressed && styles.actionPressed,
-                ]}
-              >
-                <FilledIcon
-                  name="chevron-up"
-                  size={27}
-                  tone="accent-foreground"
-                />
-              </Pressable>
+                style={styles.moreAction}
+              />
             </View>
             </SaveEmphasis>
           </EntranceView>
@@ -1173,25 +1140,33 @@ function SaveEmphasis({
     opacity: 0.5 + emphasis.get() * 0.5,
     transform: [{ scale: 0.98 + emphasis.get() * 0.02 }],
   }));
-  return <Reanimated.View style={style}>{children}</Reanimated.View>;
+  const theme = useAppThemeColors();
+  // An opaque base, so the dimmed button never shows the form through it.
+  return (
+    <View style={[styles.saveBase, { backgroundColor: theme.background }]}>
+      <Reanimated.View style={style}>{children}</Reanimated.View>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   formStack: {
-    gap: 14,
+    gap: 12,
     paddingHorizontal: 16,
   },
-  cardStack: { gap: 14 },
+  cardStack: { gap: 12 },
   headerSpace: { height: 56 },
-  selectorSpace: { height: 84 },
+  selectorSpace: { height: 76 },
   headerClip: {
     position: "absolute",
     top: 0,
-    left: 16,
-    right: 16,
-    height: 56,
+    left: 0,
+    right: 0,
+    height: 76,
+    // Spans the screen: a narrower box slices the buttons' rings and shadows.
     overflow: "hidden",
+    paddingHorizontal: 16,
     zIndex: 20,
   },
   headerDock: {
@@ -1203,69 +1178,23 @@ const styles = StyleSheet.create({
   selectorDock: {
     position: "absolute",
     top: 64,
-    left: 12,
-    right: 12,
+    left: 0,
+    right: 0,
+    paddingBottom: 20,
+    paddingHorizontal: 16,
     zIndex: 20,
   },
   actionDock: {
     position: "absolute",
     left: 0,
     right: 0,
-    paddingHorizontal: 12,
+    paddingHorizontal: 16,
     gap: 6,
     zIndex: 20,
   },
-  splitActionRow: {
-    flexDirection: "row",
-    gap: 4,
-  },
-  primaryActionButton: {
-    height: 58,
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 10,
-    paddingHorizontal: 16,
-    ...Platform.select({
-      android: {
-        borderTopLeftRadius: 29,
-        borderBottomLeftRadius: 29,
-        borderTopRightRadius: 8,
-        borderBottomRightRadius: 8,
-      },
-      ios: {
-        borderStartStartRadius: 29,
-        borderEndStartRadius: 29,
-        borderStartEndRadius: 8,
-        borderEndEndRadius: 8,
-      },
-    }),
-    overflow: "hidden",
-  },
-  secondaryActionButton: {
-    width: 68,
-    height: 58,
-    alignItems: "center",
-    justifyContent: "center",
-    ...Platform.select({
-      android: {
-        borderTopLeftRadius: 8,
-        borderBottomLeftRadius: 8,
-        borderTopRightRadius: 29,
-        borderBottomRightRadius: 29,
-      },
-      ios: {
-        borderStartStartRadius: 8,
-        borderEndStartRadius: 8,
-        borderStartEndRadius: 29,
-        borderEndEndRadius: 29,
-      },
-    }),
-    overflow: "hidden",
-  },
-  actionPressed: { opacity: 0.78 },
-  actionDisabled: { opacity: 0.5 },
+  splitActionRow: { flexDirection: "row", gap: 8 },
+  moreAction: { width: 54 },
+  saveBase: { borderRadius: 10 },
 });
 
 /**
@@ -1319,36 +1248,28 @@ function MountedTransactionSaveOptionsSheet({
           onChange={initialPositionFix.onChange}
           topInset={insets.top}
           contentContainerClassName="px-5 pb-0 pt-2"
-          backgroundClassName="rounded-t-[28px] bg-surface"
+          backgroundClassName="rounded-t-[22px] bg-overlay"
         >
           <View
             className="gap-2"
             onLayout={openAfterLayout}
             style={{ paddingBottom: Math.max(insets.bottom, 16) + 12 }}
           >
-            <BottomSheet.Title className="px-2 pb-2">
-              {t("transactions.form.saveOptions")}
-            </BottomSheet.Title>
-            <Button
-              variant="ghost"
-              className="h-16 justify-start"
-              onPress={onSaveAnother}
-            >
-              <FilledIcon name="plus" size={24} tone="accent" />
-              <Button.Label>
-                {t("transactions.form.saveAndAddAnother")}
-              </Button.Label>
-            </Button>
-            <Button
-              variant="ghost"
-              className="h-16 justify-start"
-              onPress={onSaveTemplate}
-            >
-              <FilledIcon name="backup" size={24} tone="accent" />
-              <Button.Label>
-                {t("transactions.form.saveAsTemplate")}
-              </Button.Label>
-            </Button>
+            <SheetHeader title={t("transactions.form.saveOptions")} />
+            <View className="h-1" />
+            <SheetGroup>
+              <ListRow
+                icon="plus"
+                title={t("transactions.form.saveAndAddAnother")}
+                onPress={onSaveAnother}
+              />
+              <Hairline inset={62} />
+              <ListRow
+                icon="copy"
+                title={t("transactions.form.saveAsTemplate")}
+                onPress={onSaveTemplate}
+              />
+            </SheetGroup>
           </View>
         </BottomSheet.Content>
       </AppBottomSheetPortal>

@@ -15,7 +15,7 @@ import Animated, {
 } from "react-native-reanimated";
 import type { HomeOverview } from "@/data/selectors/document-selectors";
 import { useAppLocalization } from "@/localization/localization-provider";
-import { useAppThemeColors } from "@/shared/theme/app-theme";
+import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
 import { Text } from "@/shared/ui/app-text";
 import { FilledIcon } from "@/shared/ui/filled-icon";
 import {
@@ -54,7 +54,17 @@ function SlidingCard({
   }));
   return (
     <Animated.View
-      style={[{ width, direction, paddingHorizontal: PAGE_INSET }, style]}
+      style={[
+        // The vertical padding leaves room for the card's shadow.
+        {
+          width,
+          direction,
+          paddingHorizontal: PAGE_INSET,
+          paddingTop: 2,
+          paddingBottom: 14,
+        },
+        style,
+      ]}
       accessibilityElementsHidden={!active}
       importantForAccessibility={active ? "auto" : "no-hide-descendants"}
     >
@@ -148,11 +158,11 @@ export const OverviewCarousel = memo(function OverviewCarousel({
     });
   }
   return (
-    <View className="gap-2.5">
-      <View className="flex-row items-center justify-between gap-3">
+    <View>
+      <View className="mb-2.5 flex-row items-center justify-between gap-3">
         <Text
           accessibilityRole="header"
-          className="min-w-0 flex-1 font-manrope-bold text-[20px] leading-[26px] tracking-[-0.2px] text-foreground"
+          className="min-w-0 flex-1 font-manrope-bold text-[22px] leading-[28px] tracking-[-0.7px] text-foreground"
         >
           {t("home.overview.title")}
         </Text>
@@ -165,13 +175,13 @@ export const OverviewCarousel = memo(function OverviewCarousel({
             accessibilityRole="button"
             hitSlop={4}
             onPress={() => router.push("/insights")}
-            className="min-h-10 flex-row items-center gap-1 rounded-full border border-border/80 bg-surface px-3.5"
+            className="clerk-key h-9 flex-row items-center gap-1 px-3"
             style={({ pressed }) => ({ opacity: pressed ? 0.68 : 1 })}
           >
-            <Text className="font-manrope-semibold text-[12px] leading-[16px] text-accent">
+            <Text className="font-manrope-medium text-[12.5px] leading-[16px] text-foreground">
               {t("home.overview.allInsights")}
             </Text>
-            <FilledIcon name="chevron-right" size={15} tone="accent" />
+            <FilledIcon name="chevron-right" size={14} tone="muted" />
           </Pressable>
         </View>
       </View>
@@ -232,7 +242,7 @@ export const OverviewCarousel = memo(function OverviewCarousel({
         <LinearGradient
           pointerEvents="none"
           accessible={false}
-          colors={[background, "transparent"]}
+          colors={[background, colorWithAlpha(background, 0)]}
           start={{ x: 0, y: 0.5 }}
           end={{ x: 1, y: 0.5 }}
           style={{
@@ -246,7 +256,7 @@ export const OverviewCarousel = memo(function OverviewCarousel({
         <LinearGradient
           pointerEvents="none"
           accessible={false}
-          colors={["transparent", background]}
+          colors={[colorWithAlpha(background, 0), background]}
           start={{ x: 0, y: 0.5 }}
           end={{ x: 1, y: 0.5 }}
           style={{

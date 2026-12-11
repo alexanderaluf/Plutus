@@ -9,7 +9,8 @@ import { Text } from "@/shared/ui/app-text";
 import { useTranslation } from "react-i18next";
 
 import { useCurrencyFormat } from "@/shared/lib/use-currency-format";
-import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
+import { useAppThemeColors } from "@/shared/theme/app-theme";
+import { RecordTile } from "@/shared/ui/clerk/surfaces";
 import {
   FilledIcon,
   type FilledIconName,
@@ -52,7 +53,7 @@ export const TransactionRow = memo(function TransactionRow({
       : "muted";
 
   const amountColorClass = isTransfer
-    ? "text-accent"
+    ? "text-brand"
     : isIncome
       ? "text-success"
       : "text-foreground";
@@ -78,32 +79,21 @@ export const TransactionRow = memo(function TransactionRow({
         merchant: transaction.merchant,
       })}
       onPress={() => onPress(transaction)}
-      className="flex-row items-center py-3.5"
+      className="flex-row items-center py-3"
       style={({ pressed }) => ({
         opacity: pressed ? 0.68 : 1,
         borderBottomWidth: showBorder ? StyleSheet.hairlineWidth : 0,
         borderBottomColor: theme.border,
       })}
     >
-      <View
-        className="size-11 shrink-0 items-center justify-center rounded-2xl"
-        style={{
-          backgroundColor: colorWithAlpha(
-            transaction.color,
-            theme.isDark ? 0.22 : 0.14,
-          ),
-          borderWidth: 1,
-          borderColor: colorWithAlpha(transaction.color, 0.22),
-          borderCurve: "continuous",
-        }}
-      >
+      <RecordTile color={transaction.color}>
         <RecordIcon
           color={transaction.color}
           name={transaction.icon}
           pathData={transaction.iconPath}
-          size={20}
+          size={21}
         />
-      </View>
+      </RecordTile>
 
       <View className="ms-3 min-w-0 flex-1 gap-1">
         <View className="flex-row items-center gap-1.5">
@@ -119,7 +109,7 @@ export const TransactionRow = memo(function TransactionRow({
         </View>
         <Text
           numberOfLines={1}
-          className="font-sans text-[12px] leading-[16px] text-muted"
+          className="font-sans text-[12.5px] leading-[17px] text-foreground-secondary"
         >
           {subtitle}
         </Text>
@@ -130,16 +120,16 @@ export const TransactionRow = memo(function TransactionRow({
           adjustsFontSizeToFit
           minimumFontScale={0.78}
           numberOfLines={1}
-          className={`text-right font-manrope-bold text-[15px] leading-[20px] ${amountColorClass}`}
+          className={`text-right font-manrope-semibold text-[15px] leading-[20px] ${amountColorClass}`}
           style={{ fontVariant: ["tabular-nums"] }}
         >
           {formattedAmount}
         </Text>
-        <View className="flex-row items-center justify-end gap-1">
+        <View className="max-w-full flex-row items-center justify-end gap-1">
           {hasCurrencyConversion ? (
             <Text
               numberOfLines={1}
-              className="text-right font-sans text-[11px] leading-[14px] text-muted"
+              className="min-w-0 shrink text-right font-sans text-[11.5px] leading-[15px] text-foreground-secondary"
               style={{ fontVariant: ["tabular-nums"] }}
             >
               ≈{" "}
@@ -153,7 +143,7 @@ export const TransactionRow = memo(function TransactionRow({
           ) : showAccountName && !isTransfer && transaction.accountName ? (
             <Text
               numberOfLines={1}
-              className="text-right font-sans text-[11px] leading-[14px] text-muted"
+              className="min-w-0 shrink text-right font-sans text-[11.5px] leading-[15px] text-foreground-secondary"
             >
               {transaction.accountName}
             </Text>

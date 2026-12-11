@@ -2,14 +2,14 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import {
-  CONTINUOUS,
   FigureTile,
   TABULAR,
 } from "@/features/reports/components/report-primitives";
 import { useAppDate } from "@/shared/lib/use-app-date";
 import { useCurrencyFormat } from "@/shared/lib/use-currency-format";
-import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
+import { useAppThemeColors } from "@/shared/theme/app-theme";
 import { Text } from "@/shared/ui/app-text";
+import { ClerkShellCard } from "@/shared/ui/clerk/surfaces";
 import { FormDivider } from "@/shared/ui/form-ui";
 
 import type { Account } from "../../types";
@@ -20,17 +20,8 @@ import {
   RowIcon,
 } from "./detail-primitives";
 
-const WARNING = "#f59e0b";
-
 function StatusSurface({ children }: { children: React.ReactNode }) {
-  return (
-    <View
-      className="gap-4 rounded-[24px] border border-border bg-surface p-4"
-      style={CONTINUOUS}
-    >
-      {children}
-    </View>
-  );
+  return <ClerkShellCard innerClassName="gap-4 p-4">{children}</ClerkShellCard>;
 }
 
 /**
@@ -70,28 +61,28 @@ function CreditStatus({ account }: { account: Account }) {
   const meterColor = account.isOverdraft
     ? theme.danger
     : used >= 0.8
-      ? WARNING
-      : theme.accent;
+      ? theme.warning
+      : theme.accentSolid;
 
   return (
     <StatusSurface>
       {cycle ? (
         <View className="flex-row items-center gap-3.5">
-          <RowIcon name="calendar" color={soon ? WARNING : theme.accent} />
+          <RowIcon name="calendar" color={soon ? theme.warning : undefined} />
           <View className="min-w-0 flex-1 gap-0.5">
-            <Text className="font-sans text-[12px] leading-[17px] text-muted">
+            <Text className="font-sans text-[12.5px] leading-[17px] text-foreground-secondary">
               {t("accounts.details.status.nextPayment")}
             </Text>
             <Text
               numberOfLines={1}
-              className="font-manrope-bold text-[17px] leading-[22px] text-foreground"
+              className="font-manrope-semibold text-[16px] leading-[21px] tracking-[-0.2px] text-foreground"
             >
               {formatDate(cycle.nextPaymentDate)}
             </Text>
             {account.linkedBankAccountName ? (
               <Text
                 numberOfLines={1}
-                className="font-sans text-[13px] leading-[18px] text-muted"
+                className="font-sans text-[12.5px] leading-[17px] text-foreground-secondary"
               >
                 {t("accounts.details.status.paidFrom", {
                   account: account.linkedBankAccountName,
@@ -100,7 +91,7 @@ function CreditStatus({ account }: { account: Account }) {
             ) : null}
           </View>
           {countdown ? (
-            <CountPill label={countdown} color={soon ? WARNING : theme.accent} />
+            <CountPill label={countdown} color={soon ? theme.warning : theme.accent} />
           ) : null}
         </View>
       ) : null}
@@ -110,11 +101,11 @@ function CreditStatus({ account }: { account: Account }) {
       {limit > 0 ? (
         <View className="gap-3">
           <View className="flex-row items-center justify-between gap-3">
-            <Text className="font-manrope-semibold text-[14px] leading-[20px] text-foreground">
+            <Text className="font-manrope-medium text-[14px] leading-[20px] text-foreground">
               {t("accounts.details.status.creditLimit")}
             </Text>
             <Text
-              className="font-manrope-bold text-[13px] leading-[18px]"
+              className="font-manrope-semibold text-[13px] leading-[18px]"
               style={{ ...TABULAR, color: meterColor }}
             >
               {t("accounts.cards.limitUsed", {
@@ -130,7 +121,7 @@ function CreditStatus({ account }: { account: Account }) {
           <View className="flex-row gap-2.5">
             {account.isOverdraft ? (
               <FigureTile
-                dotColor={theme.danger}
+                dotColor={theme.dangerSolid}
                 label={t("accounts.cards.overdraftTitle")}
                 toneClass={amountsHidden ? "text-foreground" : "text-danger"}
                 value={formatCurrency(
@@ -140,7 +131,7 @@ function CreditStatus({ account }: { account: Account }) {
               />
             ) : (
               <FigureTile
-                dotColor={theme.success}
+                dotColor={theme.successSolid}
                 label={t("accounts.cards.availableCredit")}
                 value={formatCurrency(
                   account.availableCredit ?? 0,
@@ -203,7 +194,7 @@ function SavingsStatus({ account }: { account: Account }) {
         <Text
           accessibilityRole="header"
           numberOfLines={1}
-          className="min-w-0 flex-1 font-manrope-bold text-[17px] leading-[22px] text-foreground"
+          className="min-w-0 flex-1 font-manrope-semibold text-[16px] leading-[21px] tracking-[-0.2px] text-foreground"
         >
           {t("accounts.details.status.savingsTitle")}
         </Text>
@@ -225,7 +216,7 @@ function SavingsStatus({ account }: { account: Account }) {
           <View
             style={{
               flex: Math.max(1 - growthShare, 0.04),
-              backgroundColor: colorWithAlpha(theme.accent, 0.85),
+              backgroundColor: theme.accentSolid,
               borderRadius: 999,
             }}
           />
@@ -233,7 +224,7 @@ function SavingsStatus({ account }: { account: Account }) {
             <View
               style={{
                 flex: Math.max(growthShare, 0.04),
-                backgroundColor: theme.success,
+                backgroundColor: theme.successSolid,
                 borderRadius: 999,
               }}
             />
@@ -243,12 +234,12 @@ function SavingsStatus({ account }: { account: Account }) {
 
       <View className="flex-row gap-2.5">
         <FigureTile
-          dotColor={theme.accent}
+          dotColor={theme.accentSolid}
           label={t("accounts.cards.yourPrincipal")}
           value={formatCurrency(summary.principal, code)}
         />
         <FigureTile
-          dotColor={theme.success}
+          dotColor={theme.successSolid}
           label={t("accounts.cards.earnedGrowth")}
           value={formatCurrency(summary.earnings, code)}
         />

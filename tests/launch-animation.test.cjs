@@ -160,10 +160,10 @@ test("the coin is fully minted before the app mounts underneath it", () => {
   assert.equal(frame.reed, 1);
   assert.equal(frame.opacity, 1, "the fade only starts after the screens have mounted");
   const layout = read("src/app/_layout.tsx");
-  assert.match(layout, /<LaunchAppGate>\s*<OnboardingGate>/, "screens are gated");
+  assert.match(layout, /<LaunchAppGate[^>]*>\s*<OnboardingGate>/, "screens are gated");
   assert.match(
     layout,
-    /<LocalDataProvider>[\s\S]*<LaunchAppGate>/,
+    /<LocalDataProvider>[\s\S]*<LaunchAppGate\b/,
     "data keeps loading above the gate",
   );
   const gate = read("src/shared/ui/launch-gate.tsx");

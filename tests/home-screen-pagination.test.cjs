@@ -223,6 +223,13 @@ function screenHarness(document, insets, sizes = {}) {
     "@/shared/theme/app-theme": {
       useAppThemeColors: () => ({ accent: "#70d2eb", accentForeground: "#083442" }),
     },
+    "@/shared/ui/clerk/backgrounds": { HeaderDots: "HeaderDots" },
+    "@/shared/ui/clerk/controls": { ClerkEmptyState: "ClerkEmptyState" },
+    "@/shared/ui/clerk/surfaces": { Keycap: "Keycap" },
+    "@/shared/ui/clerk/tray-list": {
+      TrayHeaderCell: "TrayHeaderCell",
+      TrayRowCell: "TrayRowCell",
+    },
     "@/shared/lib/use-time-of-day-greeting": {
       useTimeOfDayGreeting: () => "morning",
     },
@@ -273,7 +280,7 @@ function screenHarness(document, insets, sizes = {}) {
       CollapsingHeader: "Header",
       CollapsingHeaderSpacer: "Spacer",
       useCollapsingHeader: () => ({
-        headerHidden: false,
+        headerHidden: scrollY.value >= 40,
         scrollY,
         onScroll() {},
       }),
@@ -299,6 +306,10 @@ function screenHarness(document, insets, sizes = {}) {
       CategoryListRow: "CategoryRow",
     },
     "./components/overview-carousel": { OverviewCarousel: "Overview" },
+    "./components/pinned-controls": {
+      PinnedControls: "PinnedControls",
+      ScrollingControls: "ScrollingControls",
+    },
     "./components/recurring-home-section": {
       RecurringHomeHeader: "Recurring",
       RecurringHomeRow: "RecurringRow",
@@ -685,15 +696,18 @@ for (const [device, top, bottom] of [
     tree = harness.render();
     assert.equal(find(tree, "Details").props.transaction.id, "8-99");
     const layout = list.props.ListHeaderComponent.props.children.find(
-      (child) => child?.props?.onLayout && child?.props?.pointerEvents,
+      (child) =>
+        child?.props?.onLayout && find(child, "ScrollingControls"),
     );
     layout.props.onLayout({ nativeEvent: { layout: { y: 400 } } });
-    harness.render();
-    harness.scrollY.setValue(500);
+    // Mounted before any scrolling, so nothing has to render to reveal it.
     tree = harness.render();
-    const sticky = tree.props.children[0].props.children.at(-1);
-    assert.equal(sticky.props.style[1].top, top + 8);
-    assert.ok(find(sticky, "MonthSelector"));
+    const pinned = find(tree, "PinnedControls");
+    assert.equal(pinned.props.top, top + 8);
+    assert.equal(pinned.props.pinAt, 400 - top - 8);
+    assert.equal(pinned.props.scrollY, harness.scrollY);
+    assert.ok(find(pinned, "MonthSelector"));
+    harness.scrollY.setValue(500);
     find(list.props.ListHeaderComponent, "MonthSelector").props.onPrevious();
     tree = harness.render();
     list = find(tree, "FlatList");
@@ -737,7 +751,8 @@ for (const [device, top, bottom] of [
       scrollToOffset: (command) => scrollCommands.push(command),
     };
     const layout = initialList.props.ListHeaderComponent.props.children.find(
-      (child) => child?.props?.onLayout && child?.props?.pointerEvents,
+      (child) =>
+        child?.props?.onLayout && find(child, "ScrollingControls"),
     );
     layout.props.onLayout({ nativeEvent: { layout: { y: 400 } } });
     harness.render();
@@ -751,7 +766,7 @@ for (const [device, top, bottom] of [
     ]) {
       harness.scrollY.setValue(650);
       tree = harness.render();
-      const dock = tree.props.children[0].props.children.at(-1);
+      const dock = find(tree, "PinnedControls");
       find(dock, "Selector").props.onChange(section);
       tree = harness.render();
       const list = find(tree, "FlatList");
@@ -761,6 +776,8 @@ for (const [device, top, bottom] of [
         "the measured header must stay mounted",
       );
       assert.equal(harness.scrollY.value, 400 - top - 8);
+      // Short sections stay long enough for the selector not to jump away.
+      assert.ok(list.props.contentContainerStyle[1].minHeight > 400 - top);
       assert.deepEqual(scrollCommands.at(-1), {
         offset: 400 - top - 8,
         animated: false,
@@ -780,5 +797,32 @@ for (const [device, top, bottom] of [
     }
     assert.equal(harness.counts.overview, 1);
     assert.equal(harness.counts.indexed, 1);
+  });
+
+  test(`${device}: an empty section does not scroll into blank space`, () => {
+    const harness = screenHarness(fixture(), { top, bottom });
+    const minHeight = () =>
+      find(harness.render(), "FlatList").props.contentContainerStyle[1]
+        .minHeight;
+    const header = find(harness.render(), "FlatList").props.ListHeaderComponent;
+    header.props.children
+      .find(
+        (child) =>
+          child?.props?.onLayout && find(child, "ScrollingControls"),
+      )
+      .props.onLayout({ nativeEvent: { layout: { y: 400 } } });
+    // Scrolling down, however far, never adds length of its own.
+    for (const offset of [0, 200, 500]) {
+      harness.scrollY.setValue(offset);
+      assert.equal(minHeight(), undefined, `at ${offset}`);
+    }
+    // Held only after a switch from the pinned controls, until back at the top.
+    find(find(harness.render(), "PinnedControls"), "Selector").props.onChange(
+      "recurring",
+    );
+    assert.ok(minHeight() > 400);
+    harness.scrollY.setValue(0);
+    harness.render();
+    assert.equal(minHeight(), undefined, "back at the top");
   });
 }

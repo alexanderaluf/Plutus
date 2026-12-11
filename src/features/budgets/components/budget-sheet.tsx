@@ -35,7 +35,7 @@ export function BudgetSheet({
         <View style={{ flex: 1, direction }}>
           <View
             style={{
-              width: 38,
+              width: 36,
               height: 4,
               borderRadius: 2,
               backgroundColor: c.muted,
@@ -46,7 +46,9 @@ export function BudgetSheet({
           />
           <Text
             accessibilityRole="header"
-            className="px-5 pb-4 pt-4 font-manrope-bold text-2xl text-foreground"
+            className="px-5 pb-4 pt-4"
+            style={{ fontSize: 19, lineHeight: 24 }}
+            variant="heading"
           >
             {title}
           </Text>

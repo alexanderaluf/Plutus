@@ -71,6 +71,7 @@ function loadLayout(safeInsets) {
     "@/shared/theme/app-theme": {
       useAppThemeColors: () => ({ background: "#000000" }),
     },
+    "@/shared/ui/clerk/backgrounds": { HeaderDots: "HeaderDots" },
     "./page-entrance": { entranceChildren: (children) => children },
     "./safe-area-gradients": {
       TopSafeAreaGradient: "TopFade",
@@ -91,10 +92,15 @@ function loadLayout(safeInsets) {
       contexts[tree.type] = tree.props.value;
       const scrollProvider = tree.props.children;
       contexts[scrollProvider.type] = scrollProvider.props.value;
+      const root = scrollProvider.props.children;
+      // The dot grid is decoration behind the page, not part of its layout.
+      const children = root.props.children.filter(
+        (child) => child?.type !== "HeaderDots",
+      );
       return {
         tree,
         scrollY: scrollProvider.props.value,
-        root: scrollProvider.props.children,
+        root: { ...root, props: { ...root.props, children } },
       };
     },
     scroll: (props) => module.exports.EdgeToEdgeScrollView(props),

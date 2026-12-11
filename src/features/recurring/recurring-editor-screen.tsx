@@ -40,11 +40,15 @@ import {
   rankRootCategories,
 } from "@/features/transactions/transaction-form-helpers";
 import { useAppLocalization } from "@/localization/localization-provider";
-import { colorForeground } from "@/shared/icons/colors";
 import { useCurrencyFormat } from "@/shared/lib/use-currency-format";
 import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
 import { Text } from "@/shared/ui/app-text";
 import { DateTimePopover } from "@/shared/ui/date-time-popover";
+import {
+  choicePillStyle,
+  EditorHero,
+  IconTileButton,
+} from "@/shared/ui/clerk/editor";
 import { FilledIcon, type FilledIconName } from "@/shared/ui/filled-icon";
 import {
   CONTINUOUS,
@@ -61,7 +65,6 @@ import { RecordIcon } from "@/shared/ui/record-icon";
 import { DateTimePicker } from "@expo/ui/community/datetime-picker";
 import { uuid } from "expo";
 import { useCalendars } from "expo-localization";
-import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -373,55 +376,15 @@ export function RecurringEditorScreen({ editId }: { editId?: string }) {
         ) : (
           <View className="-mt-2 gap-3">
             {/* Hero: what repeats, and how much. */}
-            <View
-              style={[
-                styles.hero,
-                {
-                  backgroundColor: c.surface,
-                  borderColor: hasAmount
-                    ? colorWithAlpha(typeTone, c.isDark ? 0.42 : 0.3)
-                    : c.border,
-                },
-              ]}
-            >
-              <LinearGradient
-                colors={[
-                  colorWithAlpha(typeTone, c.isDark ? 0.14 : 0.09),
-                  colorWithAlpha(typeTone, 0),
-                ]}
-                end={{ x: 0.8, y: 1 }}
-                pointerEvents="none"
-                start={{ x: 0, y: 0 }}
-                style={StyleSheet.absoluteFill}
-              />
-              <View className="flex-row items-center gap-3.5">
-                <Pressable
-                  accessibilityRole="button"
+            <EditorHero>
+              <View className="flex-row items-center gap-4">
+                <IconTileButton
                   accessibilityLabel={t("recurring.icon")}
-                  onPress={() => {
-                    Keyboard.dismiss();
-                    setSheet("icon");
-                  }}
-                  className="size-[60px] items-center justify-center rounded-[20px]"
-                  style={({ pressed }) => ({
-                    backgroundColor: color,
-                    opacity: pressed ? 0.8 : 1,
-                    ...CONTINUOUS,
-                  })}
-                >
-                  <RecordIcon
-                    name={draft.icon}
-                    pathData={draft.iconPath}
-                    color={colorForeground(color)}
-                    size={30}
-                  />
-                  <View
-                    className="absolute -bottom-1 rounded-full border-2 bg-surface p-1"
-                    style={{ end: -4, borderColor: c.surface }}
-                  >
-                    <FilledIcon name="pencil" size={12} />
-                  </View>
-                </Pressable>
+                  color={color}
+                  icon={draft.icon}
+                  iconPath={draft.iconPath}
+                  onPress={() => setSheet("icon")}
+                />
                 <View className="min-w-0 flex-1 gap-1.5">
                   <FormLabel>{t("recurring.name")}</FormLabel>
                   <FieldInput
@@ -481,23 +444,21 @@ export function RecurringEditorScreen({ editId }: { editId?: string }) {
                       Keyboard.dismiss();
                       setSheet("currency");
                     }}
-                    className="h-11 flex-row items-center gap-1.5 rounded-full px-3.5"
+                    className="clerk-key h-10 flex-row items-center gap-1.5 px-3"
                     style={({ pressed }) => ({
-                      backgroundColor: c.surfaceSecondary,
                       opacity: pressed ? 0.72 : 1,
                     })}
                   >
-                    <Text className="font-manrope-bold text-[15px] text-foreground">
+                    <Text className="font-manrope-semibold text-[15px] text-foreground">
                       {currency?.symbol ?? draft.currencyCode}
                     </Text>
-                    <Text className="font-manrope-semibold text-[12px] text-muted">
+                    <Text className="font-manrope-medium text-[12px] text-muted">
                       {draft.currencyCode}
                     </Text>
                     <FilledIcon
-                      name="chevron-right"
+                      name="chevron-down"
                       size={15}
                       tone="muted"
-                      style={{ transform: [{ rotate: "90deg" }] }}
                     />
                   </Pressable>
                 </View>
@@ -509,7 +470,7 @@ export function RecurringEditorScreen({ editId }: { editId?: string }) {
                   </FormHelp>
                 )}
               </View>
-            </View>
+            </EditorHero>
 
             {/* Same cards and behaviour as a single transaction. */}
             <TransactionCategoryCard
@@ -593,7 +554,7 @@ export function RecurringEditorScreen({ editId }: { editId?: string }) {
                       Keyboard.dismiss();
                       setDatePicker(key);
                     }}
-                    className="min-h-16 flex-1 justify-center gap-0.5 rounded-2xl px-4 py-3"
+                    className="min-h-16 flex-1 justify-center gap-1 rounded-xl border border-border px-3.5 py-2.5"
                     style={({ pressed }) => ({
                       backgroundColor: c.surfaceSecondary,
                       opacity: pressed ? 0.72 : 1,
@@ -606,12 +567,12 @@ export function RecurringEditorScreen({ editId }: { editId?: string }) {
                         size={14}
                         tone="muted"
                       />
-                      <Text className="font-manrope-semibold text-[12px] text-muted">
+                      <Text className="font-manrope-medium text-[12px] text-muted">
                         {t(`recurring.${key}`)}
                       </Text>
                     </View>
                     <Text
-                      className="font-manrope-bold text-[17px] text-foreground"
+                      variant="cardTitle"
                       style={TABULAR}
                     >
                       {key === "start"
@@ -885,7 +846,8 @@ function InstallmentsCard({
                   TABULAR,
                   {
                     color: c.foreground,
-                    backgroundColor: c.surfaceSecondary,
+                    backgroundColor: c.fieldBackground,
+                    borderColor: c.fieldBorder,
                     opacity: busy ? 0.55 : 1,
                   },
                 ]}
@@ -913,11 +875,11 @@ function InstallmentsCard({
               ))}
             </View>
             <View
-              className="gap-1 rounded-2xl px-4 py-3"
+              className="gap-1 rounded-xl border border-border px-3.5 py-3"
               style={{ backgroundColor: c.surfaceSecondary, ...CONTINUOUS }}
             >
               <Text
-                className="font-manrope-bold text-[17px] text-foreground"
+                variant="cardTitle"
                 style={TABULAR}
               >
                 {t("recurring.installments.perInstallment", {
@@ -992,18 +954,16 @@ function StepButton({
       onPress={onPress}
       style={({ pressed }) => [
         styles.step,
-        {
-          backgroundColor: c.surfaceSecondary,
-          opacity: disabled ? 0.4 : pressed ? 0.72 : 1,
-        },
+        { opacity: disabled ? 0.4 : pressed ? 0.72 : 1 },
       ]}
+      className="clerk-key"
     >
       <Text style={[styles.stepGlyph, { color: c.foreground }]}>{glyph}</Text>
     </Pressable>
   );
 }
 
-/** A one-tap choice; the chosen one fills with the accent. */
+/** A one-tap choice; the chosen one takes an accent ring. */
 function Pill({
   selected,
   label,
@@ -1026,24 +986,22 @@ function Pill({
       onPress={onPress}
       style={({ pressed }) => [
         styles.pill,
-        {
-          backgroundColor: selected ? c.accent : c.surfaceSecondary,
-          opacity: pressed ? 0.72 : 1,
-        },
+        choicePillStyle(c, selected),
+        { opacity: pressed ? 0.72 : 1 },
       ]}
     >
       {icon ? (
         <FilledIcon
           name={icon}
           size={15}
-          color={selected ? c.accentForeground : c.muted}
+          color={selected ? c.accent : c.muted}
         />
       ) : null}
       <Text
         numberOfLines={1}
         style={[
           styles.pillLabel,
-          { color: selected ? c.accentForeground : c.foreground },
+          { color: selected ? c.foreground : c.foregroundSecondary },
         ]}
       >
         {label}
@@ -1077,18 +1035,25 @@ function RelationChip({
         onPress={onOpen}
         style={({ pressed }) => [
           styles.pill,
-          { backgroundColor: c.surfaceSecondary, opacity: pressed ? 0.72 : 1 },
+          choicePillStyle(c, false),
+          { borderStyle: "dashed", opacity: pressed ? 0.72 : 1 },
         ]}
       >
         <FilledIcon name={icon} size={15} tone="muted" />
-        <Text style={[styles.pillLabel, { color: c.muted }]}>{title}</Text>
-        <FilledIcon name="plus" size={14} tone="muted" />
+        <Text style={[styles.pillLabel, { color: c.foregroundSecondary }]}>
+          {title}
+        </Text>
+        <FilledIcon name="plus" size={13} tone="muted" />
       </Pressable>
     );
-  const ink = colorForeground(selected.color);
   return (
     <View
-      style={[styles.pill, { backgroundColor: selected.color, paddingEnd: 8 }]}
+      collapsable={false}
+      style={[
+        styles.pill,
+        choicePillStyle(c, true, selected.color),
+        { paddingEnd: 8 },
+      ]}
     >
       <Pressable
         accessibilityRole="button"
@@ -1100,10 +1065,10 @@ function RelationChip({
         <RecordIcon
           name={selected.icon}
           pathData={selected.iconPath}
-          color={ink}
+          color={selected.color}
           size={15}
         />
-        <Text numberOfLines={1} style={[styles.pillLabel, { color: ink }]}>
+        <Text numberOfLines={1} style={[styles.pillLabel, { color: c.foreground }]}>
           {selected.name}
         </Text>
       </Pressable>
@@ -1117,58 +1082,49 @@ function RelationChip({
         style={({ pressed }) => [
           styles.clear,
           {
-            backgroundColor: colorWithAlpha(ink, 0.18),
+            backgroundColor: colorWithAlpha(c.foreground, 0.1),
             opacity: pressed ? 0.6 : 1,
           },
         ]}
       >
-        <FilledIcon name="close" size={12} color={ink} />
+        <FilledIcon name="close" size={12} />
       </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: {
-    borderRadius: 28,
-    borderCurve: "continuous",
-    borderWidth: 1,
-    overflow: "hidden",
-    padding: 16,
-    gap: 14,
-  },
-  nameInput: { fontSize: 17, height: 50 },
+  nameInput: { fontSize: 16 },
   sign: {
-    fontFamily: "Huninn_400Regular",
-    fontSize: 36,
+    fontFamily: "Geist_700Bold",
+    fontSize: 34,
     lineHeight: 44,
     includeFontPadding: false,
   },
   amount: {
     flex: 1,
     minWidth: 0,
-    fontFamily: "Huninn_400Regular",
-    fontSize: 44,
-    lineHeight: 52,
-    letterSpacing: -1,
+    fontFamily: "Geist_700Bold",
+    fontSize: 40,
+    lineHeight: 50,
+    letterSpacing: -1.4,
     paddingVertical: 0,
   },
-  wrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  wrap: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
   pill: {
-    minHeight: 44,
+    minHeight: 38,
     maxWidth: "100%",
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 22,
-    borderCurve: "continuous",
+    paddingHorizontal: 13,
+    paddingVertical: 4,
+    borderRadius: 999,
     flexDirection: "row",
     alignItems: "center",
     gap: 7,
   },
   pillLabel: {
-    fontFamily: "Huninn_400Regular",
-    fontSize: 14,
-    lineHeight: 19,
+    fontFamily: "Geist_500Medium",
+    fontSize: 13.5,
+    lineHeight: 18,
     flexShrink: 1,
   },
   clear: {
@@ -1182,30 +1138,30 @@ const styles = StyleSheet.create({
   step: {
     width: 48,
     height: 48,
-    borderRadius: 24,
     alignItems: "center",
     justifyContent: "center",
   },
   stepGlyph: {
-    fontFamily: "Huninn_400Regular",
-    fontSize: 26,
-    lineHeight: 30,
+    fontFamily: "Geist_600SemiBold",
+    fontSize: 22,
+    lineHeight: 26,
     includeFontPadding: false,
   },
   countInput: {
     flex: 1,
     minWidth: 0,
     height: 48,
-    borderRadius: 16,
+    borderRadius: 10,
     borderCurve: "continuous",
-    fontFamily: "Huninn_400Regular",
-    fontSize: 26,
+    borderWidth: 1,
+    fontFamily: "Geist_700Bold",
+    fontSize: 22,
     textAlign: "center",
     paddingVertical: 0,
   },
   notes: {
     height: "auto",
     minHeight: 88,
-    paddingVertical: 14,
+    paddingVertical: 12,
   },
 });

@@ -10,10 +10,12 @@ import {
   type Category,
 } from "@/data/selectors/category-selectors";
 import { useAppLocalization } from "@/localization/localization-provider";
-import { colorForeground } from "@/shared/icons/colors";
 import { useCurrencyFormat } from "@/shared/lib/use-currency-format";
 import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
 import { Text } from "@/shared/ui/app-text";
+import { elevation } from "@/shared/theme/elevation";
+import { CheckRing, IconKey } from "@/shared/ui/clerk/controls";
+import { CodePill, RecordTile } from "@/shared/ui/clerk/surfaces";
 import { FilledIcon } from "@/shared/ui/filled-icon";
 import { RecordIcon } from "@/shared/ui/record-icon";
 
@@ -56,7 +58,8 @@ function SectionCard({
     <View
       style={[
         styles.card,
-        { backgroundColor: theme.surface, borderColor: theme.border },
+        { backgroundColor: theme.surface },
+        elevation("card", theme.isDark),
       ]}
     >
       <View style={[styles.sectionHeader, styles.inset]}>
@@ -64,7 +67,8 @@ function SectionCard({
           <Text
             accessibilityRole="header"
             numberOfLines={1}
-            style={[styles.label, { color: theme.muted }]}
+            tone="secondary"
+            variant="overline"
           >
             {label}
           </Text>
@@ -86,27 +90,19 @@ function AddButton({
   disabled: boolean;
   onPress: () => void;
 }) {
-  const theme = useAppThemeColors();
   return (
-    <Pressable
+    <IconKey
       accessibilityLabel={label}
-      accessibilityRole="button"
       disabled={disabled}
-      hitSlop={10}
+      icon="plus"
+      iconSize={15}
       onPress={() => {
         Keyboard.dismiss();
         onPress();
       }}
-      style={({ pressed }) => [
-        styles.addButton,
-        {
-          backgroundColor: colorWithAlpha(theme.accent, 0.12),
-          opacity: pressed ? 0.65 : 1,
-        },
-      ]}
-    >
-      <FilledIcon name="plus" size={16} tone="accent" />
-    </Pressable>
+      size={30}
+      style={styles.addButton}
+    />
   );
 }
 
@@ -127,7 +123,7 @@ function AccountRail({
 }) {
   const { t } = useTranslation();
   const { direction } = useAppLocalization();
-  const { amountsHidden, formatCurrency } = useCurrencyFormat();
+  const { amountsHidden, formatBalance } = useCurrencyFormat();
   const theme = useAppThemeColors();
 
   if (accounts.length === 0) {
@@ -146,16 +142,12 @@ function AccountRail({
           styles.emptyTile,
           styles.inset,
           {
-            backgroundColor: colorWithAlpha(
-              theme.accent,
-              theme.isDark ? 0.14 : 0.08,
-            ),
-            borderColor: colorWithAlpha(theme.accent, 0.35),
+            borderColor: theme.fieldBorder,
             opacity: pressed ? 0.72 : 1,
           },
         ]}
       >
-        <FilledIcon name="plus" size={20} tone="accent" />
+        <FilledIcon name="plus" size={16} tone="muted" />
         <Text className="flex-1 font-manrope-semibold text-[15px] text-foreground">
           {emptyLabel}
         </Text>
@@ -189,35 +181,26 @@ function AccountRail({
               styles.accountCard,
               {
                 backgroundColor: selected
-                  ? colorWithAlpha(account.color, theme.isDark ? 0.24 : 0.14)
+                  ? theme.isDark
+                    ? "#2a2a33"
+                    : "#ffffff"
                   : theme.surfaceSecondary,
-                borderColor: selected ? account.color : "transparent",
+                borderColor: selected ? theme.accentSolid : theme.border,
                 opacity: pressed ? 0.75 : 1,
               },
+              selected ? elevation("thumb", theme.isDark) : undefined,
             ]}
           >
             <View style={styles.accountTop}>
-              <View
-                style={[styles.accountIcon, { backgroundColor: account.color }]}
-              >
+              <RecordTile color={account.color} size={32}>
                 <RecordIcon
-                  color={colorForeground(account.color)}
+                  color={account.color}
                   name={account.icon}
                   pathData={account.iconPath}
-                  size={17}
+                  size={16}
                 />
-              </View>
-              {selected ? (
-                <View
-                  style={[styles.checkBadge, { backgroundColor: account.color }]}
-                >
-                  <FilledIcon
-                    color={colorForeground(account.color)}
-                    name="check"
-                    size={13}
-                  />
-                </View>
-              ) : null}
+              </RecordTile>
+              <CheckRing checked={selected} />
             </View>
             <View className="gap-0.5">
               <Text
@@ -230,10 +213,12 @@ function AccountRail({
                 numberOfLines={1}
                 style={[
                   styles.balance,
-                  { color: negative ? theme.danger : theme.muted },
+                  {
+                    color: negative ? theme.danger : theme.foregroundSecondary,
+                  },
                 ]}
               >
-                {formatCurrency(account.balance, account.currencyCode)}
+                {formatBalance(account.balance, account.currencyCode)}
                 {amountsHidden ? ` · ${account.currencyCode}` : ""}
               </Text>
             </View>
@@ -305,7 +290,6 @@ export function TransactionCategoryCard({
               // A chosen subcategory shows on its parent's pill.
               const shown =
                 selected && selectedCategory ? selectedCategory : root;
-              const ink = selected ? colorForeground(shown.color) : null;
 
               return (
                 <Pressable
@@ -334,8 +318,11 @@ export function TransactionCategoryCard({
                     styles.categoryPill,
                     {
                       backgroundColor: selected
-                        ? shown.color
-                        : theme.surfaceSecondary,
+                        ? colorWithAlpha(shown.color, theme.isDark ? 0.24 : 0.12)
+                        : theme.isDark
+                          ? "rgba(255,255,255,0.03)"
+                          : theme.surface,
+                      borderColor: selected ? shown.color : theme.border,
                       opacity: pressed ? 0.72 : 1,
                     },
                   ]}
@@ -344,27 +331,29 @@ export function TransactionCategoryCard({
                     style={[
                       styles.categoryIcon,
                       {
-                        backgroundColor: selected
-                          ? colorWithAlpha(ink!, 0.16)
-                          : colorWithAlpha(
-                              root.color,
-                              theme.isDark ? 0.28 : 0.18,
-                            ),
+                        backgroundColor: colorWithAlpha(
+                          shown.color,
+                          theme.isDark ? 0.26 : 0.14,
+                        ),
                       },
                     ]}
                   >
                     <RecordIcon
-                      color={ink ?? root.color}
+                      color={shown.color}
                       name={shown.icon}
                       pathData={shown.iconPath}
-                      size={16}
+                      size={15}
                     />
                   </View>
                   <Text
                     numberOfLines={1}
                     style={[
                       styles.categoryLabel,
-                      { color: ink ?? theme.foreground },
+                      {
+                        color: selected
+                          ? theme.foreground
+                          : theme.foregroundSecondary,
+                      },
                     ]}
                   >
                     {shown.name}
@@ -381,18 +370,18 @@ export function TransactionCategoryCard({
                       style={({ pressed }) => [
                         styles.pillClear,
                         {
-                          backgroundColor: colorWithAlpha(ink!, 0.18),
+                          backgroundColor: colorWithAlpha(theme.foreground, 0.1),
                           opacity: pressed ? 0.6 : 1,
                         },
                       ]}
                     >
-                      <FilledIcon color={ink!} name="close" size={12} />
+                      <FilledIcon name="close" size={12} />
                     </Pressable>
                   ) : hasChildren ? (
                     <FilledIcon
                       color={theme.muted}
                       name="chevron-right"
-                      size={15}
+                      size={13}
                     />
                   ) : null}
                 </Pressable>
@@ -413,14 +402,13 @@ export function TransactionCategoryCard({
             style={({ pressed }) => [
               styles.emptyTile,
               {
-                backgroundColor: theme.surfaceSecondary,
-                borderColor: colorWithAlpha(theme.border, 0.9),
+                borderColor: theme.fieldBorder,
                 opacity: pressed ? 0.72 : 1,
               },
             ]}
           >
-            <FilledIcon name="plus" size={18} tone="accent" />
-            <Text className="font-manrope-semibold text-[15px] text-accent">
+            <FilledIcon name="plus" size={16} tone="muted" />
+            <Text className="font-manrope-semibold text-[14.5px] text-foreground">
               {t("transactions.form.selectCategory")}
             </Text>
           </Pressable>
@@ -510,14 +498,17 @@ export function TransactionAccountCard({
     <View
       style={[
         styles.card,
-        { backgroundColor: theme.surface, borderColor: theme.border, direction },
+        { backgroundColor: theme.surface, direction },
+        elevation("card", theme.isDark),
       ]}
     >
       <View style={[styles.sectionHeader, styles.inset]}>
         <Text
           accessibilityRole="header"
           numberOfLines={1}
-          style={[styles.label, { color: theme.muted, flex: 1 }]}
+          className="flex-1"
+          tone="secondary"
+          variant="overline"
         >
           {t("transactions.common.fields.transferFrom")}
         </Text>
@@ -558,17 +549,15 @@ export function TransactionAccountCard({
           style={({ pressed }) => [
             styles.swapButton,
             {
-              backgroundColor: canSwap
-                ? theme.accent
-                : theme.surfaceSecondary,
-              opacity: pressed ? 0.72 : 1,
+              backgroundColor: theme.isDark ? "#26262e" : "#ffffff",
+              opacity: !canSwap ? 0.45 : pressed ? 0.72 : 1,
             },
+            elevation("secondary", theme.isDark),
           ]}
         >
           <FilledIcon
             name="swap-horizontal"
-            size={20}
-            tone={canSwap ? "accent-foreground" : "muted"}
+            size={18}
             style={{ transform: [{ rotate: "90deg" }] }}
           />
         </Pressable>
@@ -585,21 +574,14 @@ export function TransactionAccountCard({
           <Text
             accessibilityRole="header"
             numberOfLines={1}
-            style={[styles.label, { color: theme.muted, flexShrink: 1 }]}
+            className="shrink"
+            tone="secondary"
+            variant="overline"
           >
             {t("transactions.common.fields.transferTo")}
           </Text>
           {selectedAccount ? (
-            <View
-              style={[
-                styles.codeBadge,
-                { backgroundColor: theme.surfaceSecondary },
-              ]}
-            >
-              <Text className="font-manrope-semibold text-[11px] tracking-wider text-muted">
-                {selectedAccount.currencyCode}
-              </Text>
-            </View>
+            <CodePill>{selectedAccount.currencyCode}</CodePill>
           ) : null}
         </View>
         <AddButton
@@ -626,17 +608,13 @@ export function TransactionAccountCard({
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 24,
+    borderRadius: 16,
     borderCurve: "continuous",
-    borderWidth: 1,
-    overflow: "hidden",
-    paddingTop: 14,
+    paddingTop: 12,
     paddingBottom: 16,
-    gap: 12,
+    gap: 10,
   },
-  inset: {
-    marginHorizontal: 16,
-  },
+  inset: { marginHorizontal: 14 },
   sectionHeader: {
     flexDirection: "row",
     alignItems: "center",
@@ -644,33 +622,21 @@ const styles = StyleSheet.create({
     gap: 8,
     minHeight: 30,
   },
-  label: {
-    fontFamily: "Huninn_400Regular",
-    fontSize: 13,
-    lineHeight: 18,
-  },
-  addButton: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  addButton: { borderRadius: 8 },
   railContent: {
-    paddingHorizontal: 16,
-    gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 2,
+    gap: 8,
     alignItems: "stretch",
   },
-  railBottom: {
-    marginTop: -2,
-  },
+  railBottom: { marginTop: -2 },
   accountCard: {
-    width: 156,
+    width: 150,
     minHeight: 92,
-    padding: 12,
-    borderRadius: 18,
+    padding: 11,
+    borderRadius: 12,
     borderCurve: "continuous",
-    borderWidth: 1.5,
+    borderWidth: 1,
     justifyContent: "space-between",
     gap: 10,
   },
@@ -679,94 +645,64 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  accountIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: 11,
-    borderCurve: "continuous",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  checkBadge: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   balance: {
-    fontFamily: "Huninn_400Regular",
+    fontFamily: "GeistMono_400Regular",
     fontSize: 12,
     lineHeight: 16,
     fontVariant: ["tabular-nums"],
   },
   emptyTile: {
-    minHeight: 52,
+    minHeight: 50,
     paddingHorizontal: 14,
-    borderRadius: 16,
+    borderRadius: 12,
     borderCurve: "continuous",
+    borderStyle: "dashed",
     borderWidth: 1,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 10,
   },
-  bridge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  bridgeLine: {
-    flex: 1,
-    height: StyleSheet.hairlineWidth,
-  },
+  bridge: { flexDirection: "row", alignItems: "center", gap: 10 },
+  bridgeLine: { flex: 1, height: StyleSheet.hairlineWidth },
   swapButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 38,
+    height: 38,
+    borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
   },
-  codeBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 999,
-  },
-  categoryWrap: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
-  },
+  categoryWrap: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
   categoryPill: {
-    minHeight: 44,
+    minHeight: 38,
     maxWidth: "100%",
-    paddingStart: 6,
-    paddingEnd: 13,
-    paddingVertical: 6,
-    borderRadius: 22,
-    borderCurve: "continuous",
+    paddingStart: 5,
+    paddingEnd: 12,
+    paddingVertical: 4,
+    borderRadius: 999,
+    borderWidth: 1,
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    gap: 7,
   },
   categoryIcon: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
   },
   pillClear: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
   },
   categoryLabel: {
-    fontFamily: "Huninn_400Regular",
-    fontSize: 14,
-    lineHeight: 19,
+    fontFamily: "Geist_500Medium",
+    fontSize: 13.5,
+    lineHeight: 18,
     flexShrink: 1,
   },
 });

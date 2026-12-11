@@ -23,11 +23,16 @@ import { useCurrencyFormat } from "@/shared/lib/use-currency-format";
 import { useAppDate } from "@/shared/lib/use-app-date";
 import { useAppThemeColors } from "@/shared/theme/app-theme";
 import { Text } from "@/shared/ui/app-text";
+import { HeaderDots } from "@/shared/ui/clerk/backgrounds";
+import { ClerkEmptyState } from "@/shared/ui/clerk/controls";
+import { SheetHeader } from "@/shared/ui/clerk/sheet";
+import { CodePill, Keycap, RecordTile, SectionLabel } from "@/shared/ui/clerk/surfaces";
+import { RecordIcon } from "@/shared/ui/record-icon";
 import { FilledIcon } from "@/shared/ui/filled-icon";
 import { AppBottomSheetPortal } from "@/shared/ui/app-bottom-sheet-portal";
 import { useBottomSheetInitialPositionFix } from "@/shared/ui/use-bottom-sheet-initial-position-fix";
 import { useRouter } from "expo-router";
-import { Button } from "heroui-native";
+import { Button } from "@/shared/ui/clerk/button";
 import { BottomSheet } from "@/shared/ui/app-bottom-sheet";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -40,7 +45,6 @@ import {
   useListEntrance,
 } from "@/shared/ui/page-entrance";
 import {
-  BudgetBadge,
   BudgetChart,
   BudgetHeader,
   BudgetPanel,
@@ -205,13 +209,14 @@ export function BudgetDetailsScreen({ id }: { id: string }) {
   const b = budget;
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
+      <HeaderDots />
       <Animated.FlatList
         data={b.transactions}
         keyExtractor={(t) => `${rowOrderKey}:${t.id}`}
         contentContainerStyle={{
           paddingHorizontal: 16,
           paddingBottom: 100 + insets.bottom,
-          gap: 12,
+          gap: 8,
         }}
         onScroll={onScroll}
         scrollEventThrottle={16}
@@ -235,99 +240,134 @@ export function BudgetDetailsScreen({ id }: { id: string }) {
             )}
             <BudgetChart budget={b} />
             <BudgetPanel>
-              <Text
-                className="font-manrope-semibold text-lg"
-                style={{ color: b.color }}
-              >
-                {t("budgets.details.categoryBreakdown")}
-              </Text>
+              <View className="flex-row items-center gap-3">
+                <Keycap icon="chart-donut-variant" />
+                <Text className="flex-1" variant="cardTitle">
+                  {t("budgets.details.categoryBreakdown")}
+                </Text>
+              </View>
               {b.breakdown.map((cat) => (
-                <View key={cat.id} className="flex-row items-center gap-3 py-2">
-                  <BudgetBadge budget={cat} />
-                  <View className="flex-1 gap-3">
-                    <View className="flex-row justify-between gap-2">
-                      <Text className="flex-1 font-manrope-medium text-foreground">
+                <View key={cat.id} className="flex-row items-center gap-3">
+                  <RecordTile color={cat.color} size={36}>
+                    <RecordIcon
+                      color={cat.color}
+                      name={cat.icon}
+                      pathData={cat.iconPath}
+                      size={17}
+                    />
+                  </RecordTile>
+                  <View className="min-w-0 flex-1 gap-1.5">
+                    <View className="flex-row items-center justify-between gap-2">
+                      <Text
+                        className="min-w-0 flex-1"
+                        numberOfLines={1}
+                        variant="bodyMedium"
+                      >
                         {cat.name}
                       </Text>
-                      <Text className="text-sm text-muted">
+                      <Text
+                        style={{ fontVariant: ["tabular-nums"] }}
+                        variant="bodyMedium"
+                      >
+                        {formatCurrency(cat.amount, b.currencyCode)}
+                      </Text>
+                    </View>
+                    <View className="flex-row items-center gap-2">
+                      <View className="flex-1">
+                        <BudgetProgress
+                          percent={
+                            b.tracked ? (cat.amount / b.tracked) * 100 : 0
+                          }
+                          color={cat.color}
+                        />
+                      </View>
+                      <Text tone="secondary" variant="monoSm">
                         {b.tracked
                           ? Math.round((cat.amount / b.tracked) * 100)
                           : 0}
-                        %{" "}
-                        <Text className="font-manrope-semibold text-foreground">
-                          {formatCurrency(cat.amount, b.currencyCode)}
-                        </Text>
+                        %
                       </Text>
                     </View>
-                    <BudgetProgress
-                      percent={b.tracked ? (cat.amount / b.tracked) * 100 : 0}
-                      color={cat.color}
-                    />
                   </View>
                 </View>
               ))}
               {!b.breakdown.length && (
-                <Text className="text-muted">
+                <Text tone="secondary" variant="caption">
                   {t("budgets.details.noCategoryActivity")}
                 </Text>
               )}
             </BudgetPanel>
             <BudgetPanel>
-              <Text className="font-manrope-semibold text-foreground">
+              <Text variant="mono">
                 {formatDateRange(
                   b.range.start,
                   new Date(b.range.end.getTime() - 1),
                 )}
               </Text>
-              <Text className="text-sm leading-6 text-muted">
+              <Text tone="secondary" variant="caption">
                 {t("budgets.details.matchingTransactions", {
                   count: b.transactions.length,
                   currency: b.currencyCode,
                 })}
               </Text>
               {b.excludedCurrencyCount > 0 && (
-                <Text className="text-sm text-muted">
+                <Text tone="secondary" variant="caption">
                   {t("budgets.details.excludedCurrency", {
                     count: b.excludedCurrencyCount,
                   })}
                 </Text>
               )}
               {b.notes.length > 0 && (
-                <Text className="text-base leading-6 text-foreground">
+                <Text variant="body">
                   {b.notes}
                 </Text>
               )}
             </BudgetPanel>
-            <Text className="px-2 pt-4 font-manrope-bold text-xl text-foreground">
-              {t("budgets.details.transactions")}
-            </Text>
+            <View className="pt-3">
+              <SectionLabel
+                trailing={<CodePill>{b.transactions.length}</CodePill>}
+              >
+                {t("budgets.details.transactions")}
+              </SectionLabel>
+            </View>
           </EntranceSections>
         }
         renderItem={({ item: t, index }) => (
           <Reanimated.View
             entering={rowEntering(index)}
-            className="flex-row items-center gap-3 rounded-2xl bg-surface p-4"
+            className="clerk-card flex-row items-center gap-3 px-4 py-3"
           >
-            <View className="flex-1">
-              <Text className="font-manrope-semibold text-base text-foreground">
+            <View className="min-w-0 flex-1">
+              <Text numberOfLines={1} variant="bodyMedium">
                 {t.name}
               </Text>
-              <Text className="mt-1 text-xs text-muted">
+              <Text
+                numberOfLines={1}
+                style={{ fontSize: 12.5, lineHeight: 17 }}
+                tone="secondary"
+                variant="caption"
+              >
                 {t.categoryName} · {t.accountName}
               </Text>
-              <Text className="mt-1 text-xs text-muted">
+              <Text className="mt-0.5" tone="secondary" variant="monoSm">
                 {formatDate(new Date(t.timestamp))}
               </Text>
             </View>
-            <Text className="font-manrope-semibold text-foreground">
+            <Text
+              className="max-w-[45%] shrink-0"
+              numberOfLines={1}
+              style={{ fontVariant: ["tabular-nums"] }}
+              variant="cardTitle"
+            >
               {formatCurrency(t.amount, b.currencyCode)}
             </Text>
           </Reanimated.View>
         )}
         ListEmptyComponent={
-          <Text className="px-3 py-6 text-muted">
-            {t("budgets.details.noTransactions")}
-          </Text>
+          <ClerkEmptyState
+            description={t("budgets.details.noTransactions")}
+            icon="receipt"
+          />
         }
       />
       <CollapsingHeader
@@ -352,15 +392,16 @@ export function BudgetDetailsScreen({ id }: { id: string }) {
               })
             }
           >
-            <FilledIcon name="plus" size={26} />
+            <FilledIcon name="plus" size={19} />
           </Button>
           <Button
             isDisabled={busy}
             variant="ghost"
+            isIconOnly
             accessibilityLabel={t("budgets.details.deleteAccessibility")}
             onPress={() => setSheet("delete")}
           >
-            <FilledIcon name="delete" size={25} tone="danger" />
+            <FilledIcon name="delete" size={18} tone="danger" />
           </Button>
         </BudgetHeader>
       </CollapsingHeader>
@@ -375,12 +416,13 @@ export function BudgetDetailsScreen({ id }: { id: string }) {
       >
         <Button
           isDisabled={busy}
-          className="h-14 rounded-2xl px-6"
+          size="lg"
+          className="px-6"
           onPress={() =>
             router.push({ pathname: "/budgets/[id]/edit", params: { id } })
           }
         >
-          <FilledIcon name="pencil" size={22} tone="accent-foreground" />
+          <FilledIcon color="#ffffff" name="pencil" size={17} />
           <Button.Label>{t("budgets.details.edit")}</Button.Label>
         </Button>
       </EntranceView>
@@ -404,24 +446,21 @@ export function BudgetDetailsScreen({ id }: { id: string }) {
             enableHandlePanningGesture={!busy}
             enableContentPanningGesture={!busy}
             contentContainerClassName="px-5 pb-0 pt-2"
-            backgroundClassName="rounded-t-[28px] bg-surface"
-            handleIndicatorClassName="w-10 bg-muted/40"
+            backgroundClassName="rounded-t-[22px] bg-overlay"
+            handleIndicatorClassName="h-1 w-9 bg-muted/40"
           >
             <View
               className="gap-5"
               style={{ paddingBottom: Math.max(insets.bottom, 16) + 12 }}
             >
-              <View className="items-center gap-3">
-                <View className="size-14 items-center justify-center rounded-full bg-danger/10">
-                  <FilledIcon name="delete" size={30} tone="danger" />
-                </View>
-                <BottomSheet.Title className="text-center text-danger">
-                  {t("budgets.details.deleteTitle")}
-                </BottomSheet.Title>
-              </View>
-              <BottomSheet.Description className="font-sans text-base leading-6">
-                {t("budgets.details.deleteDescription", { name: b.name })}
-              </BottomSheet.Description>
+              <SheetHeader
+                description={t("budgets.details.deleteDescription", {
+                  name: b.name,
+                })}
+                icon="delete"
+                danger
+                title={t("budgets.details.deleteTitle")}
+              />
               {!!error && (
                 <Text accessibilityRole="alert" className="text-danger">
                   {error}

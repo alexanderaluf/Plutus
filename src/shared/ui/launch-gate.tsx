@@ -64,8 +64,17 @@ export function useLaunchPhase() {
   return useSyncExternalStore(subscribePhase, getLaunchPhase, getLaunchPhase);
 }
 
-/** Renders the app's screens once the launch animation allows it. */
-export function LaunchAppGate({ children }: PropsWithChildren) {
+/**
+ * Renders the app's screens once the launch animation allows it and the
+ * bundled fonts are registered. Text drawn before its font is registered keeps
+ * the system font until it re-renders. The fonts load from the app package
+ * while the coin animates, so this adds no wait; a failed or slow load never
+ * holds the app past GATE_FALLBACK_MS.
+ */
+export function LaunchAppGate({
+  children,
+  ready = true,
+}: PropsWithChildren<{ ready?: boolean }>) {
   const current = useLaunchPhase();
   useEffect(() => {
     if (current !== "launching") return;
@@ -75,7 +84,13 @@ export function LaunchAppGate({ children }: PropsWithChildren) {
     );
     return () => clearTimeout(fallback);
   }, [current]);
-  if (current === "launching") return null;
+  const [waited, setWaited] = useState(false);
+  useEffect(() => {
+    if (ready || waited) return;
+    const limit = setTimeout(() => setWaited(true), GATE_FALLBACK_MS);
+    return () => clearTimeout(limit);
+  }, [ready, waited]);
+  if (current === "launching" || !(ready || waited)) return null;
   return (
     <>
       {children}

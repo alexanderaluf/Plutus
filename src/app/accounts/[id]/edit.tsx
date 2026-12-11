@@ -29,7 +29,7 @@ export default function EditAccountRoute() {
             className="py-6"
             onPress={() => router.dismissTo("/accounts")}
           >
-            <Text className="text-accent">
+            <Text className="text-brand">
               {t("accounts.common.backToAccounts")}
             </Text>
           </Pressable>

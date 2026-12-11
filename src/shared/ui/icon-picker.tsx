@@ -1,7 +1,9 @@
 import { EdgeToEdgeLayout } from "@/shared/ui/edge-to-edge-layout";
 import { useCollapsingHeader } from "@/shared/ui/collapsing-header";
 import { BottomSafeAreaGradient } from "@/shared/ui/safe-area-gradients";
-import { Button, Input } from "heroui-native";
+import { Input } from "heroui-native";
+import { ActionButton, Button } from "@/shared/ui/clerk/button";
+import { ClerkEmptyState } from "@/shared/ui/clerk/controls";
 import {
   useDeferredValue,
   useMemo,
@@ -94,12 +96,13 @@ function PickerHeader({
         accessibilityLabel={t("iconPicker.close")}
         onPress={onClose}
       >
-        <FilledIcon name="arrow-left" size={24} />
+        <FilledIcon name="arrow-left" size={18} />
       </Button>
       <View className="flex-1">
         <Text
           accessibilityRole="header"
-          className="font-manrope-bold text-xl text-foreground"
+          style={{ fontSize: 20, lineHeight: 26 }}
+          variant="heading"
         >
           {title}
         </Text>
@@ -306,6 +309,10 @@ function IconPickerContent({
             onChangeText={setQuery}
             autoCorrect={false}
             style={{
+              backgroundColor: colors.fieldBackground,
+              borderColor: colors.fieldBorder,
+              borderRadius: 12,
+              borderWidth: 1,
               direction,
               textAlign: direction === "rtl" ? "right" : "left",
               writingDirection: direction,
@@ -350,7 +357,7 @@ function IconPickerContent({
           }}
           renderSectionHeader={({ section }) => (
             <View className="bg-background px-5 pb-2 pt-5">
-              <Text className="font-manrope-semibold text-base text-accent">
+              <Text tone="secondary" variant="overline">
                 {section.title}
               </Text>
             </View>
@@ -366,19 +373,23 @@ function IconPickerContent({
                     onPress={() =>
                       setDraft({ name: icon.name, pathData: icon.pathData })
                     }
-                    className="size-14 items-center justify-center rounded-full border-2"
+                    className="size-[52px] items-center justify-center rounded-[13px] border"
                     style={({ pressed }) => [
                       {
                         borderColor:
                           draft.name === icon.name
-                            ? colors.accent
+                            ? colors.accentSolid
                             : colors.border,
+                        borderWidth: draft.name === icon.name ? 1.5 : 1,
                         // Brand logos keep their original colors, so they
                         // sit on a white tile in both light and dark themes.
                         backgroundColor: icon.brand
                           ? "#ffffff"
                           : draft.name === icon.name
-                            ? colorWithAlpha(colors.accent, 0.14)
+                            ? colorWithAlpha(
+                                colors.accentSolid,
+                                colors.isDark ? 0.2 : 0.08,
+                              )
                             : colors.surface,
                       },
                       Platform.OS === "android" && styles.androidIconButton,
@@ -409,9 +420,12 @@ function IconPickerContent({
             </View>
           )}
           ListEmptyComponent={
-            <Text className="px-5 py-8 text-center text-muted">
-              {t("iconPicker.empty")}
-            </Text>
+            <View className="px-5 py-8">
+              <ClerkEmptyState
+                icon="magnify-close"
+                description={t("iconPicker.empty")}
+              />
+            </View>
           }
         />
       </View>
@@ -425,27 +439,15 @@ function IconPickerContent({
           },
         ]}
       >
-        <Pressable
+        <ActionButton
           accessibilityLabel={t("iconPicker.doneAccessibility")}
-          accessibilityRole="button"
+          icon="check"
+          label={t("iconPicker.done")}
           onPress={() => {
             onSelect(draft);
             onClose();
           }}
-          style={({ pressed }) => [
-            styles.doneButton,
-            {
-              backgroundColor: colors.accent,
-              borderColor: colorWithAlpha(colors.foreground, 0.18),
-            },
-            pressed && styles.pressed,
-          ]}
-        >
-          <FilledIcon name="check" size={24} tone="accent-foreground" />
-          <Text className="font-manrope-bold text-base text-accent-foreground">
-            {t("iconPicker.done")}
-          </Text>
-        </Pressable>
+        />
       </View>
     </>
   );
@@ -458,25 +460,14 @@ const styles = StyleSheet.create({
   },
   actionDock: {
     left: 0,
-    paddingHorizontal: 12,
+    paddingHorizontal: 16,
     position: "absolute",
     right: 0,
     zIndex: 20,
   },
-  doneButton: {
-    alignItems: "center",
-    borderRadius: 29,
-    borderWidth: 1,
-    flexDirection: "row",
-    gap: 10,
-    height: 58,
-    justifyContent: "center",
-    overflow: "hidden",
-  },
   androidIconButton: {
     alignItems: "center",
-    borderRadius: 30,
-    borderWidth: 1.5,
+    borderRadius: 13,
     aspectRatio: 1,
     height: undefined,
     justifyContent: "center",

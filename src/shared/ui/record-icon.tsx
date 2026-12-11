@@ -1,6 +1,8 @@
 import Svg, { Path } from "react-native-svg";
+import { useUniwind } from "uniwind";
 
-import { FilledIcon, type FilledIconName } from "@/shared/ui/filled-icon";
+import { recordInk } from "@/shared/theme/app-theme";
+import { RecordGlyph, type RecordGlyphName } from "@/shared/ui/record-glyph";
 
 import {
   brandMonoTree,
@@ -27,7 +29,14 @@ type RecordIconProps = {
   size: number;
 };
 
-export function RecordIcon({ color, name, pathData, size }: RecordIconProps) {
+export function RecordIcon({
+  color: recordColor,
+  name,
+  pathData,
+  size,
+}: RecordIconProps) {
+  const { theme } = useUniwind();
+  const color = recordInk(recordColor, theme === "dark");
   // Brand logos render as one ink in the app, tinted like every other icon.
   const brand = getBrandIcon(name);
   if (brand)
@@ -42,8 +51,8 @@ export function RecordIcon({ color, name, pathData, size }: RecordIconProps) {
   }
 
   const curatedName = curatedIconNames.has(name)
-    ? (name as FilledIconName)
+    ? (name as RecordGlyphName)
     : "bank";
 
-  return <FilledIcon color={color} name={curatedName} size={size} />;
+  return <RecordGlyph color={color} name={curatedName} size={size} />;
 }

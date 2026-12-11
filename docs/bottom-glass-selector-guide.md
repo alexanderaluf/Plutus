@@ -1,5 +1,11 @@
 # Bottom Glass Selector Implementation Guide
 
+> **Visual style changed.** Colours, radii, heights and shadows now follow
+> [the design system](./design-system.md). This guide still applies to layout,
+> safe areas and scrolling; where the two disagree on looks, the design system
+> wins.
+> The selector is opaque: `blurTarget` adds only a shadow, no blur.
+
 The shared `BottomSafeAreaGradient` is the current implementation. Render it
 over a viewport that reaches the phone bottom. It draws one translucent fade
 through the entire navigation inset; do not append a solid safe-area band or

@@ -5,9 +5,12 @@ import { Keyboard, Pressable, StyleSheet, View } from "react-native";
 import type { AppDateFormat } from "@/data/model/backup-document";
 import { formatAppDate } from "@/data/model/onboarding";
 import { useAppLocalization } from "@/localization/localization-provider";
-import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
+import { useAppThemeColors } from "@/shared/theme/app-theme";
 import { Text } from "@/shared/ui/app-text";
 import { DateTimePopover } from "@/shared/ui/date-time-popover";
+import { elevation } from "@/shared/theme/elevation";
+import { Chip } from "@/shared/ui/clerk/controls";
+import { CodePill, Keycap } from "@/shared/ui/clerk/surfaces";
 import { FilledIcon } from "@/shared/ui/filled-icon";
 
 import {
@@ -61,70 +64,32 @@ export function TransactionScheduleSection({
     <View
       style={[
         styles.card,
-        {
-          backgroundColor: theme.surface,
-          borderColor: theme.border,
-          direction,
-        },
+        { backgroundColor: theme.surface, direction },
+        elevation("card", theme.isDark),
       ]}
     >
       {/* Quick Date Bar */}
       <View style={styles.dayRow}>
-        <Pressable
-          accessibilityLabel={t("search.results.today")}
+        <Chip
           accessibilityRole="radio"
-          accessibilityState={{ checked: isToday, disabled }}
-          disabled={disabled}
+          label={t("search.results.today")}
+          selected={isToday}
           onPress={() => {
+            if (disabled) return;
             Keyboard.dismiss();
             onQuickPreset("today");
           }}
-          style={({ pressed }) => [
-            styles.presetPill,
-            {
-              backgroundColor: isToday ? theme.accent : theme.surfaceSecondary,
-              opacity: pressed ? 0.72 : 1,
-            },
-          ]}
-        >
-          <Text
-            numberOfLines={1}
-            style={[
-              styles.pillText,
-              { color: isToday ? theme.accentForeground : theme.foreground },
-            ]}
-          >
-            {t("search.results.today")}
-          </Text>
-        </Pressable>
-
-        <Pressable
-          accessibilityLabel={t("search.results.yesterday")}
+        />
+        <Chip
           accessibilityRole="radio"
-          accessibilityState={{ checked: isYesterday, disabled }}
-          disabled={disabled}
+          label={t("search.results.yesterday")}
+          selected={isYesterday}
           onPress={() => {
+            if (disabled) return;
             Keyboard.dismiss();
             onQuickPreset("yesterday");
           }}
-          style={({ pressed }) => [
-            styles.presetPill,
-            {
-              backgroundColor: isYesterday ? theme.accent : theme.surfaceSecondary,
-              opacity: pressed ? 0.72 : 1,
-            },
-          ]}
-        >
-          <Text
-            numberOfLines={1}
-            style={[
-              styles.pillText,
-              { color: isYesterday ? theme.accentForeground : theme.foreground },
-            ]}
-          >
-            {t("search.results.yesterday")}
-          </Text>
-        </Pressable>
+        />
 
         <Pressable
           accessibilityLabel={t("transactions.form.changeDate", {
@@ -137,26 +102,18 @@ export function TransactionScheduleSection({
             Keyboard.dismiss();
             onOpenPicker("date");
           }}
+          className="clerk-key"
           style={({ pressed }) => [
             styles.calendarPill,
-            {
-              backgroundColor: isCustomDate ? theme.accent : theme.surfaceSecondary,
-              opacity: pressed ? 0.72 : 1,
-            },
+            { opacity: pressed ? 0.72 : 1 },
           ]}
         >
           <FilledIcon
-            color={isCustomDate ? theme.accentForeground : theme.muted}
+            color={isCustomDate ? theme.accent : theme.muted}
             name="calendar"
             size={15}
           />
-          <Text
-            numberOfLines={1}
-            style={[
-              styles.calendarText,
-              { color: isCustomDate ? theme.accentForeground : theme.foreground },
-            ]}
-          >
+          <Text numberOfLines={1} variant="mono">
             {formattedDate}
           </Text>
           <DateTimePopover
@@ -176,7 +133,7 @@ export function TransactionScheduleSection({
       <View
         style={[
           styles.divider,
-          { backgroundColor: colorWithAlpha(theme.border, 0.75) },
+          { backgroundColor: theme.border },
         ]}
       />
 
@@ -198,17 +155,15 @@ export function TransactionScheduleSection({
         ]}
       >
         <View className="flex-row items-center gap-2.5">
-          <FilledIcon name="clock" size={18} tone="muted" />
-          <Text className="font-manrope-semibold text-[15px] text-foreground">
+          <Keycap icon="clock" size={32} />
+          <Text variant="bodyMedium">
             {t("transactions.form.time")}
           </Text>
         </View>
 
         <View className="flex-row items-center gap-1.5">
-          <Text style={[styles.timeValue, { color: theme.foreground }]}>
-            {formattedTime}
-          </Text>
-          <FilledIcon name="chevron-right" size={16} tone="muted" />
+          <CodePill>{formattedTime}</CodePill>
+          <FilledIcon name="chevron-right" size={15} tone="muted" />
         </View>
 
         <DateTimePopover
@@ -228,12 +183,7 @@ export function TransactionScheduleSection({
 }
 
 const styles = StyleSheet.create({
-  card: {
-    borderRadius: 24,
-    borderCurve: "continuous",
-    borderWidth: 1,
-    overflow: "hidden",
-  },
+  card: { borderRadius: 16, borderCurve: "continuous" },
   dayRow: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -241,53 +191,24 @@ const styles = StyleSheet.create({
     gap: 8,
     padding: 14,
   },
-  presetPill: {
-    minHeight: 44,
-    paddingHorizontal: 15,
-    borderRadius: 14,
-    borderCurve: "continuous",
-    alignItems: "center",
-    justifyContent: "center",
-  },
   calendarPill: {
     flexGrow: 1,
     minWidth: 112,
-    minHeight: 44,
+    minHeight: 40,
     paddingHorizontal: 12,
-    borderRadius: 14,
     borderCurve: "continuous",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 6,
+    gap: 7,
   },
-  pillText: {
-    fontFamily: "Huninn_400Regular",
-    fontSize: 14,
-    lineHeight: 19,
-  },
-  calendarText: {
-    fontFamily: "Huninn_400Regular",
-    fontSize: 14,
-    lineHeight: 19,
-    fontVariant: ["tabular-nums"],
-  },
-  divider: {
-    height: StyleSheet.hairlineWidth,
-    marginHorizontal: 14,
-  },
+  divider: { height: StyleSheet.hairlineWidth, marginStart: 58 },
   timeRow: {
-    minHeight: 52,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
+    minHeight: 54,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-  },
-  timeValue: {
-    fontFamily: "Huninn_400Regular",
-    fontSize: 16,
-    lineHeight: 21,
-    fontVariant: ["tabular-nums"],
   },
 });

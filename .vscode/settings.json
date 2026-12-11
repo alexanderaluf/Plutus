@@ -12,7 +12,6 @@
   "tailwindCSS.files.exclude": [
     "**/.agents/**",
     "**/.expo/**",
-    "**/.expo-validation/**",
     "**/.git/**",
     "**/node_modules/**"
   ],

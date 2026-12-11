@@ -9,6 +9,7 @@ import {
 } from "@/shared/ui/amount-privacy";
 
 import {
+  formatBalance as formatBalanceValue,
   formatCurrency as formatCurrencyValue,
   formatSignedCurrency as formatSignedCurrencyValue,
 } from "./currency";
@@ -66,6 +67,9 @@ export function useCurrencyFormat() {
         hidden ? AMOUNT_MASK : formatCurrencyValue(value, currency),
       formatSignedCurrency: (value: number, currency = "USD") =>
         hidden ? AMOUNT_MASK : formatSignedCurrencyValue(value, currency),
+      /** For balances and nets: shows the minus, never a plus. */
+      formatBalance: (value: number, currency = "USD") =>
+        hidden ? AMOUNT_MASK : formatBalanceValue(value, currency),
     }),
     [hidden],
   );

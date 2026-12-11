@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   type Animated as NativeAnimated,
-  Pressable,
   StyleSheet,
   useWindowDimensions,
 } from "react-native";
@@ -14,12 +13,11 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
-import { FilledIcon } from "@/shared/ui/filled-icon";
+import { IconKey } from "@/shared/ui/clerk/controls";
 
-// Mirrors the bottom navigation dock: 12pt edge inset, 58pt action button.
-const DOCK_EDGE = 12;
-const ACTION_SIZE = 58;
+// Mirrors the bottom navigation dock: 16pt edge inset, 62pt action button.
+const DOCK_EDGE = 16;
+const ACTION_SIZE = 62;
 const SIZE = 46;
 const GAP = 12;
 
@@ -40,7 +38,6 @@ export function ScrollTopButton({
   onPress,
 }: ScrollTopButtonProps) {
   const { t } = useTranslation();
-  const theme = useAppThemeColors();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const [scrolledDown, setScrolledDown] = useState(false);
@@ -75,42 +72,19 @@ export function ScrollTopButton({
         },
       ]}
     >
-      <Pressable
-        accessibilityRole="button"
+      <IconKey
         accessibilityLabel={t("search.results.scrollTop")}
-        hitSlop={8}
+        icon="chevron-up"
+        iconSize={22}
         onPress={onPress}
-        style={({ pressed }) => [
-          styles.button,
-          {
-            // No BlurView here: this screen is inside the tab shell's blur
-            // target, and a descendant BlurView would capture itself on Android.
-            backgroundColor: colorWithAlpha(theme.surface, 0.94),
-            borderColor: theme.border,
-            shadowColor: "#000",
-          },
-          pressed && styles.pressed,
-        ]}
-      >
-        <FilledIcon name="chevron-up" size={26} />
-      </Pressable>
+        size={SIZE}
+        style={styles.button}
+      />
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   dock: { position: "absolute", zIndex: 25 },
-  button: {
-    alignItems: "center",
-    borderRadius: SIZE / 2,
-    borderWidth: 1,
-    elevation: 4,
-    height: SIZE,
-    justifyContent: "center",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.18,
-    shadowRadius: 10,
-    width: SIZE,
-  },
-  pressed: { opacity: 0.72 },
+  button: { borderRadius: 14 },
 });

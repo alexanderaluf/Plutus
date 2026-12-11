@@ -1,11 +1,5 @@
 import { Fragment, memo, useMemo, type ReactNode } from "react";
-import {
-  Platform,
-  ScrollView,
-  View,
-  type StyleProp,
-  type TextStyle,
-} from "react-native";
+import { ScrollView, View, type StyleProp, type TextStyle } from "react-native";
 
 import { Text } from "@/shared/ui/app-text";
 import {
@@ -19,7 +13,7 @@ import {
 import { detectDirection, type TextDirection } from "../text-direction";
 import { useMentions } from "./mention-context";
 
-const MONOSPACE = Platform.select({ ios: "Menlo", default: "monospace" });
+const MONOSPACE = "GeistMono_400Regular";
 
 /**
  * Invisible marks fix the bidi base direction, so a Hebrew line that opens
@@ -74,7 +68,7 @@ function MentionName({ refId }: { refId: string }) {
   return (
     <Text
       accessibilityRole="link"
-      className="font-manrope-semibold text-accent"
+      className="font-manrope-semibold text-brand"
       onPress={() => mentions.press(refId)}
     >
       {label}
@@ -109,19 +103,19 @@ function Inline({ nodes }: { nodes: InlineNode[] }) {
             );
           case "italic":
             return (
-              <Text key={index} style={{ fontStyle: "italic" }}>
+              <Text key={index} className="font-inherit" style={{ fontStyle: "italic" }}>
                 <Inline nodes={node.children} />
               </Text>
             );
           case "strike":
             return (
-              <Text key={index} style={{ textDecorationLine: "line-through" }}>
+              <Text key={index} className="font-inherit" style={{ textDecorationLine: "line-through" }}>
                 <Inline nodes={node.children} />
               </Text>
             );
           case "link":
             return (
-              <Text key={index} className="text-accent">
+              <Text key={index} className="font-inherit text-brand">
                 <Inline nodes={node.children} />
               </Text>
             );
@@ -144,8 +138,8 @@ function Inline({ nodes }: { nodes: InlineNode[] }) {
 }
 
 const HEADING_CLASS = {
-  1: "mt-2 text-[22px] leading-8",
-  2: "mt-2 text-[19px] leading-7",
+  1: "mt-2 text-[21px] leading-8 tracking-tight",
+  2: "mt-2 text-[18px] leading-7 tracking-tight",
   3: "mt-1 text-[16px] leading-6",
 } as const;
 
@@ -225,7 +219,7 @@ function Table({
                 >
                   <DirText
                     dir={dir}
-                    className={`text-sm leading-5 ${rowIndex === 0 ? "font-manrope-bold text-muted" : "text-foreground"}`}
+                    className={`text-sm leading-5 ${rowIndex === 0 ? "font-manrope-semibold text-foreground-secondary" : "text-foreground"}`}
                     style={{
                       textAlign: cellAlign(
                         block.align[column] ?? null,
@@ -274,7 +268,7 @@ function Block({ block, dir }: { block: MarkdownBlock; dir: TextDirection }) {
             >
               <DirText
                 dir={dir}
-                className={`text-[15px] leading-6 ${block.ordered ? "min-w-5 text-muted" : "text-accent"}`}
+                className={`text-[15px] leading-6 ${block.ordered ? "min-w-5 text-muted" : "text-brand"}`}
               >
                 {item.marker}
               </DirText>
@@ -292,7 +286,7 @@ function Block({ block, dir }: { block: MarkdownBlock; dir: TextDirection }) {
       );
     case "quote":
       return (
-        <View className="rounded-e-xl border-s-4 border-accent bg-surface-secondary px-3.5 py-2.5">
+        <View className="rounded-e-xl border-s-2 border-brand-solid bg-surface-secondary px-3.5 py-2.5">
           <DirText dir={dir} className="text-[15px] leading-6 text-foreground" style={{ fontStyle: "italic" }}>
             <Inline nodes={block.content} />
           </DirText>
@@ -302,7 +296,7 @@ function Block({ block, dir }: { block: MarkdownBlock; dir: TextDirection }) {
       return (
         <ScrollView
           horizontal
-          className="rounded-xl bg-surface-secondary"
+          className="rounded-xl border border-border bg-surface-secondary"
           contentContainerClassName="p-3"
         >
           <DirText

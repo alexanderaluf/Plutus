@@ -9,6 +9,7 @@ import Animated, {
 
 import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
 import { Text } from "@/shared/ui/app-text";
+import { Keycap } from "@/shared/ui/clerk/surfaces";
 import { FilledIcon, type FilledIconName } from "@/shared/ui/filled-icon";
 import { RecordIcon } from "@/shared/ui/record-icon";
 
@@ -77,15 +78,7 @@ export function TransactionSelectionSection({
         className={`${compact ? "min-h-14 gap-3 py-1" : "min-h-16 gap-4 py-2"} flex-row items-center`}
         style={({ pressed }) => ({ opacity: pressed ? 0.68 : 1 })}
       >
-        <View
-          className={`${compact ? "size-8" : "size-10"} items-center justify-center`}
-        >
-          <FilledIcon
-            name={icon}
-            size={compact ? 23 : 28}
-            tone={expanded ? "accent" : "foreground"}
-          />
-        </View>
+        <Keycap icon={icon} size={compact ? 32 : 36} />
         <View className="flex-1 gap-0.5">
           <Text
             className={`font-manrope-semibold text-foreground ${compact ? "text-sm" : "text-base"}`}
@@ -97,16 +90,15 @@ export function TransactionSelectionSection({
           </Text>
           <Text
             numberOfLines={1}
-            className={`font-sans ${compact ? "text-xs" : "text-sm"} ${selected ? "text-accent" : "text-muted"}`}
+            className={`font-sans ${compact ? "text-xs" : "text-sm"} ${selected ? "text-brand" : "text-foreground-secondary"}`}
           >
             {selected ? (selectedLabel ?? selected.name) : placeholder}
           </Text>
         </View>
         <FilledIcon
-          name="chevron-right"
-          size={compact ? 21 : 24}
-          tone={expanded ? "accent" : "foreground"}
-          style={{ transform: [{ rotate: expanded ? "-90deg" : "90deg" }] }}
+          name={expanded ? "chevron-up" : "chevron-down"}
+          size={16}
+          tone="muted"
         />
       </Pressable>
 
@@ -146,9 +138,9 @@ export function TransactionSelectionSection({
                 style={({ pressed }) => [
                   {
                     backgroundColor: isSelected
-                      ? colorWithAlpha(theme.accent, 0.14)
+                      ? colorWithAlpha(option.color, theme.isDark ? 0.24 : 0.12)
                       : theme.surface,
-                    borderColor: isSelected ? theme.accent : theme.border,
+                    borderColor: isSelected ? option.color : theme.border,
                     opacity: pressed ? 0.68 : 1,
                   },
                 ]}
@@ -162,7 +154,7 @@ export function TransactionSelectionSection({
                 <Text
                   numberOfLines={1}
                   className={`max-w-48 font-manrope-medium text-sm ${
-                    isSelected ? "text-accent" : "text-foreground"
+                    isSelected ? "text-foreground" : "text-foreground-secondary"
                   }`}
                 >
                   {option.name}
@@ -186,18 +178,10 @@ export function TransactionSelectionSection({
               )}
               disabled={disabled}
               onPress={onAdd}
-              className={`${compactOptions ? "h-9 gap-1.5 px-2.5" : "h-11 gap-2 px-3"} flex-row items-center rounded-full border border-border bg-surface`}
+              className={`${compactOptions ? "h-9 gap-1.5 px-2.5" : "h-11 gap-2 px-3"} flex-row items-center rounded-full border border-dashed border-border`}
               style={({ pressed }) => ({ opacity: pressed ? 0.68 : 1 })}
             >
-              <View
-                className={`${compactOptions ? "size-5" : "size-6"} items-center justify-center rounded-full border border-accent`}
-              >
-                <FilledIcon
-                  name="plus"
-                  size={compactOptions ? 15 : 17}
-                  tone="accent"
-                />
-              </View>
+              <FilledIcon name="plus" size={14} tone="muted" />
               <Text className="font-manrope-medium text-sm text-foreground">
                 {t("transactions.selection.add")}
               </Text>

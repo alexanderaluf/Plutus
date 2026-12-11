@@ -1,10 +1,12 @@
-import { Button, Checkbox, Dialog } from "heroui-native";
+import { Dialog } from "heroui-native";
+import { ActionButton } from "@/shared/ui/clerk/button";
+import { CheckRing } from "@/shared/ui/clerk/controls";
+import { Keycap } from "@/shared/ui/clerk/surfaces";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 
 import { useAppThemeColors } from "@/shared/theme/app-theme";
 import { Text } from "@/shared/ui/app-text";
-import { FilledIcon } from "@/shared/ui/filled-icon";
 
 /**
  * Leaving the chat frees the model and deletes the conversation. The dialog
@@ -29,16 +31,14 @@ export function LeaveChatDialog({
     <Dialog isOpen={isOpen} onOpenChange={(open) => !open && onStay()}>
       <Dialog.Portal>
         <Dialog.Overlay />
-        <Dialog.Content className="gap-5 border border-border bg-overlay">
+        <Dialog.Content className="gap-5 rounded-[18px] border border-border bg-overlay">
           <View className="items-center gap-3">
-            <View className="size-14 items-center justify-center rounded-full bg-danger/15">
-              <FilledIcon name="delete" size={28} color={danger} />
-            </View>
+            <Keycap icon="delete" size={48} tone={danger} />
             <View className="items-center gap-1.5">
               <Dialog.Title className="text-center font-manrope-bold">
                 {t("localAI.exitTitle")}
               </Dialog.Title>
-              <Dialog.Description className="text-center">
+              <Dialog.Description style={{ textAlign: "center" }}>
                 {t("localAI.exitDescription")}
               </Dialog.Description>
             </View>
@@ -48,32 +48,22 @@ export function LeaveChatDialog({
             accessibilityRole="checkbox"
             accessibilityState={{ checked: doNotShowAgain }}
             onPress={() => onDoNotShowAgainChange(!doNotShowAgain)}
-            className="flex-row items-center gap-3 rounded-2xl border border-border bg-surface-secondary px-4 py-3.5"
+            className="flex-row items-center gap-3 rounded-xl border border-border bg-surface-secondary px-4 py-3.5"
           >
-            <Checkbox
-              // The unchecked fill matches the dialog surface; outline it.
-              className={doNotShowAgain ? undefined : "border-2 border-muted"}
-              isSelected={doNotShowAgain}
-              onSelectedChange={onDoNotShowAgainChange}
-              accessibilityLabel={t("localAI.doNotShowAgain")}
-            />
+            <CheckRing checked={doNotShowAgain} />
             <View className="flex-1 gap-0.5">
-              <Text className="font-manrope-semibold text-foreground">
+              <Text variant="bodyMedium">
                 {t("localAI.doNotShowAgain")}
               </Text>
-              <Text className="text-sm text-muted">
+              <Text tone="secondary" variant="caption">
                 {t("localAI.doNotShowAgainHint")}
               </Text>
             </View>
           </Pressable>
 
           <View className="gap-2.5">
-            <Button variant="danger" size="lg" onPress={onLeave}>
-              <Button.Label>{t("localAI.leave")}</Button.Label>
-            </Button>
-            <Button variant="tertiary" size="lg" onPress={onStay}>
-              <Button.Label>{t("localAI.stay")}</Button.Label>
-            </Button>
+            <ActionButton label={t("localAI.leave")} onPress={onLeave} variant="danger" />
+            <ActionButton label={t("localAI.stay")} onPress={onStay} variant="secondary" />
           </View>
         </Dialog.Content>
       </Dialog.Portal>

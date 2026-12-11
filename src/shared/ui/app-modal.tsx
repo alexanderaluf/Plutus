@@ -1,6 +1,8 @@
 import { KeyboardAvoidingView, Modal, Pressable, useColorScheme, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { CLERK_PALETTE } from "@/shared/theme/clerk-palette";
+
 import type { AppModalProps } from "./app-modal.types";
 
 /**
@@ -20,9 +22,11 @@ export function AppModal({
 }: AppModalProps) {
   const insets = useSafeAreaInsets();
   const dark = useColorScheme() === "dark";
-  const surface = dark ? "#202625" : "#FFFFFF";
-  const border = dark ? "#3B4844" : "#D8E2DC";
-  const backdrop = "rgba(0, 0, 0, 0.64)";
+  // Constants, not theme variables: this also renders outside the providers.
+  const palette = CLERK_PALETTE[dark ? "dark" : "light"];
+  const surface = palette.overlay;
+  const border = palette.border;
+  const backdrop = dark ? palette.backdrop : "rgba(19, 19, 22, 0.44)";
   const fullScreen = presentation === "fullScreen";
   const sheet = presentation === "sheet";
   const close = () => {
@@ -61,14 +65,14 @@ export function AppModal({
           <View
             accessibilityViewIsModal
             style={{
-              width: sheet ? "100%" : "100%",
+              width: "100%",
               maxWidth: sheet ? undefined : 440,
               maxHeight: sheet ? "100%" : "85%",
               height: sheet ? sheetHeight : undefined,
-              borderTopLeftRadius: sheet ? 30 : 28,
-              borderTopRightRadius: sheet ? 30 : 28,
-              borderBottomLeftRadius: sheet ? 0 : 28,
-              borderBottomRightRadius: sheet ? 0 : 28,
+              borderTopLeftRadius: sheet ? 22 : 18,
+              borderTopRightRadius: sheet ? 22 : 18,
+              borderBottomLeftRadius: sheet ? 0 : 18,
+              borderBottomRightRadius: sheet ? 0 : 18,
               borderWidth: 1,
               borderColor: border,
               backgroundColor: surface,

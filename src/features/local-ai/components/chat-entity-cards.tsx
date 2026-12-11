@@ -17,8 +17,12 @@ import type { Transaction } from "@/features/home/types";
 import { useRecurringActions } from "@/features/recurring/use-recurring-actions";
 import { useAppDate } from "@/shared/lib/use-app-date";
 import { useCurrencyFormat } from "@/shared/lib/use-currency-format";
-import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
+import { useAppThemeColors } from "@/shared/theme/app-theme";
+import { elevation } from "@/shared/theme/elevation";
 import { Text } from "@/shared/ui/app-text";
+import { ActionButton } from "@/shared/ui/clerk/button";
+import { MetricBar, StatusBadge } from "@/shared/ui/clerk/controls";
+import { RecordTile } from "@/shared/ui/clerk/surfaces";
 import { FilledIcon, type FilledIconName } from "@/shared/ui/filled-icon";
 import { RecordIcon } from "@/shared/ui/record-icon";
 
@@ -60,28 +64,37 @@ type EntityData = ReturnType<typeof useEntityData>;
 function useToneColor() {
   const colors = useAppThemeColors();
   return (tone: Tone) =>
-    tone === "good" ? colors.success : tone === "bad" ? colors.danger : tone === "warning" ? "#e0a030" : colors.muted;
+    tone === "good" ? colors.success : tone === "bad" ? colors.danger : tone === "warning" ? colors.warning : colors.muted;
 }
 
 function StatusChip({ tone, label }: { tone: Tone; label: string }) {
-  const color = useToneColor()(tone);
   return (
-    <View className="self-start rounded-full px-2 py-0.5" style={{ backgroundColor: colorWithAlpha(color, 0.16) }}>
-      <Text className="font-manrope-semibold text-[11px]" style={{ color }}>
-        {label}
-      </Text>
-    </View>
+    <StatusBadge
+      label={label}
+      tone={
+        tone === "good"
+          ? "success"
+          : tone === "bad"
+            ? "danger"
+            : tone === "warning"
+              ? "warning"
+              : "neutral"
+      }
+    />
   );
 }
 
 function Meter({ value, tone }: { value: number; tone: Tone }) {
   const colors = useAppThemeColors();
-  const color = useToneColor()(tone);
-  return (
-    <View className="h-1.5 overflow-hidden rounded-full" style={{ backgroundColor: colors.border }}>
-      <View className="h-full rounded-full" style={{ width: `${Math.round(Math.min(1, Math.max(0, value)) * 100)}%`, backgroundColor: color }} />
-    </View>
-  );
+  const color =
+    tone === "good"
+      ? colors.successSolid
+      : tone === "bad"
+        ? colors.dangerSolid
+        : tone === "warning"
+          ? colors.warningSolid
+          : colors.muted;
+  return <MetricBar color={color} height={7} value={value} />;
 }
 
 /** Shared chat card shell: icon, title, subtitle, value and an optional footer. */
@@ -118,33 +131,40 @@ function Shell({
       accessibilityLabel={`${kindLabel}: ${title}${value ? `, ${value}` : ""}`}
       disabled={!onPress}
       onPress={onPress}
-      className="gap-2.5 rounded-2xl border bg-background px-3 py-2.5"
-      style={({ pressed }) => ({ borderColor: colorWithAlpha(color, 0.35), opacity: pressed ? 0.7 : 1 })}
+      className="gap-2.5 px-3 py-2.5"
+      style={({ pressed }) => [
+        {
+          borderRadius: 14,
+          borderCurve: "continuous",
+          backgroundColor: pressed ? colors.surfaceSecondary : colors.surface,
+        },
+        elevation("card", colors.isDark),
+      ]}
     >
       <View className="flex-row items-center gap-3">
-        <View className="size-10 items-center justify-center rounded-xl" style={{ backgroundColor: colorWithAlpha(color, 0.18) }}>
+        <RecordTile color={color} size={38}>
           {materialIcon ? (
-            <FilledIcon name={materialIcon} size={20} color={color} />
+            <FilledIcon name={materialIcon} size={18} color={color} />
           ) : (
-            <RecordIcon color={color} name={icon ?? "wallet"} pathData={iconPath ?? null} size={20} />
+            <RecordIcon color={color} name={icon ?? "wallet"} pathData={iconPath ?? null} size={19} />
           )}
-        </View>
-        <View className="flex-1">
-          <Text numberOfLines={1} className="font-manrope-semibold text-[15px] text-foreground">
+        </RecordTile>
+        <View className="min-w-0 flex-1">
+          <Text numberOfLines={1} variant="cardTitle">
             {title}
           </Text>
           {!!subtitle && (
-            <Text numberOfLines={1} className="text-[12px] text-muted">
+            <Text numberOfLines={1} tone="secondary" variant="caption">
               {subtitle}
             </Text>
           )}
         </View>
         {!!value && (
-          <Text className="font-manrope-bold text-[15px]" style={{ color: valueTone ? toneColor(valueTone) : colors.foreground }}>
+          <Text variant="cardTitle" style={{ color: valueTone ? toneColor(valueTone) : colors.foreground, fontVariant: ["tabular-nums"] }}>
             {value}
           </Text>
         )}
-        {onPress && <FilledIcon name="chevron-right" size={18} tone="muted" />}
+        {onPress && <FilledIcon name="chevron-right" size={16} tone="muted" />}
       </View>
       {footer}
     </Pressable>
@@ -157,12 +177,19 @@ function RecurringFooter({ item }: { item: EntityData["recurrings"][number] }) {
   if (!item.due || item.archived) return null;
   return (
     <View className="flex-row justify-end gap-2">
-      <Pressable accessibilityRole="button" disabled={!!actions.busy} onPress={() => actions.skip(item)} className="rounded-full border border-border px-3 py-1.5">
-        <Text className="text-[13px] text-foreground">{t("recurring.skip", { defaultValue: "Skip" })}</Text>
-      </Pressable>
-      <Pressable accessibilityRole="button" disabled={!!actions.busy} onPress={() => actions.process(item)} className="rounded-full bg-accent px-3 py-1.5">
-        <Text className="font-manrope-semibold text-[13px] text-background">{t("recurring.process", { defaultValue: "Process" })}</Text>
-      </Pressable>
+      <ActionButton
+        disabled={!!actions.busy}
+        label={t("recurring.skip", { defaultValue: "Skip" })}
+        onPress={() => actions.skip(item)}
+        size="sm"
+        variant="secondary"
+      />
+      <ActionButton
+        disabled={!!actions.busy}
+        label={t("recurring.process", { defaultValue: "Process" })}
+        onPress={() => actions.process(item)}
+        size="sm"
+      />
     </View>
   );
 }
@@ -183,7 +210,7 @@ export function ChatEntityCard({
   const { t } = useTranslation();
   const router = useRouter();
   const colors = useAppThemeColors();
-  const { formatCurrency } = useCurrencyFormat();
+  const { formatBalance, formatCurrency } = useCurrencyFormat();
   const { formatDate } = useAppDate();
   const kind = t(`localAI.mentions.kinds.${card.kind}`);
   switch (card.kind) {
@@ -231,7 +258,7 @@ export function ChatEntityCard({
           color={account.color}
           title={account.name}
           subtitle={[account.institution, account.lastFour ? `•• ${account.lastFour}` : ""].filter(Boolean).join(" · ")}
-          value={formatCurrency(account.balance, account.currencyCode)}
+          value={formatBalance(account.balance, account.currencyCode)}
           valueTone={account.balance < 0 ? "bad" : undefined}
           onPress={() => router.push({ pathname: "/accounts/[id]", params: { id: account.id } })}
           footer={
@@ -239,7 +266,7 @@ export function ChatEntityCard({
               <View className="flex-row flex-wrap items-center gap-2">
                 <StatusChip tone={status.tone} label={status.label} />
                 {account.kind !== "credit" && (account.monthlyIncome > 0 || account.monthlyExpense > 0) && (
-                  <Text className="text-[12px] text-muted">
+                  <Text tone="secondary" variant="caption">
                     {t("localAI.mentions.monthFlow", {
                       income: formatCurrency(account.monthlyIncome, account.currencyCode),
                       expense: formatCurrency(account.monthlyExpense, account.currencyCode),
@@ -279,7 +306,7 @@ export function ChatEntityCard({
               <Meter value={budget.percent / 100} tone={tone} />
               <View className="flex-row flex-wrap items-center gap-2">
                 <StatusChip tone={tone} label={t(`localAI.mentions.status.${pace.status}`)} />
-                <Text className="text-[12px] text-muted">
+                <Text tone="secondary" variant="caption">
                   {budget.remaining >= 0
                     ? t("localAI.mentions.budgetLeft", { amount: formatCurrency(budget.remaining, budget.currencyCode), days: budget.daysLeft })
                     : t("localAI.mentions.budgetOver", { amount: formatCurrency(-budget.remaining, budget.currencyCode) })}
@@ -361,7 +388,7 @@ export function ChatEntityCard({
           footer={
             <View className="gap-1.5">
               <Meter value={progress} tone={progress >= 1 ? "good" : "warning"} />
-              <Text className="text-[12px] text-muted">
+              <Text tone="secondary" variant="caption">
                 {`${formatCurrency(goal.current, goal.currency)} / ${formatCurrency(goal.target, goal.currency)}`}
               </Text>
             </View>
@@ -445,7 +472,7 @@ export function ChatEntityCard({
 }
 
 function toneColorOf(tone: Tone, colors: ReturnType<typeof useAppThemeColors>) {
-  return tone === "good" ? colors.success : tone === "bad" ? colors.danger : tone === "warning" ? "#e0a030" : colors.muted;
+  return tone === "good" ? colors.success : tone === "bad" ? colors.danger : tone === "warning" ? colors.warning : colors.muted;
 }
 
 /** The record's display name, for a mention written inside a sentence. */

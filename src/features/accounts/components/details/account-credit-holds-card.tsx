@@ -4,22 +4,19 @@ import { Pressable, View } from "react-native";
 
 import type { CreditHold } from "@/data/selectors/credit-hold-selectors";
 import {
-  CONTINUOUS,
   TABULAR,
 } from "@/features/reports/components/report-primitives";
-import { colorForeground } from "@/shared/icons/colors";
 import { listOrderSignature } from "@/shared/lib/list-order";
 import { useAppDate } from "@/shared/lib/use-app-date";
 import { useCurrencyFormat } from "@/shared/lib/use-currency-format";
 import { useAppThemeColors } from "@/shared/theme/app-theme";
 import { Text } from "@/shared/ui/app-text";
 import { FilledIcon } from "@/shared/ui/filled-icon";
+import { ClerkShellCard, RecordTile } from "@/shared/ui/clerk/surfaces";
 import { FormDivider } from "@/shared/ui/form-ui";
 import { RecordIcon } from "@/shared/ui/record-icon";
 
 import { AnimatedMeter, CountPill, RowIcon } from "./detail-primitives";
-
-const WARNING = "#f59e0b";
 
 /**
  * What is holding this card's credit limit: each installment plan, how much
@@ -36,24 +33,22 @@ export function AccountCreditHoldsCard({
   currencyCode: string;
 }) {
   const { t } = useTranslation();
+  const theme = useAppThemeColors();
   if (!items.length) return null;
 
   return (
-    <View
-      className="gap-4 rounded-[24px] border border-border bg-surface p-4"
-      style={CONTINUOUS}
-    >
+    <ClerkShellCard innerClassName="gap-4 p-4">
       <View className="flex-row items-center gap-3.5">
-        <RowIcon name="lock" color={WARNING} />
+        <RowIcon name="lock" color={theme.warning} />
         <View className="min-w-0 flex-1 gap-0.5">
           <Text
             accessibilityRole="header"
             numberOfLines={1}
-            className="font-manrope-bold text-[17px] leading-[22px] text-foreground"
+            className="font-manrope-semibold text-[16px] leading-[21px] tracking-[-0.2px] text-foreground"
           >
             {t("accounts.details.creditHolds.title")}
           </Text>
-          <Text className="font-sans text-[12px] leading-[17px] text-muted">
+          <Text className="font-sans text-[12.5px] leading-[17px] text-foreground-secondary">
             {t("accounts.details.creditHolds.description")}
           </Text>
         </View>
@@ -69,7 +64,7 @@ export function AccountCreditHoldsCard({
           <HoldRow hold={hold} cardCurrency={currencyCode} />
         </View>
       ))}
-    </View>
+    </ClerkShellCard>
   );
 }
 
@@ -81,7 +76,13 @@ function HeldTotal({
   currencyCode: string;
 }) {
   const { formatCurrency } = useCurrencyFormat();
-  return <CountPill label={formatCurrency(total, currencyCode)} color={WARNING} />;
+  const theme = useAppThemeColors();
+  return (
+    <CountPill
+      label={formatCurrency(total, currencyCode)}
+      color={theme.warning}
+    />
+  );
 }
 
 function HoldRow({
@@ -118,17 +119,14 @@ function HoldRow({
       style={({ pressed }) => ({ opacity: pressed ? 0.72 : 1 })}
     >
       <View className="flex-row items-center gap-3.5">
-        <View
-          className="size-10 shrink-0 items-center justify-center rounded-xl"
-          style={{ ...CONTINUOUS, backgroundColor: hold.color }}
-        >
+        <RecordTile color={hold.color} size={38}>
           <RecordIcon
+            color={hold.color}
             name={hold.icon}
             pathData={hold.iconPath}
-            color={colorForeground(hold.color)}
-            size={20}
+            size={18}
           />
-        </View>
+        </RecordTile>
         <View className="min-w-0 flex-1 gap-0.5">
           <Text
             numberOfLines={1}
@@ -138,7 +136,7 @@ function HoldRow({
           </Text>
           <Text
             numberOfLines={1}
-            className="font-sans text-[12px] leading-[17px] text-muted"
+            className="font-sans text-[12.5px] leading-[17px] text-foreground-secondary"
             style={TABULAR}
           >
             {t("accounts.details.creditHolds.progress", {
@@ -151,7 +149,7 @@ function HoldRow({
         <View className="shrink-0 items-end gap-0.5">
           <Text
             numberOfLines={1}
-            className="font-manrope-bold text-[15px] leading-[20px] text-foreground"
+            className="font-manrope-semibold text-[15px] leading-[20px] text-foreground"
             style={TABULAR}
           >
             {held}
@@ -159,7 +157,7 @@ function HoldRow({
           {hold.endsAt ? (
             <Text
               numberOfLines={1}
-              className="font-sans text-[12px] leading-[17px] text-muted"
+              className="font-sans text-[12.5px] leading-[17px] text-foreground-secondary"
               style={TABULAR}
             >
               {t("accounts.details.creditHolds.until", {
@@ -172,14 +170,14 @@ function HoldRow({
       </View>
       <AnimatedMeter
         fraction={hold.count > 0 ? hold.resolved / hold.count : 0}
-        color={theme.accent}
+        color={theme.accentSolid}
         accessibilityLabel={t("recurring.installments.progress", {
           paid: hold.resolved,
           count: hold.count,
         })}
       />
       {foreign ? (
-        <Text className="font-sans text-[12px] leading-[17px] text-muted">
+        <Text className="font-sans text-[12.5px] leading-[17px] text-foreground-secondary">
           {hold.heldAmount === null
             ? t("accounts.details.creditHolds.noRate", {
                 currency: cardCurrency,

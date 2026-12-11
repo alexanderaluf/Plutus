@@ -9,7 +9,7 @@ import { BottomSafeAreaGradient } from "@/shared/ui/safe-area-gradients";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "expo-router";
 import { uuid } from "expo";
-import { Button } from "heroui-native";
+import { Button , ActionButton } from "@/shared/ui/clerk/button";
 
 import { useTranslation } from "react-i18next";
 import {
@@ -55,12 +55,15 @@ import { TransactionCategorySheet } from "@/features/transactions/components/tra
 import type { TransactionOption } from "@/features/transactions/components/transaction-selection-section";
 import { currencies } from "@/features/profile/data/currencies-data";
 import { useAppLocalization } from "@/localization/localization-provider";
-import { colorForeground } from "@/shared/icons/colors";
+import {
+  choicePillStyle,
+  EditorHero,
+  IconTileButton,
+} from "@/shared/ui/clerk/editor";
 import { FilledIcon } from "@/shared/ui/filled-icon";
 import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
 import { Text } from "@/shared/ui/app-text";
 import {
-  CONTINUOUS,
   FieldInput,
   FormCard,
   FormDivider,
@@ -356,51 +359,15 @@ export function BudgetEditorScreen({ editId }: { editId?: string }) {
                   style={{ gap: 12 }}
                 >
                 {/* Hero: what it is called, and the one number that matters. */}
-                <View
-                  // Toggling pointerEvents flips whether Fabric can flatten
-                  // this view. Unflattening it mid-save reparents every child
-                  // at once and crashes the Android mounting layer with
-                  // "addViewAt: ... the specified child already has a parent".
-                  collapsable={false}
-                  pointerEvents={busy ? "none" : "auto"}
-                  style={[
-                    styles.hero,
-                    {
-                      backgroundColor: c.surface,
-                      borderColor: hasAmount
-                        ? colorWithAlpha(color, 0.55)
-                        : c.border,
-                    },
-                  ]}
-                >
-                  <View className="flex-row items-center gap-3.5">
-                    <Pressable
-                      accessibilityRole="button"
+                <EditorHero busy={busy}>
+                  <View className="flex-row items-center gap-4">
+                    <IconTileButton
                       accessibilityLabel={t("budgets.form.chooseIcon")}
-                      onPress={() => {
-                        Keyboard.dismiss();
-                        setIconPickerOpen(true);
-                      }}
-                      className="size-[60px] items-center justify-center rounded-[20px]"
-                      style={({ pressed }) => ({
-                        backgroundColor: color,
-                        opacity: pressed ? 0.8 : 1,
-                        ...CONTINUOUS,
-                      })}
-                    >
-                      <RecordIcon
-                        name={draft.icon}
-                        pathData={draft.iconPath}
-                        color={colorForeground(color)}
-                        size={30}
-                      />
-                      <View
-                        className="absolute -bottom-1 rounded-full border-2 bg-surface p-1"
-                        style={{ end: -4, borderColor: c.surface }}
-                      >
-                        <FilledIcon name="pencil" size={12} />
-                      </View>
-                    </Pressable>
+                      color={color}
+                      icon={draft.icon}
+                      iconPath={draft.iconPath}
+                      onPress={() => setIconPickerOpen(true)}
+                    />
                     <View className="min-w-0 flex-1 gap-1.5">
                       <FormLabel>{t("budgets.form.name")}</FormLabel>
                       <FieldInput
@@ -445,30 +412,28 @@ export function BudgetEditorScreen({ editId }: { editId?: string }) {
                           Keyboard.dismiss();
                           setCurrencySheetOpen(true);
                         }}
-                        className="h-11 flex-row items-center gap-1.5 rounded-full px-3.5"
+                        className="clerk-key h-10 flex-row items-center gap-1.5 px-3"
                         style={({ pressed }) => ({
-                          backgroundColor: c.surfaceSecondary,
                           opacity: pressed ? 0.72 : 1,
                         })}
                       >
-                        <Text className="font-manrope-bold text-[15px] text-foreground">
+                        <Text className="font-manrope-semibold text-[15px] text-foreground">
                           {currency?.symbol ?? draft.currencyCode}
                         </Text>
-                        <Text className="font-manrope-semibold text-[12px] text-muted">
+                        <Text className="font-manrope-medium text-[12px] text-muted">
                           {draft.currencyCode}
                         </Text>
                         <FilledIcon
-                          name="chevron-right"
+                          name="chevron-down"
                           size={15}
                           tone="muted"
-                          style={{ transform: [{ rotate: "90deg" }] }}
                         />
                       </Pressable>
                     </View>
                     <FormHelp>{typeDescription}</FormHelp>
                     <FormHelp>{t("budgets.form.currencyContribution")}</FormHelp>
                   </View>
-                </View>
+                </EditorHero>
 
                 <Reanimated.View layout={SECTION_LAYOUT}>
                   <FormCard title={t("budgets.form.period")} icon="clock">
@@ -567,7 +532,7 @@ export function BudgetEditorScreen({ editId }: { editId?: string }) {
                                 : t("budgets.form.selectCategories")}
                             </FormLabel>
                             <Text
-                              className="font-manrope-semibold text-[12px] text-muted"
+                              className="font-manrope-medium text-[12px] text-muted"
                               style={TABULAR}
                             >
                               {t("budgets.form.categorySelection", {
@@ -627,7 +592,7 @@ export function BudgetEditorScreen({ editId }: { editId?: string }) {
                                 // several show as a count.
                                 const shown =
                                   chosen.length === 1 ? chosen[0] : root;
-                                const ink = colorForeground(shown.color);
+                                const ink = c.foreground;
                                 return (
                                   <SelectPill
                                     key={root.id}
@@ -701,7 +666,7 @@ export function BudgetEditorScreen({ editId }: { editId?: string }) {
                                     <RecordIcon
                                       name={shown.icon}
                                       pathData={shown.iconPath}
-                                      color={selected ? ink : root.color}
+                                      color={shown.color}
                                       size={15}
                                     />
                                   </SelectPill>
@@ -767,11 +732,7 @@ export function BudgetEditorScreen({ editId }: { editId?: string }) {
                             <RecordIcon
                               name={account.icon}
                               pathData={account.iconPath}
-                              color={
-                                selected
-                                  ? colorForeground(account.color)
-                                  : account.color
-                              }
+                              color={account.color}
                               size={15}
                             />
                           </SelectPill>
@@ -878,45 +839,18 @@ export function BudgetEditorScreen({ editId }: { editId?: string }) {
                   </Text>
                 )}
                 <SaveEmphasis ready={isReady}>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={
+                  <ActionButton
+                    busy={busy}
+                    icon={editId ? "check" : "wallet"}
+                    label={
                       busy
                         ? t("budgets.form.saving")
                         : editId
                           ? t("budgets.form.save")
                           : t("budgets.form.add")
                     }
-                    accessibilityState={{ busy, disabled: busy }}
-                    disabled={busy}
                     onPress={save}
-                    android_ripple={{
-                      color: colorWithAlpha(c.accentForeground, 0.16),
-                      borderless: false,
-                    }}
-                    style={({ pressed }) => [
-                      styles.actionButton,
-                      { backgroundColor: c.accent },
-                      busy && styles.actionDisabled,
-                      Platform.OS === "ios" && pressed && styles.actionPressed,
-                    ]}
-                  >
-                    <FilledIcon
-                      name={editId ? "check" : "wallet"}
-                      size={24}
-                      tone="accent-foreground"
-                    />
-                    <Text
-                      numberOfLines={1}
-                      className="shrink font-manrope-bold text-[17px] text-accent-foreground"
-                    >
-                      {busy
-                        ? t("budgets.form.saving")
-                        : editId
-                          ? t("budgets.form.save")
-                          : t("budgets.form.add")}
-                    </Text>
-                  </Pressable>
+                  />
                 </SaveEmphasis>
               </EntranceView>
             </View>
@@ -993,12 +927,7 @@ function SelectPill({
   children?: ReactNode;
 }) {
   const c = useAppThemeColors();
-  const fill = selected ? (color ?? c.accent) : c.surfaceSecondary;
-  const ink = selected
-    ? color
-      ? colorForeground(color)
-      : c.accentForeground
-    : c.foreground;
+  const ink = selected ? c.foreground : c.foregroundSecondary;
   return (
     <Pressable
       accessibilityRole={multiple ? "checkbox" : "radio"}
@@ -1010,9 +939,9 @@ function SelectPill({
       }}
       style={({ pressed }) => [
         styles.pill,
+        choicePillStyle(c, selected, color),
         {
-          backgroundColor: fill,
-          paddingStart: children ? 7 : 16,
+          paddingStart: children ? 5 : 14,
           opacity: pressed ? 0.72 : 1,
         },
       ]}
@@ -1030,11 +959,9 @@ function SelectPill({
           style={[
             styles.pillIcon,
             {
-              backgroundColor: selected
-                ? colorWithAlpha(ink, 0.16)
-                : color
-                  ? colorWithAlpha(color, c.isDark ? 0.28 : 0.18)
-                  : "transparent",
+              backgroundColor: color
+                ? colorWithAlpha(color, c.isDark ? 0.26 : 0.14)
+                : "transparent",
             },
           ]}
         >
@@ -1048,7 +975,7 @@ function SelectPill({
         <Text
           style={[
             styles.pillDetail,
-            { color: selected ? colorWithAlpha(ink, 0.7) : c.muted },
+            { color: c.foregroundSecondary },
           ]}
         >
           {detail}
@@ -1058,7 +985,7 @@ function SelectPill({
         <View
           style={[
             styles.countBadge,
-            { backgroundColor: colorWithAlpha(ink, 0.18) },
+            { backgroundColor: colorWithAlpha(ink, 0.12) },
           ]}
         >
           <Text style={[styles.countText, TABULAR, { color: ink }]}>
@@ -1116,38 +1043,36 @@ function SaveEmphasis({
     opacity: 0.5 + emphasis.get() * 0.5,
     transform: [{ scale: 0.98 + emphasis.get() * 0.02 }],
   }));
-  return <Reanimated.View style={style}>{children}</Reanimated.View>;
+  const theme = useAppThemeColors();
+  // An opaque base, so the dimmed button never shows the form through it.
+  return (
+    <View style={{ backgroundColor: theme.background, borderRadius: 10 }}>
+      <Reanimated.View style={style}>{children}</Reanimated.View>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   flex: { flex: 1 },
-  typeDock: { paddingHorizontal: 12, paddingBottom: 8 },
-  hero: {
-    borderRadius: 28,
-    borderCurve: "continuous",
-    borderWidth: 1,
-    padding: 16,
-    gap: 14,
-  },
-  nameInput: { fontSize: 17, height: 50 },
+  typeDock: { paddingHorizontal: 16, paddingBottom: 8 },
+  nameInput: { fontSize: 16 },
   amount: {
     flex: 1,
     minWidth: 0,
-    fontFamily: "Huninn_400Regular",
-    fontSize: 44,
-    lineHeight: 52,
-    letterSpacing: -1,
+    fontFamily: "Geist_700Bold",
+    fontSize: 40,
+    lineHeight: 50,
+    letterSpacing: -1.4,
     paddingVertical: 0,
   },
-  wrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  wrap: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
   pill: {
-    minHeight: 44,
+    minHeight: 38,
     maxWidth: "100%",
-    paddingEnd: 14,
-    paddingVertical: 6,
-    borderRadius: 22,
-    borderCurve: "continuous",
+    paddingEnd: 12,
+    paddingVertical: 4,
+    borderRadius: 999,
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
@@ -1160,15 +1085,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   pillLabel: {
-    fontFamily: "Huninn_400Regular",
-    fontSize: 14,
-    lineHeight: 19,
+    fontFamily: "Geist_500Medium",
+    fontSize: 13.5,
+    lineHeight: 18,
     flexShrink: 1,
   },
   pillDetail: {
-    fontFamily: "Huninn_400Regular",
+    fontFamily: "GeistMono_400Regular",
     fontSize: 11,
-    letterSpacing: 0.5,
   },
   depthMark: { width: 3, height: 16, borderRadius: 2 },
   pillClear: {
@@ -1187,7 +1111,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   countText: {
-    fontFamily: "Huninn_400Regular",
+    fontFamily: "Geist_600SemiBold",
     fontSize: 11,
     lineHeight: 14,
   },
@@ -1206,26 +1130,14 @@ const styles = StyleSheet.create({
   notes: {
     height: "auto",
     minHeight: 104,
-    paddingVertical: 14,
+    paddingVertical: 12,
   },
   actionDock: {
     position: "absolute",
     left: 0,
     right: 0,
-    paddingHorizontal: 12,
+    paddingHorizontal: 16,
     gap: 6,
     zIndex: 20,
   },
-  actionButton: {
-    height: 58,
-    borderRadius: 29,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 10,
-    paddingHorizontal: 16,
-    overflow: "hidden",
-  },
-  actionPressed: { opacity: 0.72 },
-  actionDisabled: { opacity: 0.5 },
 });

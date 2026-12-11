@@ -13,10 +13,11 @@ import {
   BudgetProgress,
   useBudgetLabels,
 } from "@/features/budgets/components/budget-ui";
-import { colorForeground } from "@/shared/icons/colors";
 import { useCurrencyFormat } from "@/shared/lib/use-currency-format";
-import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
+import { useAppThemeColors } from "@/shared/theme/app-theme";
 import { Text } from "@/shared/ui/app-text";
+import { StatusBadge } from "@/shared/ui/clerk/controls";
+import { ClerkShellCard, RecordTile } from "@/shared/ui/clerk/surfaces";
 import { FilledIcon } from "@/shared/ui/filled-icon";
 import { RecordIcon } from "@/shared/ui/record-icon";
 
@@ -57,12 +58,43 @@ export function BudgetOverviewCard({
   const danger = b.transactionType === 0 && b.remaining < 0;
   const indicatorColor = danger ? theme.danger : b.color;
 
+  const footer = (
+    <View className="flex-row items-center justify-between gap-2">
+      <Text
+        className={`min-w-0 flex-1 font-manrope-semibold text-[13px] leading-[18px] ${danger ? "text-danger" : "text-foreground"}`}
+        style={{ fontVariant: ["tabular-nums"] }}
+      >
+        {remaining}
+      </Text>
+      <Pressable
+        onPress={onToggle}
+        hitSlop={6}
+        accessibilityRole="button"
+        accessibilityState={{ expanded }}
+        accessibilityLabel={t(
+          expanded
+            ? "home.budgets.collapseBudget"
+            : "home.budgets.expandBudget",
+          { name: b.name },
+        )}
+        className="shrink-0 flex-row items-center gap-1 clerk-key h-8 px-2.5"
+        style={({ pressed }) => ({ opacity: pressed ? 0.68 : 1 })}
+      >
+        <Text className="font-manrope-medium text-[12.5px] leading-[17px] text-foreground-secondary">
+          {t(expanded ? "home.budgets.less" : "home.budgets.more")}
+        </Text>
+        <View
+          style={{ transform: [{ rotate: expanded ? "0deg" : "180deg" }] }}
+        >
+          <FilledIcon name="chevron-up" size={15} tone="muted" />
+        </View>
+      </Pressable>
+    </View>
+  );
+
   return (
-    <Animated.View
-      layout={layout}
-      className="overflow-hidden rounded-[24px] border border-border bg-surface p-4"
-      style={{ borderCurve: "continuous" }}
-    >
+    <Animated.View layout={layout}>
+      <ClerkShellCard footer={footer} innerClassName="p-3.5">
       <View className="flex-row items-center gap-3">
         <Pressable
           onPress={open}
@@ -71,27 +103,24 @@ export function BudgetOverviewCard({
           className="min-w-0 flex-1 flex-row items-center gap-3"
           style={({ pressed }) => ({ opacity: pressed ? 0.68 : 1 })}
         >
-          <View
-            className="size-11 shrink-0 items-center justify-center rounded-2xl"
-            style={{ backgroundColor: b.color, borderCurve: "continuous" }}
-          >
+          <RecordTile color={b.color}>
             <RecordIcon
               name={b.icon}
               pathData={b.iconPath}
-              color={colorForeground(b.color)}
-              size={21}
+              color={b.color}
+              size={19}
             />
-          </View>
+          </RecordTile>
           <View className="min-w-0 flex-1 gap-0.5">
             <Text
               numberOfLines={1}
-              className="font-manrope-bold text-[15px] leading-[20px] text-foreground"
+              className="font-manrope-semibold text-[15px] leading-[20px] text-foreground"
             >
               {b.name}
             </Text>
             <Text
               numberOfLines={1}
-              className="font-sans text-[12px] leading-[16px] text-muted"
+              className="font-sans text-[12.5px] leading-[17px] text-foreground-secondary"
             >
               {labels.periods[b.period]} · {labels.types[b.transactionType]}
             </Text>
@@ -103,7 +132,7 @@ export function BudgetOverviewCard({
             adjustsFontSizeToFit
             minimumFontScale={0.75}
             numberOfLines={1}
-            className={`text-right font-manrope-bold text-[18px] leading-[22px] ${danger ? "text-danger" : "text-accent"}`}
+            className={`text-right font-manrope-bold text-[18px] leading-[22px] ${danger ? "text-danger" : "text-foreground"}`}
             style={{ fontVariant: ["tabular-nums"] }}
           >
             {b.active
@@ -112,7 +141,7 @@ export function BudgetOverviewCard({
           </Text>
           <Text
             numberOfLines={1}
-            className="text-right font-sans text-[11px] leading-[14px] text-muted"
+            className="text-right font-sans text-[11.5px] leading-[15px] text-foreground-secondary"
           >
             {b.active
               ? t(
@@ -133,7 +162,7 @@ export function BudgetOverviewCard({
         <View className="flex-row items-center justify-between gap-2">
           <Text
             numberOfLines={1}
-            className="min-w-0 flex-1 font-sans text-[12px] leading-[16px] text-muted"
+            className="min-w-0 flex-1 font-sans text-[12.5px] leading-[17px] text-foreground-secondary"
             style={{ fontVariant: ["tabular-nums"] }}
           >
             {labels.tracked[b.transactionType]}{" "}
@@ -142,60 +171,14 @@ export function BudgetOverviewCard({
             </Text>{" "}
             / {money(b.limit)}
           </Text>
-          <View
-            className="shrink-0 rounded-full px-2 py-0.5"
-            style={{
-              backgroundColor: colorWithAlpha(
-                indicatorColor,
-                theme.isDark ? 0.22 : 0.14,
-              ),
-            }}
-          >
-            <Text
-              className="font-manrope-bold text-[11px] leading-[14px]"
-              style={{
-                color: indicatorColor,
-                fontVariant: ["tabular-nums"],
-              }}
-            >
-              {Math.round(b.percent).toLocaleString(i18n.resolvedLanguage)}%
-            </Text>
-          </View>
+          <StatusBadge
+            color={indicatorColor}
+            dot={false}
+            label={`${Math.round(b.percent).toLocaleString(i18n.resolvedLanguage)}%`}
+          />
         </View>
 
         <BudgetProgress percent={b.percent} color={indicatorColor} />
-      </View>
-
-      <View className="mt-3 flex-row items-center justify-between gap-2">
-        <Text
-          className={`min-w-0 flex-1 font-manrope-semibold text-[13px] leading-[18px] ${danger ? "text-danger" : "text-foreground"}`}
-          style={{ fontVariant: ["tabular-nums"] }}
-        >
-          {remaining}
-        </Text>
-        <Pressable
-          onPress={onToggle}
-          hitSlop={6}
-          accessibilityRole="button"
-          accessibilityState={{ expanded }}
-          accessibilityLabel={t(
-            expanded
-              ? "home.budgets.collapseBudget"
-              : "home.budgets.expandBudget",
-            { name: b.name },
-          )}
-          className="shrink-0 flex-row items-center gap-1 rounded-full bg-surface-secondary px-3 py-1.5"
-          style={({ pressed }) => ({ opacity: pressed ? 0.68 : 1 })}
-        >
-          <Text className="font-manrope-semibold text-[12px] leading-[16px] text-muted">
-            {t(expanded ? "home.budgets.less" : "home.budgets.more")}
-          </Text>
-          <View
-            style={{ transform: [{ rotate: expanded ? "0deg" : "180deg" }] }}
-          >
-            <FilledIcon name="chevron-up" size={15} tone="muted" />
-          </View>
-        </Pressable>
       </View>
 
       {expanded && (
@@ -206,12 +189,12 @@ export function BudgetOverviewCard({
         >
           <View className="flex-row gap-2.5">
             <View
-              className="min-w-0 flex-1 gap-0.5 rounded-2xl bg-surface-secondary p-3"
+              className="min-w-0 flex-1 gap-0.5 rounded-xl border border-border bg-surface-secondary p-3"
               style={{ borderCurve: "continuous" }}
             >
               <Text
                 numberOfLines={1}
-                className="font-sans text-[11px] leading-[15px] text-muted"
+                className="font-sans text-[11.5px] leading-[15px] text-foreground-secondary"
               >
                 {t("home.budgets.plannedPerDay")}
               </Text>
@@ -219,39 +202,39 @@ export function BudgetOverviewCard({
                 adjustsFontSizeToFit
                 minimumFontScale={0.8}
                 numberOfLines={1}
-                className="font-manrope-bold text-[16px] leading-[21px] text-foreground"
+                className="font-manrope-semibold text-[16px] leading-[21px] text-foreground"
                 style={{ fontVariant: ["tabular-nums"] }}
               >
                 {money(b.dailyPlan)}
               </Text>
               <Text
                 numberOfLines={1}
-                className="font-sans text-[11px] leading-[15px] text-muted"
+                className="font-sans text-[11.5px] leading-[15px] text-foreground-secondary"
               >
                 {t("home.budgets.periodDaysShort", { count: b.periodDays })}
               </Text>
             </View>
 
             <View
-              className="min-w-0 flex-1 gap-0.5 rounded-2xl bg-surface-secondary p-3"
+              className="min-w-0 flex-1 gap-0.5 rounded-xl border border-border bg-surface-secondary p-3"
               style={{ borderCurve: "continuous" }}
             >
               <Text
                 numberOfLines={1}
-                className="font-sans text-[11px] leading-[15px] text-muted"
+                className="font-sans text-[11.5px] leading-[15px] text-foreground-secondary"
               >
                 {t("home.budgets.daysLeftShort")}
               </Text>
               <Text
                 numberOfLines={1}
-                className="font-manrope-bold text-[16px] leading-[21px] text-foreground"
+                className="font-manrope-semibold text-[16px] leading-[21px] text-foreground"
                 style={{ fontVariant: ["tabular-nums"] }}
               >
                 {b.daysLeft.toLocaleString(i18n.resolvedLanguage)}
               </Text>
               <Text
                 numberOfLines={1}
-                className="font-sans text-[11px] leading-[15px] text-muted"
+                className="font-sans text-[11.5px] leading-[15px] text-foreground-secondary"
               >
                 {b.active
                   ? t("home.budgets.includesToday")
@@ -267,7 +250,7 @@ export function BudgetOverviewCard({
           <View className="flex-row flex-wrap items-center justify-between gap-2 px-0.5">
             <View className="flex-row items-center gap-1.5">
               <FilledIcon name="calendar" size={13} tone="muted" />
-              <Text className="font-sans text-[12px] leading-[16px] text-muted">
+              <Text className="font-sans text-[12.5px] leading-[17px] text-foreground-secondary">
                 {formatDayMonth(b.range.start)} –{" "}
                 {formatDayMonth(new Date(b.range.end.getTime() - 1))}
               </Text>
@@ -275,7 +258,7 @@ export function BudgetOverviewCard({
             <View className="flex-row items-center gap-1.5">
               <FilledIcon name="receipt" size={13} tone="muted" />
               <Text
-                className="font-sans text-[12px] leading-[16px] text-muted"
+                className="font-sans text-[12.5px] leading-[17px] text-foreground-secondary"
                 style={{ fontVariant: ["tabular-nums"] }}
               >
                 {t("home.budgets.transactions", { count: b.transactionCount })}
@@ -284,12 +267,12 @@ export function BudgetOverviewCard({
           </View>
 
           {b.rollover > 0 && (
-            <Text className="px-0.5 font-sans text-[12px] leading-[16px] text-muted">
+            <Text className="px-0.5 font-sans text-[12.5px] leading-[17px] text-foreground-secondary">
               {t("home.budgets.rollover", { amount: money(b.rollover) })}
             </Text>
           )}
           {b.excludedCurrencyCount > 0 && (
-            <Text className="px-0.5 font-sans text-[12px] leading-[16px] text-muted">
+            <Text className="px-0.5 font-sans text-[12.5px] leading-[17px] text-foreground-secondary">
               {t("home.budgets.otherCurrencies", {
                 count: b.excludedCurrencyCount,
               })}
@@ -299,19 +282,20 @@ export function BudgetOverviewCard({
           <Pressable
             onPress={open}
             accessibilityRole="button"
-            className="min-h-11 flex-row items-center justify-between rounded-2xl bg-surface-secondary px-3.5"
+            className="clerk-key min-h-11 flex-row items-center justify-between px-3.5"
             style={({ pressed }) => ({
               opacity: pressed ? 0.68 : 1,
               borderCurve: "continuous",
             })}
           >
-            <Text className="font-manrope-semibold text-[13px] leading-[18px] text-accent">
+            <Text className="font-manrope-medium text-[13px] leading-[18px] text-foreground">
               {t("home.budgets.fullDetails")}
             </Text>
-            <FilledIcon name="chevron-right" size={17} tone="accent" />
+            <FilledIcon name="chevron-right" size={16} tone="muted" />
           </Pressable>
         </Animated.View>
       )}
+      </ClerkShellCard>
     </Animated.View>
   );
 }

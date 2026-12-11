@@ -55,6 +55,7 @@ function currencyDisplay(currency: string, signed: boolean) {
   return display;
 }
 
+/** The amount alone: the sign is dropped, so callers draw it themselves. */
 export function formatCurrency(value: number, currency = "USD") {
   const { format, suffix } = currencyDisplay(currency, false);
   return `${format.format(Math.abs(value))}${suffix}`;
@@ -63,4 +64,13 @@ export function formatCurrency(value: number, currency = "USD") {
 export function formatSignedCurrency(value: number, currency = "USD") {
   const { format, suffix } = currencyDisplay(currency, true);
   return `${format.format(value)}${suffix}`;
+}
+
+/** A balance or net, which can be negative: `-24.00$`, but `24.00$`. */
+export function formatBalance(value: number, currency = "USD") {
+  // Rounds first, so a fraction of a cent never reads as "-0.00$".
+  const rounded = Math.round(value * 100) / 100;
+  return rounded < 0
+    ? formatSignedCurrency(value, currency)
+    : formatCurrency(value, currency);
 }

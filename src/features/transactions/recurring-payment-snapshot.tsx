@@ -5,6 +5,7 @@ import { useCurrencyFormat } from "@/shared/lib/use-currency-format";
 import { useAppDate } from "@/shared/lib/use-app-date";
 import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
 import { Text } from "@/shared/ui/app-text";
+import { Keycap } from "@/shared/ui/clerk/surfaces";
 import { FilledIcon, type FilledIconName } from "@/shared/ui/filled-icon";
 
 type RecurringTransactionSnapshot = NonNullable<
@@ -20,9 +21,7 @@ export type SheetDirection = {
 };
 
 const TABULAR = { fontVariant: ["tabular-nums" as const] };
-const CONTINUOUS = { borderCurve: "continuous" as const };
 const DAY_MS = 86_400_000;
-const WARNING = "#f59e0b";
 /** Width of the step rail; text never shares this column. */
 const RAIL = 28;
 
@@ -128,7 +127,7 @@ export function RecurringPaymentSnapshot({
     {
       key: "recorded",
       icon: "check",
-      color: onTime ? theme.success : WARNING,
+      color: onTime ? theme.success : theme.warning,
       title: titled(t("recurring.snapshot.recorded"), recorded),
       value: formatCurrency(snapshot.amount, snapshot.currency),
       valueIsNumeric: true,
@@ -139,32 +138,25 @@ export function RecurringPaymentSnapshot({
               label: onTime
                 ? t("recurring.snapshot.onTime")
                 : t("recurring.snapshot.late", { count: daysLate }),
-              color: onTime ? theme.success : WARNING,
+              color: onTime ? theme.success : theme.warning,
             },
     },
   ];
 
   const header = (
     <>
-      <View
-        className="size-10 shrink-0 items-center justify-center rounded-xl"
-        style={{
-          ...CONTINUOUS,
-          backgroundColor: colorWithAlpha(theme.accent, 0.16),
-        }}
-      >
-        <FilledIcon name="event-repeat" size={20} tone="accent" />
-      </View>
+      <Keycap icon="event-repeat" size={38} />
       <View className="min-w-0 flex-1 gap-0.5">
         <Text
-          className="font-manrope-semibold text-[16px] leading-[22px] text-foreground"
+          variant="cardTitle"
           style={{ textAlign: start, writingDirection }}
         >
           {schedule?.name || t("recurring.snapshot.heading")}
         </Text>
         {schedule?.period ? (
           <Text
-            className="font-sans text-[13px] leading-[18px] text-muted"
+            tone="secondary"
+            variant="caption"
             style={{ textAlign: start, writingDirection }}
           >
             {t(`recurring.periods.${schedule.period}`, {
@@ -174,7 +166,7 @@ export function RecurringPaymentSnapshot({
         ) : null}
       </View>
       {onOpenSchedule ? (
-        <FilledIcon name="chevron-right" size={18} tone="muted" />
+        <FilledIcon name="chevron-right" size={16} tone="muted" />
       ) : null}
     </>
   );
@@ -213,14 +205,20 @@ export function RecurringPaymentSnapshot({
               {/* Rail: the step's marker and the line to the next step. */}
               <View className="items-center" style={{ width: RAIL }}>
                 <View
-                  className="size-7 items-center justify-center rounded-full"
-                  style={{ backgroundColor: colorWithAlpha(step.color, 0.16) }}
+                  collapsable={false}
+                  className="size-7 items-center justify-center"
+                  style={{
+                    borderRadius: 8,
+                    borderWidth: 1,
+                    borderColor: colorWithAlpha(step.color, 0.28),
+                    backgroundColor: colorWithAlpha(step.color, 0.12),
+                  }}
                 >
-                  <FilledIcon name={step.icon} size={15} color={step.color} />
+                  <FilledIcon name={step.icon} size={14} color={step.color} />
                 </View>
                 {!last ? (
                   <View
-                    className="my-1 w-0.5 flex-1 rounded-full"
+                    className="my-1 w-px flex-1"
                     style={{ backgroundColor: theme.border }}
                   />
                 ) : null}
@@ -231,7 +229,8 @@ export function RecurringPaymentSnapshot({
                 style={{ paddingBottom: last ? 0 : 18, paddingTop: 4 }}
               >
                 <Text
-                  className="font-sans text-[13px] leading-[18px] text-muted"
+                  tone="secondary"
+                  variant="caption"
                   style={{ textAlign: start, writingDirection }}
                 >
                   {step.title}
@@ -244,7 +243,8 @@ export function RecurringPaymentSnapshot({
                     {step.value ? (
                       <Text
                         selectable
-                        className="shrink font-manrope-bold text-[18px] leading-[24px] text-foreground"
+                        className="shrink"
+                        variant="heading"
                         style={{
                           ...TABULAR,
                           textAlign: start,
@@ -260,14 +260,16 @@ export function RecurringPaymentSnapshot({
                       <View
                         className="rounded-full px-2.5 py-0.5"
                         style={{
+                          borderWidth: 1,
+                          borderColor: colorWithAlpha(step.badge.color, 0.26),
                           backgroundColor: colorWithAlpha(
                             step.badge.color,
-                            0.16,
+                            0.1,
                           ),
                         }}
                       >
                         <Text
-                          className="font-manrope-bold text-[12px] leading-[17px]"
+                          variant="chip"
                           style={{
                             color: step.badge.color,
                             writingDirection,
@@ -281,7 +283,8 @@ export function RecurringPaymentSnapshot({
                 ) : null}
                 {step.note ? (
                   <Text
-                    className="font-sans text-[12px] leading-[17px] text-muted"
+                    tone="secondary"
+                    variant="monoSm"
                     style={{ textAlign: start, writingDirection }}
                   >
                     {step.note}

@@ -33,7 +33,41 @@ export function DailyActivityCard({ flow }: { flow: ConsumptionFlow }) {
     `${date.toLocaleDateString(i18n.resolvedLanguage, { weekday: "long" })}, ${formatDayMonth(date)}`;
 
   return (
-    <ReportCard>
+    <ReportCard
+      footer={
+        largest && flow.expenseCount > 0 ? (
+          <View className="flex-row items-center gap-3 py-0.5">
+            <View className="min-w-0 flex-1">
+              <Text tone="secondary" variant="overline">
+                {t("reports.stats.largest")}
+              </Text>
+              <Text className="mt-0.5" numberOfLines={1} variant="bodyMedium">
+                {largest.name}
+              </Text>
+              <Text
+                numberOfLines={1}
+                style={{ fontSize: 12.5, lineHeight: 17 }}
+                tone="secondary"
+                variant="caption"
+              >
+                {formatDayMonth(largest.date)} · {largest.account}
+              </Text>
+            </View>
+            <Text
+              adjustsFontSizeToFit
+              className="max-w-[42%] shrink-0"
+              minimumFontScale={0.78}
+              numberOfLines={1}
+              selectable
+              style={TABULAR}
+              variant="cardTitle"
+            >
+              {money(largest.amount)}
+            </Text>
+          </View>
+        ) : undefined
+      }
+    >
       <ReportCardHeader
         icon="clock"
         title={t("reports.overview.dailySpending")}
@@ -46,7 +80,7 @@ export function DailyActivityCard({ flow }: { flow: ConsumptionFlow }) {
       ) : (
         <>
           <View className="gap-0.5" accessibilityLiveRegion="polite">
-            <Text className="font-sans text-[12px] leading-[16px] text-muted">
+            <Text className="font-sans text-[12.5px] leading-[17px] text-foreground-secondary">
               {day ? dayLabel(day.date) : t("reports.chart.dailyAverage")}
             </Text>
             <Text
@@ -54,7 +88,7 @@ export function DailyActivityCard({ flow }: { flow: ConsumptionFlow }) {
               minimumFontScale={0.7}
               numberOfLines={1}
               selectable
-              className="font-manrope-bold text-[26px] leading-[32px] tracking-[-0.4px] text-foreground"
+              className="font-manrope-bold text-[26px] leading-[32px] tracking-[-0.8px] text-foreground"
               style={TABULAR}
             >
               {money(day?.amount ?? flow.dailyAverage)}
@@ -97,7 +131,7 @@ export function DailyActivityCard({ flow }: { flow: ConsumptionFlow }) {
                         backgroundColor: item.amount
                           ? isSelected
                             ? theme.foreground
-                            : theme.accent
+                            : theme.accentSolid
                           : theme.surfaceTertiary,
                         opacity: !item.elapsed
                           ? 0.35
@@ -108,8 +142,8 @@ export function DailyActivityCard({ flow }: { flow: ConsumptionFlow }) {
                     />
                     <Text
                       numberOfLines={1}
-                      className="font-sans text-[10px] text-muted"
-                      style={[{ width: 24, textAlign: "center" }, TABULAR]}
+                      className="font-mono text-[10px] text-foreground-secondary"
+                      style={[{ width: 26, textAlign: "center" }, TABULAR]}
                     >
                       {showAxisLabel ? item.date.getDate() : " "}
                     </Text>
@@ -117,7 +151,7 @@ export function DailyActivityCard({ flow }: { flow: ConsumptionFlow }) {
                 );
               })}
             </View>
-            <Text className="text-center font-sans text-[12px] leading-[16px] text-muted">
+            <Text className="text-center font-sans text-[12.5px] leading-[17px] text-foreground-secondary">
               {t(
                 day
                   ? "reports.overview.dayHintSelected"
@@ -137,37 +171,6 @@ export function DailyActivityCard({ flow }: { flow: ConsumptionFlow }) {
             />
           </View>
 
-          {largest ? (
-            <View className="flex-row items-center gap-3 border-t border-border/70 pt-3">
-              <View className="min-w-0 flex-1 gap-0.5">
-                <Text className="font-sans text-[12px] leading-[16px] text-muted">
-                  {t("reports.stats.largest")}
-                </Text>
-                <Text
-                  numberOfLines={1}
-                  className="font-manrope-semibold text-[14px] leading-[19px] text-foreground"
-                >
-                  {largest.name}
-                </Text>
-                <Text
-                  numberOfLines={1}
-                  className="font-sans text-[12px] leading-[16px] text-muted"
-                >
-                  {formatDayMonth(largest.date)} · {largest.account}
-                </Text>
-              </View>
-              <Text
-                adjustsFontSizeToFit
-                minimumFontScale={0.78}
-                numberOfLines={1}
-                selectable
-                className="max-w-[42%] shrink-0 text-right font-manrope-bold text-[15px] leading-[20px] text-foreground"
-                style={TABULAR}
-              >
-                {money(largest.amount)}
-              </Text>
-            </View>
-          ) : null}
         </>
       )}
     </ReportCard>

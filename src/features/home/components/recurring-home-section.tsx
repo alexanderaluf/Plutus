@@ -4,10 +4,11 @@ import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 
 import type { RecurringEvent } from "@/data/selectors/recurring-selectors";
-import { colorForeground } from "@/shared/icons/colors";
 import { useCurrencyFormat } from "@/shared/lib/use-currency-format";
-import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
+import { useAppThemeColors } from "@/shared/theme/app-theme";
 import { Text } from "@/shared/ui/app-text";
+import { StatusBadge } from "@/shared/ui/clerk/controls";
+import { ClerkShellCard, Keycap, RecordTile } from "@/shared/ui/clerk/surfaces";
 import { FilledIcon } from "@/shared/ui/filled-icon";
 import { RecordIcon } from "@/shared/ui/record-icon";
 
@@ -45,7 +46,7 @@ function Amounts({
           >
             {formatCurrency(total.amount, total.currencyCode)}
           </Text>
-          <Text className="shrink-0 font-manrope-semibold text-[11px] leading-[15px] text-muted">
+          <Text className="shrink-0 font-manrope-medium text-[11px] leading-[15px] text-muted">
             {total.currencyCode}
           </Text>
         </View>
@@ -75,28 +76,12 @@ export function RecurringHomeHeader({
       />
 
       <View className="flex-row gap-3">
-        <View
-          className="min-w-0 flex-1 justify-between gap-2.5 rounded-[22px] p-3.5"
-          style={{
-            backgroundColor: colorWithAlpha(
-              theme.success,
-              theme.isDark ? 0.16 : 0.11,
-            ),
-            borderWidth: 1,
-            borderColor: colorWithAlpha(theme.success, 0.25),
-            borderCurve: "continuous",
-          }}
-        >
+        <View className="clerk-card min-w-0 flex-1 justify-between gap-2.5 p-3.5">
           <View className="flex-row items-center gap-2">
-            <View
-              className="size-6 shrink-0 items-center justify-center rounded-full"
-              style={{ backgroundColor: colorWithAlpha(theme.success, 0.18) }}
-            >
-              <FilledIcon name="check" size={13} tone="success" />
-            </View>
+            <Keycap icon="check" size={26} tone={theme.success} />
             <Text
               numberOfLines={2}
-              className="min-w-0 flex-1 font-manrope-semibold text-[12px] leading-[16px] text-success"
+              className="min-w-0 flex-1 font-manrope-medium text-[12.5px] leading-[16px] text-foreground-secondary"
             >
               {t("home.recurring.paid")}
             </Text>
@@ -108,28 +93,12 @@ export function RecurringHomeHeader({
           />
         </View>
 
-        <View
-          className="min-w-0 flex-1 justify-between gap-2.5 rounded-[22px] p-3.5"
-          style={{
-            backgroundColor: colorWithAlpha(
-              theme.danger,
-              theme.isDark ? 0.16 : 0.11,
-            ),
-            borderWidth: 1,
-            borderColor: colorWithAlpha(theme.danger, 0.25),
-            borderCurve: "continuous",
-          }}
-        >
+        <View className="clerk-card min-w-0 flex-1 justify-between gap-2.5 p-3.5">
           <View className="flex-row items-center gap-2">
-            <View
-              className="size-6 shrink-0 items-center justify-center rounded-full"
-              style={{ backgroundColor: colorWithAlpha(theme.danger, 0.18) }}
-            >
-              <FilledIcon name="clock" size={13} tone="danger" />
-            </View>
+            <Keycap icon="clock" size={26} tone={theme.danger} />
             <Text
               numberOfLines={2}
-              className="min-w-0 flex-1 font-manrope-semibold text-[12px] leading-[16px] text-danger"
+              className="min-w-0 flex-1 font-manrope-medium text-[12.5px] leading-[16px] text-foreground-secondary"
             >
               {t("home.recurring.remaining")}
             </Text>
@@ -150,7 +119,6 @@ export function RecurringHomeRow({ event }: { event: RecurringEvent }) {
   const { formatDate } = useAppDate();
   const router = useRouter();
   const { t } = useTranslation();
-  const theme = useAppThemeColors();
 
   const startOfToday = new Date();
   startOfToday.setHours(0, 0, 0, 0);
@@ -175,77 +143,74 @@ export function RecurringHomeRow({ event }: { event: RecurringEvent }) {
           params: { id: event.recurring.id },
         })
       }
-      className="flex-row items-center gap-3 rounded-[24px] border border-border bg-surface p-3.5"
-      style={({ pressed }) => ({
-        opacity: pressed ? 0.68 : 1,
-        borderCurve: "continuous",
-      })}
+      style={({ pressed }) => ({ opacity: pressed ? 0.72 : 1 })}
     >
-      <View
-        className="size-11 shrink-0 items-center justify-center rounded-2xl"
-        style={{
-          backgroundColor: event.recurring.color,
-          borderCurve: "continuous",
-        }}
-      >
-        <RecordIcon
-          name={event.recurring.icon}
-          pathData={event.recurring.iconPath}
-          size={21}
-          color={colorForeground(event.recurring.color)}
-        />
-      </View>
-
-      <View className="min-w-0 flex-1 gap-1">
-        <Text
-          numberOfLines={2}
-          className="font-manrope-bold text-[15px] leading-[20px] text-foreground"
-        >
-          {event.recurring.name}
-        </Text>
-        <Text
-          numberOfLines={2}
-          className="font-sans text-[12px] leading-[16px] text-muted"
-        >
-          {t("home.recurring.due", {
-            date: formatDate(event.date),
-          })}{" "}
-          · {periodLabel}
-        </Text>
-        {isOverdue ? (
-          <View
-            className="mt-0.5 self-start rounded-full px-2 py-0.5"
-            style={{
-              backgroundColor: colorWithAlpha(
-                theme.danger,
-                theme.isDark ? 0.22 : 0.12,
-              ),
-            }}
-          >
-            <Text className="font-manrope-semibold text-[11px] leading-[14px] text-danger">
-              {t("recurring.overdue")}
+      <ClerkShellCard
+        footer={
+          <View className="min-h-6 flex-row items-center gap-2">
+            <FilledIcon
+              name="calendar"
+              size={13}
+              tone={isOverdue ? "danger" : "muted"}
+            />
+            <Text
+              className="min-w-0 flex-1"
+              numberOfLines={1}
+              style={{ fontSize: 12.5 }}
+              tone={isOverdue ? "danger" : "secondary"}
+              variant="captionMedium"
+            >
+              {t("home.recurring.due", { date: formatDate(event.date) })}
             </Text>
+            {isOverdue ? (
+              <StatusBadge label={t("recurring.overdue")} tone="danger" />
+            ) : (
+              <Text
+                className="max-w-[50%] shrink"
+                numberOfLines={1}
+                style={{ fontSize: 12.5 }}
+                tone="secondary"
+                variant="caption"
+              >
+                {accountLabel}
+              </Text>
+            )}
           </View>
-        ) : null}
-      </View>
-
-      <View className="ms-2 max-w-[38%] shrink-0 items-end gap-0.5">
+        }
+        innerClassName="flex-row items-center gap-3 p-3.5"
+      >
+        <RecordTile color={event.recurring.color}>
+          <RecordIcon
+            name={event.recurring.icon}
+            pathData={event.recurring.iconPath}
+            size={19}
+            color={event.recurring.color}
+          />
+        </RecordTile>
+        <View className="min-w-0 flex-1">
+          <Text numberOfLines={1} variant="cardTitle">
+            {event.recurring.name}
+          </Text>
+          <Text
+            numberOfLines={1}
+            style={{ fontSize: 12.5, lineHeight: 17 }}
+            tone="secondary"
+            variant="caption"
+          >
+            {periodLabel}
+          </Text>
+        </View>
         <Text
           adjustsFontSizeToFit
+          className="max-w-[42%] shrink-0"
           minimumFontScale={0.75}
           numberOfLines={1}
-          className="text-right font-manrope-bold text-[15px] leading-[20px] text-danger"
           style={{ fontVariant: ["tabular-nums"] }}
+          variant="cardTitle"
         >
           {formatCurrency(event.amount, event.currencyCode)}
         </Text>
-        <Text
-          numberOfLines={1}
-          className="text-right font-sans text-[11px] leading-[14px] text-muted"
-        >
-          {accountLabel}
-        </Text>
-      </View>
+      </ClerkShellCard>
     </Pressable>
   );
 }

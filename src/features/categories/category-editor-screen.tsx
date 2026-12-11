@@ -17,7 +17,7 @@ import {
 } from "./components/category-motion";
 import { uuid } from "expo";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Button } from "heroui-native";
+import { Button , ActionButton } from "@/shared/ui/clerk/button";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -44,12 +44,14 @@ import { selectCategories } from "@/data/selectors/document-selectors";
 import { useProfiles } from "@/features/profile/profile-provider";
 import { ICON_COLORS, colorForeground } from "@/shared/icons/colors";
 import { Text } from "@/shared/ui/app-text";
+import { choicePillStyle, IconTileButton } from "@/shared/ui/clerk/editor";
 import { FilledIcon } from "@/shared/ui/filled-icon";
 import {
   CONTINUOUS,
   FieldInput,
   FormCard,
   FormLabel,
+  FormTabs,
   SwitchRow,
 } from "@/shared/ui/form-ui";
 import { IconPicker } from "@/shared/ui/icon-picker";
@@ -276,34 +278,15 @@ export function CategoryEditorScreen({ editId }: { editId?: string }) {
                 >
                   {/* Identity: the tile previews the category as it will look. */}
                   <FormCard>
-                    <View className="flex-row items-center gap-3.5">
-                      <Pressable
-                        accessibilityRole="button"
+                    <View className="flex-row items-center gap-4">
+                      <IconTileButton
                         accessibilityLabel={t("categories.form.chooseIcon")}
-                        onPress={() => {
-                          Keyboard.dismiss();
-                          setShowIcons(true);
-                        }}
-                        className="size-[72px] items-center justify-center rounded-[22px]"
-                        style={({ pressed }) => ({
-                          backgroundColor: color,
-                          opacity: pressed ? 0.8 : 1,
-                          ...CONTINUOUS,
-                        })}
-                      >
-                        <RecordIcon
-                          name={draft.icon}
-                          pathData={draft.iconPath}
-                          color={colorForeground(color)}
-                          size={34}
-                        />
-                        <View
-                          className="absolute -bottom-1 rounded-full border-2 bg-surface p-1"
-                          style={{ end: -4, borderColor: theme.surface }}
-                        >
-                          <FilledIcon name="pencil" size={13} />
-                        </View>
-                      </Pressable>
+                        color={color}
+                        icon={draft.icon}
+                        iconPath={draft.iconPath}
+                        onPress={() => setShowIcons(true)}
+                        size={64}
+                      />
                       <View className="min-w-0 flex-1 gap-2">
                         <FormLabel>{t("categories.form.name")}</FormLabel>
                         <FieldInput
@@ -344,7 +327,7 @@ export function CategoryEditorScreen({ editId }: { editId?: string }) {
                     {palette === "Custom" ? (
                       <View className="flex-row items-center gap-3">
                         <View
-                          className="size-14 rounded-2xl"
+                          className="size-14 rounded-xl"
                           style={{
                             backgroundColor: color,
                             borderWidth: 1,
@@ -431,9 +414,7 @@ export function CategoryEditorScreen({ editId }: { editId?: string }) {
                           name="tag"
                           size={15}
                           color={
-                            draft.parentId
-                              ? theme.muted
-                              : theme.accentForeground
+                            draft.parentId ? theme.muted : theme.foreground
                           }
                         />
                       </ParentPill>
@@ -452,11 +433,7 @@ export function CategoryEditorScreen({ editId }: { editId?: string }) {
                             <RecordIcon
                               name={option.icon}
                               pathData={option.iconPath}
-                              color={
-                                selected
-                                  ? colorForeground(option.color)
-                                  : option.color
-                              }
+                              color={option.color}
                               size={15}
                             />
                           </ParentPill>
@@ -507,12 +484,14 @@ export function CategoryEditorScreen({ editId }: { editId?: string }) {
                 isDisabled={isSaving}
                 onPress={goBack}
               >
-                <FilledIcon name="arrow-left" size={24} />
+                <FilledIcon name="arrow-left" size={19} />
               </Button>
               <Text
                 accessibilityRole="header"
                 numberOfLines={1}
-                className="flex-1 font-manrope-bold text-xl text-foreground"
+                className="flex-1"
+                variant="title"
+                style={{ fontSize: 21, lineHeight: 27 }}
               >
                 {title}
               </Text>
@@ -521,7 +500,7 @@ export function CategoryEditorScreen({ editId }: { editId?: string }) {
 
           <Animated.View
             collapsable={false}
-            pointerEvents={isSaving ? "none" : "auto"}
+            pointerEvents={isSaving ? "none" : "box-none"}
             style={[
               styles.selectorDock,
               { top: 64 + insets.top },
@@ -555,48 +534,19 @@ export function CategoryEditorScreen({ editId }: { editId?: string }) {
               </Text>
             )}
             <SaveEmphasis ready={isReady}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={
+              <ActionButton
+                busy={isSaving}
+                disabled={isMissing}
+                icon={editId ? "check" : "plus"}
+                label={
                   isSaving
                     ? t("categories.form.saving")
                     : editId
                       ? t("categories.form.save")
                       : t("categories.form.add")
                 }
-                accessibilityState={{
-                  busy: isSaving,
-                  disabled: isSaving || isMissing,
-                }}
-                disabled={isSaving || isMissing}
                 onPress={save}
-                android_ripple={{
-                  color: colorWithAlpha(theme.accentForeground, 0.16),
-                  borderless: false,
-                }}
-                style={({ pressed }) => [
-                  styles.actionButton,
-                  { backgroundColor: theme.accent },
-                  (isSaving || isMissing) && styles.actionDisabled,
-                  Platform.OS === "ios" && pressed && styles.actionPressed,
-                ]}
-              >
-                <FilledIcon
-                  name={editId ? "check" : "plus"}
-                  size={24}
-                  tone="accent-foreground"
-                />
-                <Text
-                  numberOfLines={1}
-                  className="shrink font-manrope-bold text-[17px] text-accent-foreground"
-                >
-                  {isSaving
-                    ? t("categories.form.saving")
-                    : editId
-                      ? t("categories.form.save")
-                      : t("categories.form.add")}
-                </Text>
-              </Pressable>
+              />
             </SaveEmphasis>
           </Reanimated.View>
         </View>
@@ -629,43 +579,19 @@ function PaletteTabs({
   labels: Record<Palette, string>;
   onChange: (value: Palette) => void;
 }) {
-  const theme = useAppThemeColors();
   return (
-    <View
-      accessibilityRole="tablist"
-      className="flex-row rounded-2xl p-1"
-      style={{ backgroundColor: theme.surfaceSecondary, ...CONTINUOUS }}
-    >
-      {(["Primary", "Accent", "Custom"] as const).map((option) => {
-        const selected = value === option;
-        return (
-          <Pressable
-            key={option}
-            accessibilityRole="tab"
-            accessibilityState={{ selected }}
-            onPress={() => onChange(option)}
-            className="min-h-11 flex-1 items-center justify-center rounded-xl"
-            style={({ pressed }) => ({
-              backgroundColor: selected ? theme.accent : "transparent",
-              opacity: pressed ? 0.72 : 1,
-              ...CONTINUOUS,
-            })}
-          >
-            <Text
-              className={`font-manrope-semibold text-[14px] ${
-                selected ? "text-accent-foreground" : "text-foreground"
-              }`}
-            >
-              {labels[option]}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
+    <FormTabs
+      onChange={onChange}
+      options={(["Primary", "Accent", "Custom"] as const).map((option) => ({
+        value: option,
+        label: labels[option],
+      }))}
+      value={value}
+    />
   );
 }
 
-/** One-tap parent choice, filled with the parent's colour when chosen. */
+/** One-tap parent choice, ringed in the parent's colour when chosen. */
 function ParentPill({
   selected,
   color,
@@ -680,12 +606,7 @@ function ParentPill({
   children: ReactNode;
 }) {
   const theme = useAppThemeColors();
-  const fill = selected ? (color ?? theme.accent) : theme.surfaceSecondary;
-  const ink = selected
-    ? color
-      ? colorForeground(color)
-      : theme.accentForeground
-    : theme.foreground;
+  const ink = selected ? theme.foreground : theme.foregroundSecondary;
   return (
     <Pressable
       accessibilityRole="radio"
@@ -694,18 +615,18 @@ function ParentPill({
       onPress={onPress}
       style={({ pressed }) => [
         styles.parentPill,
-        { backgroundColor: fill, opacity: pressed ? 0.72 : 1 },
+        choicePillStyle(theme, selected, color),
+        { opacity: pressed ? 0.72 : 1 },
       ]}
     >
       <View
         style={[
           styles.parentIcon,
           {
-            backgroundColor: selected
-              ? colorWithAlpha(ink, 0.16)
-              : color
-                ? colorWithAlpha(color, theme.isDark ? 0.28 : 0.18)
-                : colorWithAlpha(theme.muted, 0.16),
+            backgroundColor: colorWithAlpha(
+              color ?? theme.muted,
+              theme.isDark ? 0.26 : 0.14,
+            ),
           },
         ]}
       >
@@ -746,20 +667,28 @@ function SaveEmphasis({
     opacity: 0.5 + emphasis.get() * 0.5,
     transform: [{ scale: 0.98 + emphasis.get() * 0.02 }],
   }));
-  return <Reanimated.View style={style}>{children}</Reanimated.View>;
+  const theme = useAppThemeColors();
+  // An opaque base, so the dimmed button never shows the form through it.
+  return (
+    <View style={{ backgroundColor: theme.background, borderRadius: 10 }}>
+      <Reanimated.View style={style}>{children}</Reanimated.View>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   headerSpace: { height: 56 },
-  selectorSpace: { height: 84 },
+  selectorSpace: { height: 76 },
   headerClip: {
     position: "absolute",
     top: 0,
-    left: 16,
-    right: 16,
-    height: 56,
+    left: 0,
+    right: 0,
+    height: 76,
+    // Spans the screen: a narrower box slices the buttons' rings and shadows.
     overflow: "hidden",
+    paddingHorizontal: 16,
     zIndex: 20,
   },
   headerDock: {
@@ -771,36 +700,26 @@ const styles = StyleSheet.create({
   selectorDock: {
     position: "absolute",
     top: 64,
-    left: 12,
-    right: 12,
+    left: 0,
+    right: 0,
+    paddingBottom: 20,
+    paddingHorizontal: 16,
     zIndex: 20,
   },
   actionDock: {
     position: "absolute",
     left: 0,
     right: 0,
-    paddingHorizontal: 12,
+    paddingHorizontal: 16,
     gap: 6,
     zIndex: 20,
   },
-  actionButton: {
-    height: 58,
-    borderRadius: 29,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 10,
-    paddingHorizontal: 16,
-    overflow: "hidden",
-  },
-  actionPressed: { opacity: 0.72 },
-  actionDisabled: { opacity: 0.5 },
-  nameInput: { fontSize: 17 },
+  nameInput: { fontSize: 16 },
   description: {
     height: "auto",
     minHeight: 56,
     maxHeight: 140,
-    paddingVertical: 16,
+    paddingVertical: 12,
   },
   hexInput: { flex: 1, letterSpacing: 1 },
   bleed: { marginHorizontal: -16 },
@@ -810,19 +729,18 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderRadius: 999,
     borderWidth: 1,
-    height: 44,
+    height: 38,
     justifyContent: "center",
-    width: 44,
+    width: 38,
   },
-  parentWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  parentWrap: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
   parentPill: {
-    minHeight: 44,
+    minHeight: 38,
     maxWidth: "100%",
-    paddingStart: 8,
-    paddingEnd: 13,
-    paddingVertical: 6,
-    borderRadius: 22,
-    borderCurve: "continuous",
+    paddingStart: 5,
+    paddingEnd: 12,
+    paddingVertical: 4,
+    borderRadius: 999,
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
@@ -835,9 +753,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   parentLabel: {
-    fontFamily: "Huninn_400Regular",
-    fontSize: 14,
-    lineHeight: 19,
+    fontFamily: "Geist_500Medium",
+    fontSize: 13.5,
+    lineHeight: 18,
     flexShrink: 1,
   },
 });

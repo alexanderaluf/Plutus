@@ -3,7 +3,7 @@ import {
   TopSafeAreaGradient,
 } from "@/shared/ui/safe-area-gradients";
 import { BlurTargetView } from "expo-blur";
-import { Button } from "heroui-native";
+import { ActionButton, Button } from "@/shared/ui/clerk/button";
 import {
   useEffect,
   useRef,
@@ -16,7 +16,6 @@ import {
   Animated,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   View,
   type ViewInstance,
 } from "react-native";
@@ -30,12 +29,11 @@ import Reanimated, {
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppThemeColors } from "@/shared/theme/app-theme";
+import { RecordTile } from "@/shared/ui/clerk/surfaces";
 import { FilledIcon, type FilledIconName } from "@/shared/ui/filled-icon";
 import { GlassSegmentedControl } from "@/shared/ui/glass-segmented-control";
 import { RecordIcon } from "@/shared/ui/record-icon";
 import { Text } from "@/shared/ui/app-text";
-import { useCurrencyFormat } from "@/shared/lib/use-currency-format";
-import { colorForeground } from "@/shared/icons/colors";
 import {
   EntranceSections,
   EntranceView,
@@ -118,7 +116,7 @@ export function RecurringAction({
           position: "absolute",
           left: 0,
           right: 0,
-          paddingHorizontal: 12,
+          paddingHorizontal: 16,
           bottom: Math.max(insets.bottom, 10),
           gap: 6,
           zIndex: 20,
@@ -133,29 +131,16 @@ export function RecurringAction({
             {error}
           </Text>
         )}
-        <Reanimated.View style={readyStyle}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ busy, disabled: busy }}
-          disabled={busy}
-          onPress={onPress}
-          style={({ pressed }) => ({
-            height: 58,
-            borderRadius: 29,
-            flexDirection: "row",
-            gap: 10,
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: c.accent,
-            opacity: busy ? 0.5 : pressed ? 0.72 : 1,
-          })}
-        >
-          <FilledIcon name={icon} size={24} tone="accent-foreground" />
-          <Text className="font-manrope-bold text-[17px] text-accent-foreground">
-            {label}
-          </Text>
-        </Pressable>
-        </Reanimated.View>
+        <View style={{ backgroundColor: c.background, borderRadius: 10 }}>
+          <Reanimated.View style={readyStyle}>
+            <ActionButton
+              busy={busy}
+              icon={icon}
+              label={label}
+              onPress={onPress}
+            />
+          </Reanimated.View>
+        </View>
       </EntranceView>
     </>
   );
@@ -273,11 +258,13 @@ export function RecurringEditorShell({
                 isDisabled={busy}
                 onPress={onBack}
               >
-                <FilledIcon name="arrow-left" size={24} />
+                <FilledIcon name="arrow-left" size={19} />
               </Button>
               <Text
                 numberOfLines={1}
-                className="flex-1 font-manrope-bold text-xl text-foreground"
+                className="flex-1"
+                style={{ fontSize: 21, lineHeight: 27 }}
+                variant="title"
               >
                 {title}
               </Text>
@@ -289,8 +276,8 @@ export function RecurringEditorShell({
             style={{
               position: "absolute",
               top: 64 + insets.top,
-              left: 12,
-              right: 12,
+              left: 16,
+              right: 16,
               zIndex: 20,
               transform: [{ translateY }],
             }}
@@ -327,54 +314,15 @@ export function RecurringBadge({
 }) {
   const size = requested ?? (small ? 22 : 54);
   return (
-    <View
-      style={{
-        width: size,
-        height: size,
-        borderRadius: Math.round(size * 0.3),
-        borderCurve: "continuous",
-        backgroundColor: item.color,
-        alignItems: "center",
-        justifyContent: "center",
-        opacity: muted ? 0.45 : 1,
-      }}
-    >
-      <RecordIcon
-        name={item.icon}
-        pathData={item.iconPath}
-        size={Math.round(size * 0.54)}
-        color={colorForeground(item.color)}
-      />
-    </View>
-  );
-}
-export function MoneyLines({
-  values,
-  color,
-  emptyCurrency = "USD",
-  large = false,
-}: {
-  values: { amount: number; currencyCode: string }[];
-  color?: string;
-  emptyCurrency?: string;
-  large?: boolean;
-}) {
-  const { formatCurrency } = useCurrencyFormat();
-  return (
-    <View className="gap-1">
-      {(values.length
-        ? values
-        : [{ amount: 0, currencyCode: emptyCurrency }]
-      ).map((v) => (
-        <Text
-          key={v.currencyCode}
-          className={`font-manrope-bold ${large ? "text-2xl" : "text-base"} text-foreground`}
-          style={color ? { color } : undefined}
-        >
-          {formatCurrency(v.amount, v.currencyCode)}{" "}
-          <Text className="text-xs">{v.currencyCode}</Text>
-        </Text>
-      ))}
+    <View collapsable={false} style={{ opacity: muted ? 0.5 : 1 }}>
+      <RecordTile color={item.color} size={size}>
+        <RecordIcon
+          name={item.icon}
+          pathData={item.iconPath}
+          size={Math.round(size * 0.47)}
+          color={item.color}
+        />
+      </RecordTile>
     </View>
   );
 }

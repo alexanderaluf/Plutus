@@ -6,6 +6,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export const COLLAPSING_HEADER_HEIGHT = 56;
 const HEADER_FADE_DISTANCE = 40;
+/** Space below a header for its shadow, inside the clipping box. */
+const HEADER_SHADOW_ROOM = 20;
 
 export function useCollapsingHeader() {
   const [scrollY] = useState(() => new Animated.Value(0));
@@ -73,7 +75,7 @@ export function CollapsingHeader({
       <TopSafeAreaGradient headerHidden={headerHidden} />
       <View
         collapsable={false}
-        pointerEvents={headerHidden ? "none" : "auto"}
+        pointerEvents={headerHidden ? "none" : "box-none"}
         accessibilityElementsHidden={headerHidden}
         importantForAccessibility={
           headerHidden ? "no-hide-descendants" : "auto"
@@ -81,9 +83,8 @@ export function CollapsingHeader({
         style={[
           styles.clip,
           {
-            height,
-            left: horizontalInset,
-            right: horizontalInset,
+            height: height + HEADER_SHADOW_ROOM,
+            paddingHorizontal: horizontalInset,
             top: topInset ?? insets.top,
           },
         ]}
@@ -97,9 +98,13 @@ export function CollapsingHeader({
 }
 
 const styles = StyleSheet.create({
+  // Only keeps the sliding header out of the status bar. It spans the screen,
+  // because a box as narrow as the header slices its buttons' rings and shadows.
   clip: {
-    position: "absolute",
-    zIndex: 20,
+    left: 0,
     overflow: "hidden",
+    position: "absolute",
+    right: 0,
+    zIndex: 20,
   },
 });

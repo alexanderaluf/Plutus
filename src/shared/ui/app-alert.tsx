@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
-import { InfoFill } from "@material-symbols-svg/react-native/rounded/icons/info";
-import { WarningFill } from "@material-symbols-svg/react-native/rounded/icons/warning";
+import { LinearGradient } from "expo-linear-gradient";
+import InfoIcon from "lucide-react-native/icons/info";
+import WarningIcon from "lucide-react-native/icons/triangle-alert";
 import {
   Alert,
   Platform,
   Pressable,
   ScrollView,
+  StyleSheet,
   Text,
   useColorScheme,
   View,
@@ -14,6 +16,8 @@ import {
 } from "react-native";
 
 import { i18n } from "@/localization/i18n";
+import { CHARCOAL_BEVEL, CLERK_PALETTE, DANGER_BEVEL } from "@/shared/theme/clerk-palette";
+import { elevation } from "@/shared/theme/elevation";
 import { AppModal } from "./app-modal";
 
 type AlertRequest = {
@@ -50,12 +54,8 @@ export const AppAlert = {
 export function AppAlertHost() {
   const [request, setRequest] = useState<AlertRequest | null>(null);
   const dark = useColorScheme() === "dark";
-  const foreground = dark ? "#F4F7F5" : "#17231F";
-  const muted = dark ? "#AFBAB5" : "#57645E";
-  const secondary = dark ? "#2D3633" : "#EEF3EF";
-  const accent = dark ? "#70D2EB" : "#087E8B";
-  const accentForeground = dark ? "#083442" : "#FFFFFF";
-  const danger = dark ? "#FF958A" : "#BB4034";
+  // Constants, not theme variables: the host sits above every provider.
+  const palette = CLERK_PALETTE[dark ? "dark" : "light"];
 
   useEffect(() => {
     if (Platform.OS !== "android") return;
@@ -100,89 +100,161 @@ export function AppAlertHost() {
       onRequestClose={dismiss}
     >
       {request && (
-        <View style={{ padding: 24, gap: 20 }}>
-          <View
-            style={{
-              width: 48,
-              height: 48,
-              alignItems: "center",
-              justifyContent: "center",
-              borderRadius: 17,
-              backgroundColor: destructive
-                ? dark ? "#50312E" : "#FCE9E6"
-                : dark ? "#263D42" : "#DDF3F5",
-            }}
-          >
-            {destructive ? (
-              <WarningFill color={danger} size={26} />
-            ) : (
-              <InfoFill color={accent} size={26} />
-            )}
-          </View>
-          <View style={{ gap: 8 }}>
-            <Text accessibilityRole="header"
-              style={{ color: foreground, fontSize: 20, fontWeight: "700", lineHeight: 27 }}>
-              {request.title}
-            </Text>
-            {!!request.message && (
-              <ScrollView
-                showsVerticalScrollIndicator={false}
-                style={{ maxHeight: 260 }}
-                contentContainerStyle={{ paddingBottom: 2 }}
+        <View style={{ padding: 20, gap: 18 }}>
+          <View style={{ flexDirection: "row", gap: 14 }}>
+            <View
+              style={{
+                width: 42,
+                height: 42,
+                alignItems: "center",
+                justifyContent: "center",
+                borderRadius: 10,
+                borderWidth: 1,
+                borderColor: destructive
+                  ? `${palette.danger}44`
+                  : palette.border,
+                backgroundColor: destructive
+                  ? `${palette.danger}1a`
+                  : palette.surfaceSecondary,
+              }}
+            >
+              {destructive ? (
+                <WarningIcon color={palette.danger} size={20} />
+              ) : (
+                <InfoIcon color={palette.foreground} size={20} />
+              )}
+            </View>
+            <View style={{ flex: 1, gap: 5, paddingTop: 1 }}>
+              <Text
+                accessibilityRole="header"
+                style={{
+                  color: palette.foreground,
+                  fontFamily: "Geist_700Bold",
+                  fontSize: 18,
+                  letterSpacing: -0.3,
+                  lineHeight: 23,
+                }}
               >
-                <Text selectable style={{ color: muted, fontSize: 15, lineHeight: 23 }}>
-                  {request.message}
-                </Text>
-              </ScrollView>
-            )}
+                {request.title}
+              </Text>
+              {!!request.message && (
+                <ScrollView
+                  showsVerticalScrollIndicator={false}
+                  style={{ maxHeight: 260 }}
+                  contentContainerStyle={{ paddingBottom: 2 }}
+                >
+                  <Text
+                    selectable
+                    style={{
+                      color: palette.foregroundSecondary,
+                      fontFamily: "Geist_400Regular",
+                      fontSize: 14,
+                      lineHeight: 20,
+                    }}
+                  >
+                    {request.message}
+                  </Text>
+                </ScrollView>
+              )}
+            </View>
           </View>
           <View style={{ gap: 10 }}>
-            {actions.map((button, index) => {
-              const dangerAction = button.style === "destructive";
-              return (
-                <Pressable
-                  key={`${index}-${button.text ?? ""}`}
-                  accessibilityRole="button"
-                  onPress={() => next(button.onPress)}
-                  style={({ pressed }) => ({
-                    minHeight: 48,
-                    alignItems: "center",
-                    justifyContent: "center",
-                    borderRadius: 16,
-                    paddingHorizontal: 16,
-                    backgroundColor: dangerAction ? danger : accent,
-                    opacity: pressed ? 0.78 : 1,
-                  })}
-                >
-                  <Text style={{ color: dangerAction ? (dark ? "#4C130E" : "#FFFFFF") : accentForeground, fontSize: 15, fontWeight: "700" }}>
-                    {button.text ?? i18n.t("common.okay")}
-                  </Text>
-                </Pressable>
-              );
-            })}
-            {cancels.map((button, index) => (
-              <Pressable
-                key={`cancel-${index}-${button.text ?? ""}`}
-                accessibilityRole="button"
+            {actions.map((button, index) => (
+              <AlertAction
+                key={`${index}-${button.text ?? ""}`}
+                dark={dark}
+                kind={button.style === "destructive" ? "danger" : "primary"}
+                label={button.text ?? i18n.t("common.okay")}
                 onPress={() => next(button.onPress)}
-                style={({ pressed }) => ({
-                  minHeight: 48,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  borderRadius: 16,
-                  paddingHorizontal: 16,
-                  backgroundColor: secondary,
-                  opacity: pressed ? 0.7 : 1,
-                })}
-              >
-                <Text style={{ color: foreground, fontSize: 15, fontWeight: "600" }}>
-                  {button.text ?? i18n.t("common.cancel")}
-                </Text>
-              </Pressable>
+              />
+            ))}
+            {cancels.map((button, index) => (
+              <AlertAction
+                key={`cancel-${index}-${button.text ?? ""}`}
+                dark={dark}
+                kind="secondary"
+                label={button.text ?? i18n.t("common.cancel")}
+                onPress={() => next(button.onPress)}
+              />
             ))}
           </View>
         </View>
       )}
     </AppModal>
+  );
+}
+
+/** A Clerk beveled button that needs no theme provider. */
+function AlertAction({
+  dark,
+  kind,
+  label,
+  onPress,
+}: {
+  dark: boolean;
+  kind: "primary" | "secondary" | "danger";
+  label: string;
+  onPress: () => void;
+}) {
+  const stops =
+    kind === "danger"
+      ? DANGER_BEVEL
+      : kind === "primary"
+        ? dark
+          ? (["#7b5aff", "#633ef5"] as const)
+          : CHARCOAL_BEVEL
+        : dark
+          ? (["#464752", "#32333c"] as const)
+          : (["#ffffff", "#f4f4f6"] as const);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [
+        {
+          minHeight: 46,
+          borderRadius: 10,
+          backgroundColor: stops[1],
+          opacity: pressed ? 0.88 : 1,
+        },
+        elevation(
+          kind === "secondary"
+            ? "secondary"
+            : kind === "danger" || dark
+              ? "button"
+              : "primary",
+          dark,
+        ),
+      ]}
+    >
+      <View
+        style={{
+          flex: 1,
+          alignItems: "center",
+          justifyContent: "center",
+          borderRadius: 10,
+          overflow: "hidden",
+          paddingHorizontal: 16,
+          paddingVertical: 10,
+        }}
+      >
+        <LinearGradient
+          colors={[stops[0], stops[1]]}
+          pointerEvents="none"
+          style={StyleSheet.absoluteFill}
+        />
+        <Text
+          style={{
+            color:
+              kind === "secondary" && !dark ? "#131316" : "#ffffff",
+            fontFamily: "Geist_500Medium",
+            fontSize: 14.5,
+            textAlign: "center",
+          }}
+        >
+          {label}
+        </Text>
+      </View>
+    </Pressable>
   );
 }

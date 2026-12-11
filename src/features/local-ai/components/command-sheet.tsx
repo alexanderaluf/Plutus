@@ -3,10 +3,12 @@ import { useTranslation } from "react-i18next";
 import { Platform, Pressable, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
+import { useAppThemeColors } from "@/shared/theme/app-theme";
 import { BottomSheet, BottomSheetScrollView } from "@/shared/ui/app-bottom-sheet";
 import { AppBottomSheetPortal } from "@/shared/ui/app-bottom-sheet-portal";
-import { Text } from "@/shared/ui/app-text";
+import { ClerkEmptyState, ListRow } from "@/shared/ui/clerk/controls";
+import { SheetGroup } from "@/shared/ui/clerk/sheet";
+import { Hairline, SectionLabel } from "@/shared/ui/clerk/surfaces";
 import { FilledIcon } from "@/shared/ui/filled-icon";
 import { useBottomSheetInitialPositionFix } from "@/shared/ui/use-bottom-sheet-initial-position-fix";
 
@@ -84,21 +86,21 @@ export function CommandSheet({
           enableOverDrag={false}
           topInset={insets.top}
           contentContainerClassName="h-full px-0 pb-0 pt-2"
-          backgroundClassName="rounded-t-[28px] bg-surface"
-          handleIndicatorClassName="w-10 bg-muted/40"
+          backgroundClassName="rounded-t-[22px] bg-overlay"
+          handleIndicatorClassName="h-1 w-9 bg-muted/40"
         >
           <View onLayout={openAfterLayout} className="flex-1">
             <View className="gap-3 border-b border-border px-5 pb-4">
               <BottomSheet.Title>{t("localAI.commands.title")}</BottomSheet.Title>
-              <View className="flex-row items-center gap-2 rounded-2xl bg-background px-3">
-                <FilledIcon name="magnify" size={20} tone="muted" />
+              <View className="flex-row items-center gap-2 rounded-xl border px-3" style={{ backgroundColor: colors.fieldBackground, borderColor: colors.fieldBorder }}>
+                <FilledIcon name="magnify" size={18} tone="muted" />
                 <TextInput
                   accessibilityLabel={t("localAI.commands.search")}
                   placeholder={t("localAI.commands.search")}
                   value={query}
                   onChangeText={setQuery}
                   autoCorrect={false}
-                  className="h-11 flex-1 text-base text-foreground"
+                  className="h-11 flex-1 font-sans text-[15px] text-foreground"
                   placeholderTextColor={colors.muted}
                   cursorColor={colors.accent}
                   selectionColor={colors.accent}
@@ -116,38 +118,39 @@ export function CommandSheet({
               contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: Math.max(insets.bottom, 16) + 16 }}
             >
               {!matches.length && (
-                <Text className="py-8 text-center text-muted">{t("localAI.commands.empty")}</Text>
+                <View className="py-4">
+                  <ClerkEmptyState icon="magnify-close" description={t("localAI.commands.empty")} />
+                </View>
               )}
               {COMMAND_GROUPS.map((group) => {
                 const items = matches.filter((command) => command.group === group);
                 if (!items.length) return null;
                 return (
-                  <View key={group} className="pb-2">
-                    <Text className="pb-1 pt-3 text-[12px] font-manrope-semibold uppercase tracking-widest text-muted">
-                      {t(`localAI.commands.groups.${group}`)}
-                    </Text>
-                    {items.map((command) => (
-                      <Pressable
-                        key={command.id}
-                        accessibilityRole="button"
-                        onPress={() => {
-                          setIsOpen(false);
-                          onSelect(command);
-                          onDismiss();
-                        }}
-                        className="min-h-14 flex-row items-center gap-3.5 py-2"
-                        style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
-                      >
-                        <View
-                          className="size-10 items-center justify-center rounded-xl"
-                          style={{ backgroundColor: colorWithAlpha(colors.accent, command.template ? 0.1 : 0.18) }}
-                        >
-                          <FilledIcon name={command.icon} size={20} color={colors.accent} />
+                  <View key={group} className="gap-2 pb-3 pt-2">
+                    <SectionLabel>{t(`localAI.commands.groups.${group}`)}</SectionLabel>
+                    <SheetGroup>
+                      {items.map((command, index) => (
+                        <View key={command.id}>
+                          {index > 0 && <Hairline inset={60} />}
+                          <ListRow
+                            icon={command.icon}
+                            onPress={() => {
+                              setIsOpen(false);
+                              onSelect(command);
+                              onDismiss();
+                            }}
+                            title={label(command)}
+                            trailing={
+                              <FilledIcon
+                                name={command.template ? "pencil" : "chevron-right"}
+                                size={16}
+                                tone="muted"
+                              />
+                            }
+                          />
                         </View>
-                        <Text className="flex-1 font-manrope-semibold text-[15px] text-foreground">{label(command)}</Text>
-                        <FilledIcon name={command.template ? "pencil" : "chevron-right"} size={17} tone="muted" />
-                      </Pressable>
-                    ))}
+                      ))}
+                    </SheetGroup>
                   </View>
                 );
               })}

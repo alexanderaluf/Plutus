@@ -1,19 +1,20 @@
 import { useRouter } from "expo-router";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import { useProfiles } from "@/features/profile/profile-provider";
 import { useAppDate } from "@/shared/lib/use-app-date";
 import { useLocalDayClock } from "@/shared/lib/use-local-day-clock";
 import { useTimeOfDayGreeting } from "@/shared/lib/use-time-of-day-greeting";
 import { useAppThemeColors } from "@/shared/theme/app-theme";
+import { elevation } from "@/shared/theme/elevation";
 import { Text } from "@/shared/ui/app-text";
-import { FilledIcon } from "@/shared/ui/filled-icon";
 import { AIChatIcon } from "@/shared/ui/ai-chat-icon";
+import { IconKey } from "@/shared/ui/clerk/controls";
 
 /** Slot height every tab reserves for this header (spacer and collapse clip). */
-export const TAB_HEADER_HEIGHT = 64;
+export const TAB_HEADER_HEIGHT = 72;
 
 /**
  * The date, greeting and profile button shared by every tab. The bottom
@@ -38,55 +39,61 @@ export function TabHeader() {
   );
 
   return (
-    <View className="flex-row items-center justify-between pt-3">
-      <View className="flex-1 pe-3">
-        <Text
-          privacyAnimation={false}
-          className="font-manrope-medium text-xs uppercase tracking-widest text-muted"
+    <View className="pt-2">
+      <View
+        className="flex-row items-center gap-2.5 py-2 pe-2 ps-3.5"
+        style={[
+          {
+            borderRadius: 14,
+            borderCurve: "continuous",
+            // The header's clip is exactly this tall; the ring needs 1px.
+            margin: 1,
+            backgroundColor: theme.isDark ? "#1a1a20" : "#ffffff",
+          },
+          elevation("raised", theme.isDark),
+        ]}
+      >
+        <View className="min-w-0 flex-1">
+          <Text
+            privacyAnimation={false}
+            numberOfLines={1}
+            tone="accent"
+            variant="eyebrow"
+            style={{ fontSize: 12, lineHeight: 15 }}
+          >
+            {date}
+          </Text>
+          <Text
+            privacyAnimation={false}
+            accessibilityRole="header"
+            numberOfLines={1}
+            variant="heading"
+            style={{ lineHeight: 22 }}
+          >
+            {t(`home.greetings.${greeting}`, {
+              name: activeProfile.name.split(" ")[0],
+            })}
+          </Text>
+        </View>
+
+        <View
+          style={{ width: 1, height: 18, backgroundColor: theme.separator }}
+        />
+
+        <IconKey
+          accessibilityLabel={t("localAI.open")}
+          onPress={() => router.push("/ai")}
+          size={38}
         >
-          {date}
-        </Text>
-        <Text
-          privacyAnimation={false}
-          accessibilityRole="header"
-          className="mt-1 font-manrope-bold text-xl text-foreground"
-          numberOfLines={1}
-        >
-          {t(`home.greetings.${greeting}`, {
-            name: activeProfile.name.split(" ")[0],
-          })}
-        </Text>
+          <AIChatIcon color={theme.accent} size={21} />
+        </IconKey>
+        <IconKey
+          accessibilityLabel={t("home.openProfile")}
+          icon="account"
+          onPress={() => router.push("/profile")}
+          size={38}
+        />
       </View>
-
-      <Pressable
-        accessibilityLabel={t("localAI.open")}
-        accessibilityRole="button"
-        hitSlop={6}
-        onPress={() => router.push("/ai")}
-        style={({ pressed }) => ({ opacity: pressed ? 0.68 : 1, marginEnd: 8 })}
-      >
-        <View
-          className="size-10 items-center justify-center rounded-full"
-          style={{ backgroundColor: theme.surface }}
-        >
-          <AIChatIcon color={theme.accent} size={24} />
-        </View>
-      </Pressable>
-
-      <Pressable
-        accessibilityLabel={t("home.openProfile")}
-        accessibilityRole="button"
-        hitSlop={6}
-        onPress={() => router.push("/profile")}
-        style={({ pressed }) => ({ opacity: pressed ? 0.68 : 1 })}
-      >
-        <View
-          className="size-10 items-center justify-center rounded-full"
-          style={{ backgroundColor: theme.accent }}
-        >
-          <FilledIcon color={theme.accentForeground} name="account" size={25} />
-        </View>
-      </Pressable>
     </View>
   );
 }

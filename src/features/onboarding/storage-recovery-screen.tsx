@@ -1,6 +1,6 @@
 import { AppAlert } from "@/shared/ui/app-alert";
 import { Component, useState, type PropsWithChildren } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
@@ -138,7 +138,7 @@ export function StorageRecoveryScreen({
 
   const busy = busyAction !== null;
   return (
-    <View style={{ flex: 1, backgroundColor: "#141b19" }}>
+    <View style={{ flex: 1, backgroundColor: "#131316" }}>
       <StatusBar style="light" />
       <NavigationBar style="light" />
       <ScrollView
@@ -149,40 +149,34 @@ export function StorageRecoveryScreen({
           paddingTop: insets.top + 28,
           paddingBottom: insets.bottom + 28,
           gap: 24,
-          backgroundColor: "#141b19",
+          backgroundColor: "#131316",
         }}
       >
-        <Text
-          accessibilityRole="header"
-          style={{ color: "#ffffff", fontSize: 28 }}
-        >
+        <Text accessibilityRole="header" style={styles.title}>
           Your data needs recovery
         </Text>
-        <Text style={{ color: "#d0d8d3", fontSize: 17, lineHeight: 26 }}>
+        <View style={styles.card}>
+        <Text style={styles.body}>
           Plutus could not open your saved data safely. Nothing has been reset.
           Keep the app installed and save a recovery copy before seeking help. A
           future compatible update can retry the migration.
         </Text>
-        <Text
-          style={{
-            color: "#d0d8d3",
-            fontSize: 16,
-            lineHeight: 25,
-            writingDirection: "rtl",
-          }}
-        >
+        <View style={styles.hairline} />
+        <Text style={[styles.body, { writingDirection: "rtl" }]}>
           לא ניתן לפתוח את הנתונים בבטחה. הנתונים לא אופסו. שמרו עותק לשחזור ואל
           תמחקו את האפליקציה או את האחסון שלה.
         </Text>
+        </View>
+        <View style={{ gap: 10 }}>
         <Pressable
           accessibilityRole="button"
           disabled={busy}
           onPress={() => {
             void saveRecovery();
           }}
-          style={{ padding: 20, backgroundColor: "#b5dfc8", borderRadius: 30 }}
+          style={[styles.button, styles.primary]}
         >
-          <Text style={{ color: "#13251c", textAlign: "center", fontSize: 17 }}>
+          <Text style={styles.label}>
             {busyAction === "save"
               ? "Saving…"
               : "Save recovery copy / שמירת עותק"}
@@ -194,9 +188,9 @@ export function StorageRecoveryScreen({
           onPress={() => {
             void shareRecovery();
           }}
-          style={{ padding: 18 }}
+          style={[styles.button, styles.secondary]}
         >
-          <Text style={{ color: "#ffffff", textAlign: "center" }}>
+          <Text style={styles.label}>
             {busyAction === "share" ? "Sharing…" : "Share recovery copy"}
           </Text>
         </Pressable>
@@ -205,9 +199,9 @@ export function StorageRecoveryScreen({
             accessibilityRole="button"
             disabled={busy}
             onPress={onRetry}
-            style={{ padding: 18 }}
+            style={[styles.button, styles.secondary]}
           >
-            <Text style={{ color: "#ffffff", textAlign: "center" }}>
+            <Text style={styles.label}>
               Try again / נסו שוב
             </Text>
           </Pressable>
@@ -216,19 +210,20 @@ export function StorageRecoveryScreen({
           accessibilityRole="button"
           disabled={busy}
           onPress={confirmReset}
-          style={{ padding: 18 }}
+          style={styles.button}
         >
-          <Text style={{ color: "#ffb4ab", textAlign: "center" }}>
+          <Text style={[styles.label, { color: "#ff6369" }]}>
             {busyAction === "reset"
               ? "Erasing local data…"
               : "Restore defaults and start onboarding"}
           </Text>
         </Pressable>
+        </View>
       </ScrollView>
       <LinearGradient
         pointerEvents="none"
         aria-hidden
-        colors={["rgba(20,27,25,0.92)", "rgba(20,27,25,0)"]}
+        colors={["rgba(19,19,22,0.92)", "rgba(19,19,22,0)"]}
         style={{
           position: "absolute",
           top: 0,
@@ -240,7 +235,7 @@ export function StorageRecoveryScreen({
       <LinearGradient
         pointerEvents="none"
         aria-hidden
-        colors={["rgba(20,27,25,0)", "rgba(20,27,25,0.92)"]}
+        colors={["rgba(19,19,22,0)", "rgba(19,19,22,0.92)"]}
         style={{
           position: "absolute",
           bottom: 0,
@@ -252,6 +247,49 @@ export function StorageRecoveryScreen({
     </View>
   );
 }
+
+// Literal Clerk dark colours: this screen must not depend on the theme.
+const styles = StyleSheet.create({
+  title: {
+    color: "#ffffff",
+    fontSize: 26,
+    fontWeight: "700",
+    letterSpacing: -0.6,
+  },
+  card: {
+    backgroundColor: "#1e1e23",
+    borderColor: "rgba(255,255,255,0.09)",
+    borderRadius: 16,
+    borderWidth: 1,
+    gap: 14,
+    padding: 16,
+  },
+  hairline: {
+    backgroundColor: "rgba(255,255,255,0.09)",
+    height: StyleSheet.hairlineWidth,
+  },
+  body: { color: "#b7b8c2", fontSize: 15, lineHeight: 22 },
+  button: {
+    alignItems: "center",
+    borderRadius: 10,
+    justifyContent: "center",
+    minHeight: 50,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  primary: { backgroundColor: "#6c47ff" },
+  secondary: {
+    backgroundColor: "#2f3038",
+    borderColor: "rgba(255,255,255,0.09)",
+    borderWidth: 1,
+  },
+  label: {
+    color: "#ffffff",
+    fontSize: 15,
+    fontWeight: "500",
+    textAlign: "center",
+  },
+});
 
 export class StorageBoundary extends Component<
   PropsWithChildren,

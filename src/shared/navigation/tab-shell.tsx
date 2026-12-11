@@ -1,5 +1,4 @@
 import { AppAlert } from "@/shared/ui/app-alert";
-import { BlurTargetView } from "expo-blur";
 import { usePathname, useRouter } from "expo-router";
 import {
   TabList,
@@ -9,10 +8,10 @@ import {
   useTabTrigger,
   type TabSlotProps,
 } from "expo-router/ui";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Freeze } from "react-freeze";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, View, type ViewInstance } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Screen } from "react-native-screens";
 
 import { BottomNavigation } from "./bottom-navigation";
@@ -105,7 +104,6 @@ export function TabShell() {
 
 function TabShellContent() {
   const { t } = useTranslation();
-  const blurTargetRef = useRef<ViewInstance | null>(null);
   const theme = useAppThemeColors();
   const pathname = usePathname();
   const router = useRouter();
@@ -146,7 +144,7 @@ function TabShellContent() {
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
       <View style={{ flex: 1 }}>
-        <BlurTargetView ref={blurTargetRef} style={{ flex: 1 }}>
+        <View style={{ flex: 1 }}>
           <TabActionProvider registry={tabActions}>
             <TabEntryProvider registry={tabEntries}>
               <AmountPrivacyProvider>
@@ -154,11 +152,10 @@ function TabShellContent() {
               </AmountPrivacyProvider>
             </TabEntryProvider>
           </TabActionProvider>
-        </BlurTargetView>
+        </View>
 
         <BottomNavigation
           activeItem={activeItem}
-          blurTarget={blurTargetRef}
           onActionPress={handleActionPress}
           onChange={handleTabChange}
         />

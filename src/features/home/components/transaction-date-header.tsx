@@ -1,9 +1,8 @@
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
 
 import { useAppDate } from "@/shared/lib/use-app-date";
-import { Text } from "@/shared/ui/app-text";
+import { TrayHeaderCell } from "@/shared/ui/clerk/tray-list";
 
 function startOfDay(date: Date) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -38,15 +37,5 @@ export const TransactionDateHeader = memo(function TransactionDateHeader({
             })}, ${formatDayMonth(date)}`;
   }
 
-  return (
-    <View className={`px-1 pb-2 ${isFirst ? "" : "pt-5"}`}>
-      <Text
-        accessibilityRole="header"
-        numberOfLines={1}
-        className="font-manrope-semibold text-[13px] leading-[18px] text-muted"
-      >
-        {label}
-      </Text>
-    </View>
-  );
+  return <TrayHeaderCell isFirst={isFirst} title={label} />;
 });

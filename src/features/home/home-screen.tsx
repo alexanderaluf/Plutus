@@ -1,4 +1,3 @@
-import { BlurTargetView } from "expo-blur";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import {
@@ -40,6 +39,10 @@ import {
 } from "@/data/selectors/home-section-selectors";
 import { useProfiles } from "@/features/profile/profile-provider";
 import { Text } from "@/shared/ui/app-text";
+import { HeaderDots } from "@/shared/ui/clerk/backgrounds";
+import { ClerkEmptyState } from "@/shared/ui/clerk/controls";
+import { Keycap } from "@/shared/ui/clerk/surfaces";
+import { TrayRowCell } from "@/shared/ui/clerk/tray-list";
 import { FilledIcon } from "@/shared/ui/filled-icon";
 import { GlassSegmentedControl } from "@/shared/ui/glass-segmented-control";
 import { TAB_HEADER_HEIGHT, TabHeader } from "@/shared/navigation/tab-header";
@@ -62,6 +65,7 @@ import {
   CategoryListRow,
 } from "./components/category-list";
 import { OverviewCarousel } from "./components/overview-carousel";
+import { PinnedControls, ScrollingControls } from "./components/pinned-controls";
 import {
   RecurringHomeHeader,
   RecurringHomeRow,
@@ -126,9 +130,13 @@ export function HomeScreen() {
     string | null
   >(null);
   const [selectorTop, setSelectorTop] = useState<number | null>(null);
-  const [isSelectorSticky, setIsSelectorSticky] = useState(false);
   const blurTargetRef = useRef<ViewInstance | null>(null);
   const { headerHidden, onScroll, scrollY } = useCollapsingHeader();
+  // The section was chosen from the pinned controls, so the page keeps enough
+  // length for them to stay under the finger. It ends once the page is back at
+  // the top; otherwise an empty month would scroll on into blank space.
+  const [anchored, setAnchored] = useState(false);
+  if (anchored && !headerHidden) setAnchored(false);
   const sectionOpacity = useSharedValue(1);
   const sectionStyle = useAnimatedStyle(() => ({
     opacity: sectionOpacity.get(),
@@ -303,19 +311,16 @@ export function HomeScreen() {
             isFirst={index === 0}
           />
         ) : item.kind === "transaction" ? (
-          <View
-            className={`border-x border-border bg-surface px-4 ${
-              item.first ? "rounded-t-[24px] border-t pt-1" : ""
-            } ${item.last ? "rounded-b-[24px] border-b pb-1" : ""}`}
-            style={{ borderCurve: "continuous" }}
-          >
-            <IndexedTransactionRow
-              entry={item.entry}
-              project={projectTransaction}
-              showBorder={!item.last}
-              onPress={onTransactionPress}
-            />
-          </View>
+          <TrayRowCell first={item.first} last={item.last}>
+            <View className="px-3">
+              <IndexedTransactionRow
+                entry={item.entry}
+                project={projectTransaction}
+                showBorder={!item.last}
+                onPress={onTransactionPress}
+              />
+            </View>
+          </TrayRowCell>
         ) : item.kind === "category" ? (
           <CategoryListRow
             row={item}
@@ -371,19 +376,20 @@ export function HomeScreen() {
     listRef.current?.scrollToOffset({ offset: 0, animated: false });
     scrollY.setValue(0);
   }, [pageKey, scrollY]);
-  const onSectionChange = useCallback(
-    (next: HomeSection) => {
+  const pinnedTop = insets.top + SELECTOR_PINNED_TOP;
+  // The scroll offset at which the section controls reach their pinned place.
+  const pinAt =
+    selectorTop === null ? null : Math.max(0, selectorTop - pinnedTop);
+  const changeSection = useCallback(
+    (next: HomeSection, pinned: boolean) => {
       if (next === section) return;
       // When switching from a scrolled section, start the new content directly
       // below the pinned controls rather than retaining a deep list offset.
-      if (isSelectorSticky && selectorTop !== null) {
-        const offset = Math.max(
-          0,
-          selectorTop - (insets.top + SELECTOR_PINNED_TOP),
-        );
-        listRef.current?.scrollToOffset({ offset, animated: false });
-        scrollY.setValue(offset);
+      if (pinned && pinAt !== null) {
+        listRef.current?.scrollToOffset({ offset: pinAt, animated: false });
+        scrollY.setValue(pinAt);
       }
+      setAnchored(pinned && pinAt !== null);
       setSelectedTransactionId(null);
       setTransactionPage({ key: "", limit: TRANSACTION_PAGE_SIZE });
       setSectionPage({ key: "", limit: TRANSACTION_PAGE_SIZE });
@@ -393,11 +399,17 @@ export function HomeScreen() {
     [
       section,
       sectionOpacity,
-      isSelectorSticky,
-      selectorTop,
-      insets.top,
+      pinAt,
       scrollY,
     ],
+  );
+  const onSectionChange = useCallback(
+    (next: HomeSection) => changeSection(next, false),
+    [changeSection],
+  );
+  const onPinnedSectionChange = useCallback(
+    (next: HomeSection) => changeSection(next, true),
+    [changeSection],
   );
   const overview = homeData.overview;
 
@@ -433,25 +445,11 @@ export function HomeScreen() {
     { label: t("home.sectionSelector.recurring"), value: "recurring" },
   ] as const;
 
-  useEffect(() => {
-    if (selectorTop === null) return;
-
-    const stickyThreshold = selectorTop - (insets.top + SELECTOR_PINNED_TOP);
-    let previousSticky: boolean | undefined;
-    const listener = scrollY.addListener(({ value }) => {
-      const nextSticky = value >= stickyThreshold;
-      if (nextSticky === previousSticky) return;
-      previousSticky = nextSticky;
-      setIsSelectorSticky(nextSticky);
-    });
-
-    return () => scrollY.removeListener(listener);
-  }, [insets.top, scrollY, selectorTop]);
-
   return (
     <>
       <View style={styles.fill}>
-        <BlurTargetView ref={blurTargetRef} style={styles.fill}>
+        <View ref={blurTargetRef} style={styles.fill}>
+          <HeaderDots />
           {/* Preserve the measured overview and selector across section/month
               changes. Remounting collapses the carousel until its next layout. */}
           <Animated.FlatList
@@ -472,31 +470,13 @@ export function HomeScreen() {
             contentInsetAdjustmentBehavior="never"
             ListEmptyComponent={
               homeData.error ? (
-                <View
-                  accessibilityRole="alert"
-                  className="items-center gap-3 rounded-[24px] border border-border bg-surface p-6"
-                  style={{ borderCurve: "continuous" }}
-                >
-                  <View
-                    className="size-11 items-center justify-center rounded-2xl bg-surface-secondary"
-                    style={{ borderCurve: "continuous" }}
-                  >
-                    <FilledIcon name="help" size={20} tone="danger" />
-                  </View>
-                  <Text className="text-center font-manrope-semibold text-[14px] leading-[20px] text-danger">
-                    {t("home.loadError")}
-                  </Text>
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() => setLoadRetry((retry) => retry + 1)}
-                    className="min-h-10 items-center justify-center rounded-full border border-border bg-surface-secondary px-4"
-                    style={({ pressed }) => ({ opacity: pressed ? 0.68 : 1 })}
-                  >
-                    <Text className="font-manrope-semibold text-[13px] leading-[18px] text-accent">
-                      {t("home.retryLoad")}
-                    </Text>
-                  </Pressable>
-                </View>
+                <ClerkEmptyState
+                  actionLabel={t("home.retryLoad")}
+                  icon="help"
+                  onAction={() => setLoadRetry((retry) => retry + 1)}
+                  title={t("home.loadError")}
+                  tone="danger"
+                />
               ) : isSectionPending ? (
                 <View
                   accessibilityState={{ busy: true }}
@@ -508,20 +488,10 @@ export function HomeScreen() {
                 </View>
               ) : section === "transactions" ? (
                 <Reanimated.View style={sectionStyle}>
-                  <View
-                    className="items-center gap-2.5 rounded-[24px] border border-border bg-surface px-6 py-8"
-                    style={{ borderCurve: "continuous" }}
-                  >
-                    <View
-                      className="size-11 items-center justify-center rounded-2xl bg-surface-secondary"
-                      style={{ borderCurve: "continuous" }}
-                    >
-                      <FilledIcon name="receipt" size={20} tone="muted" />
-                    </View>
-                    <Text className="text-center font-sans text-[14px] leading-[20px] text-muted">
-                      {t("home.monthSelector.empty")}
-                    </Text>
-                  </View>
+                  <ClerkEmptyState
+                    icon="receipt"
+                    description={t("home.monthSelector.empty")}
+                  />
                 </Reanimated.View>
               ) : (
                 <Reanimated.View style={sectionStyle}>
@@ -536,32 +506,26 @@ export function HomeScreen() {
                             : "/recurring",
                       )
                     }
-                    className="flex-row items-center gap-3.5 rounded-[24px] border border-border bg-surface p-4"
-                    style={({ pressed }) => ({
-                      opacity: pressed ? 0.68 : 1,
-                      borderCurve: "continuous",
-                    })}
+                    className="clerk-card flex-row items-center gap-3 p-4"
+                    style={({ pressed }) => ({ opacity: pressed ? 0.68 : 1 })}
                   >
-                    <View
-                      className="size-11 shrink-0 items-center justify-center rounded-2xl bg-surface-secondary"
-                      style={{ borderCurve: "continuous" }}
+                    <Keycap
+                      icon={
+                        section === "categories"
+                          ? "tag"
+                          : section === "budgets"
+                            ? "chart-donut-variant"
+                            : "event-repeat"
+                      }
+                    />
+                    <Text
+                      className="min-w-0 flex-1"
+                      tone="secondary"
+                      variant="caption"
                     >
-                      <FilledIcon
-                        name={
-                          section === "categories"
-                            ? "tag"
-                            : section === "budgets"
-                              ? "chart-donut-variant"
-                              : "event-repeat"
-                        }
-                        size={20}
-                        tone="accent"
-                      />
-                    </View>
-                    <Text className="min-w-0 flex-1 font-sans text-[13px] leading-[19px] text-muted">
                       {t(`home.${section}.empty`)}
                     </Text>
-                    <FilledIcon name="chevron-right" size={18} tone="muted" />
+                    <FilledIcon name="chevron-right" size={16} tone="muted" />
                   </Pressable>
                 </Reanimated.View>
               )
@@ -570,14 +534,13 @@ export function HomeScreen() {
               styles.content,
               {
                 paddingBottom: 160 + insets.bottom,
-                // Keep short/loading sections tall enough to retain the dock's
-                // scroll anchor while deferred content is being prepared.
+                // Hold the scroll position while a section is being prepared or
+                // was chosen from the pinned controls. Otherwise the page is
+                // exactly as long as its content.
                 minHeight:
-                  viewportHeight +
-                  Math.max(
-                    0,
-                    (selectorTop ?? 0) - (insets.top + SELECTOR_PINNED_TOP),
-                  ),
+                  anchored || (isSectionPending && !homeData.error)
+                    ? viewportHeight + (pinAt ?? 0)
+                    : undefined,
               },
             ]}
             keyboardShouldPersistTaps="handled"
@@ -591,19 +554,19 @@ export function HomeScreen() {
                 {homeData.error && rows.length > 0 ? (
                   <View
                     accessibilityRole="alert"
-                    className="mb-4 flex-row items-center justify-between gap-3 rounded-[22px] border border-border bg-surface p-3.5"
+                    className="clerk-card mb-4 flex-row items-center justify-between gap-3 p-3.5"
                     style={{ borderCurve: "continuous" }}
                   >
-                    <Text className="min-w-0 flex-1 font-manrope-semibold text-[13px] leading-[18px] text-danger">
+                    <Text className="min-w-0 flex-1 font-manrope-medium text-[13px] leading-[18px] text-danger">
                       {t("home.loadError")}
                     </Text>
                     <Pressable
                       accessibilityRole="button"
-                      className="min-h-9 shrink-0 items-center justify-center rounded-full border border-border bg-surface-secondary px-3"
+                      className="clerk-key h-9 shrink-0 items-center justify-center px-3"
                       style={({ pressed }) => ({ opacity: pressed ? 0.68 : 1 })}
                       onPress={() => setLoadRetry((retry) => retry + 1)}
                     >
-                      <Text className="font-manrope-semibold text-[12px] leading-[16px] text-accent">
+                      <Text className="font-manrope-medium text-[12.5px] leading-[16px] text-foreground">
                         {t("home.retryLoad")}
                       </Text>
                     </Pressable>
@@ -648,16 +611,9 @@ export function HomeScreen() {
                     );
                   }}
                   collapsable={false}
-                  pointerEvents={isSelectorSticky ? "none" : "auto"}
-                  accessibilityElementsHidden={isSelectorSticky}
-                  importantForAccessibility={
-                    isSelectorSticky ? "no-hide-descendants" : "auto"
-                  }
-                  style={[
-                    styles.selectorSpacer,
-                    isSelectorSticky && styles.hiddenSelectorSpacer,
-                  ]}
+                  style={styles.selectorSpacer}
                 >
+                  <ScrollingControls pinAt={pinAt} scrollY={scrollY}>
                   <Reanimated.View
                     key={`selector:${entryKey}`}
                     entering={entranceAnimation(listEntranceDelay(0))}
@@ -676,6 +632,7 @@ export function HomeScreen() {
                     />
                     {monthSelector()}
                   </Reanimated.View>
+                  </ScrollingControls>
                 </View>
                 <Reanimated.View style={sectionStyle}>
                   <Reanimated.View
@@ -700,7 +657,7 @@ export function HomeScreen() {
               </View>
             }
           />
-        </BlurTargetView>
+        </View>
         <CollapsingHeader
           height={HEADER_HEIGHT}
           horizontalInset={20}
@@ -709,13 +666,7 @@ export function HomeScreen() {
         >
           <TabHeader />
         </CollapsingHeader>
-        {isSelectorSticky ? (
-          <View
-            style={[
-              styles.selectorDock,
-              { top: insets.top + SELECTOR_PINNED_TOP },
-            ]}
-          >
+        <PinnedControls pinAt={pinAt} scrollY={scrollY} top={pinnedTop}>
             <GlassSegmentedControl
               accessibilityLabel={t("home.sectionSelector.accessibilityLabel")}
               blurTarget={blurTargetRef}
@@ -725,11 +676,10 @@ export function HomeScreen() {
               tabPaddingHorizontal={4}
               textSize={12}
               value={section}
-              onChange={onSectionChange}
+              onChange={onPinnedSectionChange}
             />
             {monthSelector(blurTargetRef)}
-          </View>
-        ) : null}
+        </PinnedControls>
       </View>
       {selectedTransaction ? (
         <TransactionDetailSheet
@@ -749,11 +699,4 @@ const styles = StyleSheet.create({
   rowGap: { marginBottom: 12 },
   loading: { minHeight: 80, alignItems: "center", justifyContent: "center" },
   selectorSpacer: { paddingBottom: 16 },
-  hiddenSelectorSpacer: { opacity: 0 },
-  selectorDock: {
-    left: 12,
-    position: "absolute",
-    right: 12,
-    zIndex: 20,
-  },
 });

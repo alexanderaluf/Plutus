@@ -8,7 +8,7 @@ import {
 import { BlurTargetView } from "expo-blur";
 import { uuid } from "expo";
 import { useRouter } from "expo-router";
-import { Button } from "heroui-native";
+import { Button , ActionButton } from "@/shared/ui/clerk/button";
 import {
   useEffect,
   useRef,
@@ -88,6 +88,9 @@ import {
   SwitchRow,
   TABULAR,
 } from "@/shared/ui/form-ui";
+import { CheckRing, ClerkEmptyState } from "@/shared/ui/clerk/controls";
+import { IconTileButton } from "@/shared/ui/clerk/editor";
+import { RecordTile } from "@/shared/ui/clerk/surfaces";
 import { AccountIcon } from "./components/account-icon";
 import { CardCompanyLogo } from "./components/card-company-logo";
 import {
@@ -379,33 +382,14 @@ export function AccountCreateScreen({ editId }: { editId?: string }) {
                 <EntranceView key={`identity:${draft.accountType}`} slot={1}>
                   <FormCard>
                     <View className="flex-row items-center gap-3.5">
-                      <Pressable
-                        accessibilityRole="button"
+                      <IconTileButton
                         accessibilityLabel={t("accounts.form.chooseIcon")}
+                        color={color}
+                        icon={draft.icon}
+                        iconPath={draft.iconPath}
                         onPress={() => openPicker("icon")}
-                        className="size-[72px] items-center justify-center rounded-[22px]"
-                        style={({ pressed }) => ({
-                          backgroundColor: color,
-                          opacity: pressed ? 0.8 : 1,
-                          ...CONTINUOUS,
-                        })}
-                      >
-                        <AccountIcon
-                          name={draft.icon}
-                          pathData={draft.iconPath}
-                          color={colorForeground(color)}
-                          size={34}
-                        />
-                        <View
-                          className="absolute -bottom-1 rounded-full border-2 bg-surface p-1"
-                          style={[
-                            { borderColor: theme.surface },
-                            I18nManager.isRTL ? { left: -4 } : { right: -4 },
-                          ]}
-                        >
-                          <FilledIcon name="pencil" size={13} />
-                        </View>
-                      </Pressable>
+                        size={64}
+                      />
                       <View className="min-w-0 flex-1 gap-2">
                         <FormLabel>{t("accounts.form.accountName")}</FormLabel>
                         <FieldInput
@@ -507,7 +491,7 @@ export function AccountCreateScreen({ editId }: { editId?: string }) {
                               },
                             ]}
                           >
-                            <Text className="font-manrope-bold text-[15px] text-foreground">
+                            <Text className="font-manrope-semibold text-[15px] text-foreground">
                               #
                             </Text>
                           </View>
@@ -539,9 +523,11 @@ export function AccountCreateScreen({ editId }: { editId?: string }) {
                     <View className="gap-2.5">
                       <FormLabel>{balanceLabel}</FormLabel>
                       <View
-                        className="flex-row items-center gap-2 rounded-[20px] p-2"
+                        className="flex-row items-center gap-2 rounded-xl p-1.5"
                         style={{
-                          backgroundColor: theme.surfaceSecondary,
+                          backgroundColor: theme.fieldBackground,
+                          borderColor: theme.fieldBorder,
+                          borderWidth: 1,
                           ...CONTINUOUS,
                         }}
                       >
@@ -559,11 +545,13 @@ export function AccountCreateScreen({ editId }: { editId?: string }) {
                                 : `-${draft.amount}`,
                             )
                           }
-                          className="size-12 items-center justify-center rounded-2xl"
+                          className="clerk-key size-11 items-center justify-center"
                           style={({ pressed }) => ({
                             backgroundColor: isNegative
                               ? colorWithAlpha(theme.danger, 0.16)
-                              : theme.surface,
+                              : theme.isDark
+                                ? "#26262e"
+                                : "#ffffff",
                             opacity: pressed ? 0.72 : 1,
                             ...CONTINUOUS,
                           })}
@@ -608,24 +596,22 @@ export function AccountCreateScreen({ editId }: { editId?: string }) {
                           accessibilityRole="button"
                           accessibilityLabel={`${t("accounts.form.accountCurrency")}: ${draft.currencyCode}`}
                           onPress={() => openPicker("currency")}
-                          className="h-12 flex-row items-center gap-1.5 rounded-2xl px-3"
+                          className="clerk-key h-11 flex-row items-center gap-1.5 px-3"
                           style={({ pressed }) => ({
-                            backgroundColor: theme.surface,
                             opacity: pressed ? 0.72 : 1,
                             ...CONTINUOUS,
                           })}
                         >
-                          <Text className="font-manrope-bold text-[15px] text-foreground">
+                          <Text className="font-manrope-semibold text-[15px] text-foreground">
                             {getCurrencySymbol(draft.currencyCode)}
                           </Text>
-                          <Text className="font-manrope-semibold text-[12px] text-muted">
+                          <Text className="font-manrope-medium text-[12px] text-muted">
                             {draft.currencyCode}
                           </Text>
                           <FilledIcon
-                            name="chevron-right"
+                            name="chevron-down"
                             size={16}
                             tone="muted"
-                            style={{ transform: [{ rotate: "90deg" }] }}
                           />
                         </Pressable>
                       </View>
@@ -752,7 +738,7 @@ export function AccountCreateScreen({ editId }: { editId?: string }) {
           <TopSafeAreaGradient headerHidden={headerHidden} />
           <Animated.View
             collapsable={false}
-            pointerEvents={headerHidden ? "none" : "auto"}
+            pointerEvents={headerHidden ? "none" : "box-none"}
             accessibilityElementsHidden={headerHidden}
             importantForAccessibility={
               headerHidden ? "no-hide-descendants" : "auto"
@@ -773,11 +759,12 @@ export function AccountCreateScreen({ editId }: { editId?: string }) {
               accessibilityLabel={t("common.back")}
               onPress={goBack}
             >
-              <FilledIcon name="arrow-left" size={24} />
+              <FilledIcon name="arrow-left" size={19} />
             </Button>
             <Text
               accessibilityRole="header"
-              className="font-manrope-bold text-xl text-foreground"
+              variant="title"
+              style={{ fontSize: 21, lineHeight: 27 }}
             >
               {editId
                 ? t("accounts.form.editTitle")
@@ -786,7 +773,7 @@ export function AccountCreateScreen({ editId }: { editId?: string }) {
           </Animated.View>
           <Animated.View
             collapsable={false}
-            pointerEvents={isSaving ? "none" : "auto"}
+            pointerEvents={isSaving ? "none" : "box-none"}
             style={[
               styles.selectorDock,
               { top: 64 + insets.top },
@@ -952,8 +939,13 @@ function CardDetails({
     <FormCard title={t("accounts.form.cardDetails")} icon="credit-card">
       <FormField label={t("accounts.form.lastFourDigits")}>
         <View
-          className="h-14 flex-row items-center gap-3 rounded-2xl px-4"
-          style={{ backgroundColor: theme.surfaceSecondary, ...CONTINUOUS }}
+          className="h-12 flex-row items-center gap-3 rounded-[10px] px-3.5"
+          style={{
+            backgroundColor: theme.fieldBackground,
+            borderColor: theme.fieldBorder,
+            borderWidth: 1,
+            ...CONTINUOUS,
+          }}
         >
           <Text
             className="font-manrope-bold text-[18px] text-muted"
@@ -1000,7 +992,7 @@ function CardDetails({
               >
                 <CardCompanyLogo company={company} width={40} height={26} />
                 <Text
-                  className={`font-manrope-semibold text-[13px] ${selected ? "text-accent-foreground" : "text-foreground"}`}
+                  className={`font-manrope-semibold text-[13px] text-foreground`}
                 >
                   {company}
                 </Text>
@@ -1034,7 +1026,7 @@ function CardDetails({
                 onPress={() => onChange("paymentDay", day)}
               >
                 <Text
-                  className={`font-manrope-bold text-[16px] ${selected ? "text-accent-foreground" : "text-foreground"}`}
+                  className={`font-manrope-bold text-[16px] text-foreground`}
                   style={TABULAR}
                 >
                   {String(day).padStart(2, "0")}
@@ -1052,8 +1044,8 @@ function CardDetails({
         <FormLabel>{t("accounts.form.bankAccount")}</FormLabel>
         {bankAccounts.length ? (
           <View
-            className="overflow-hidden rounded-2xl"
-            style={{ backgroundColor: theme.surfaceSecondary, ...CONTINUOUS }}
+            className="overflow-hidden rounded-xl border border-border"
+            style={CONTINUOUS}
           >
             {bankAccounts.map((account, index) => {
               const selected = draft.linkedBankAccountId === account.id;
@@ -1077,17 +1069,14 @@ function CardDetails({
                       : "transparent",
                   })}
                 >
-                  <View
-                    className="size-10 items-center justify-center rounded-xl"
-                    style={{ backgroundColor: account.color, ...CONTINUOUS }}
-                  >
+                  <RecordTile color={account.color} size={36}>
                     <AccountIcon
                       name={account.icon}
                       pathData={account.iconPath}
-                      color={colorForeground(account.color)}
-                      size={20}
+                      color={account.color}
+                      size={17}
                     />
-                  </View>
+                  </RecordTile>
                   <View className="min-w-0 flex-1 gap-0.5">
                     <Text
                       numberOfLines={1}
@@ -1097,44 +1086,22 @@ function CardDetails({
                     </Text>
                     <Text
                       numberOfLines={1}
-                      className="font-sans text-[12px] leading-[16px] text-muted"
+                      className="font-sans text-[12.5px] leading-[17px] text-foreground-secondary"
                     >
                       {account.bankName} · {account.currencyCode}
                     </Text>
                   </View>
-                  <View
-                    className="size-6 items-center justify-center rounded-full"
-                    style={{
-                      backgroundColor: selected ? theme.accent : "transparent",
-                      borderWidth: selected ? 0 : 1.5,
-                      borderColor: theme.border,
-                    }}
-                  >
-                    {selected && (
-                      <FilledIcon
-                        name="check"
-                        size={16}
-                        tone="accent-foreground"
-                      />
-                    )}
-                  </View>
+                  <CheckRing checked={selected} />
                 </Pressable>
               );
             })}
           </View>
         ) : (
-          <View
-            className="items-center gap-2 rounded-2xl px-4 py-6"
-            style={{ backgroundColor: theme.surfaceSecondary, ...CONTINUOUS }}
-          >
-            <FilledIcon name="bank" size={28} tone="accent" />
-            <Text className="text-center font-manrope-semibold text-[15px] text-foreground">
-              {t("accounts.form.noBankAccounts")}
-            </Text>
-            <Text className="text-center font-sans text-[12px] leading-[17px] text-muted">
-              {t("accounts.form.noBankAccountsHelp")}
-            </Text>
-          </View>
+          <ClerkEmptyState
+            icon="bank"
+            title={t("accounts.form.noBankAccounts")}
+            description={t("accounts.form.noBankAccountsHelp")}
+          />
         )}
         <FormHelp>
           {t("accounts.form.paymentHelp")}
@@ -1190,26 +1157,17 @@ function SaveButton({
   }));
 
   return (
+    <View style={[styles.saveBase, { backgroundColor: theme.background }]}>
     <Reanimated.View style={style}>
-      <Pressable
+      <ActionButton
         accessibilityLabel={accessibilityLabel}
-        accessibilityRole="button"
-        accessibilityState={{ busy, disabled: busy }}
-        disabled={busy}
+        busy={busy}
+        icon={icon}
+        label={label}
         onPress={onPress}
-        style={({ pressed }) => [
-          styles.addButton,
-          { backgroundColor: theme.accent },
-          pressed && styles.pressed,
-          busy && styles.disabled,
-        ]}
-      >
-        <FilledIcon name={icon} size={24} tone="accent-foreground" />
-        <Text className="font-manrope-bold text-[17px] text-accent-foreground">
-          {label}
-        </Text>
-      </Pressable>
+      />
     </Reanimated.View>
+    </View>
   );
 }
 
@@ -1224,9 +1182,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     gap: 12,
-    left: 16,
+    left: 0,
+    paddingBottom: 20,
+    paddingHorizontal: 16,
     position: "absolute",
-    right: 16,
+    right: 0,
     top: 0,
     zIndex: 20,
   },
@@ -1234,38 +1194,32 @@ const styles = StyleSheet.create({
     height: 56,
   },
   selectorSpace: {
-    height: 84,
+    height: 76,
   },
   selectorDock: {
-    left: 12,
+    left: 0,
+    paddingBottom: 20,
+    paddingHorizontal: 16,
     position: "absolute",
-    right: 12,
+    right: 0,
     top: 64,
     zIndex: 20,
   },
   actionDock: {
     gap: 6,
     left: 0,
-    paddingHorizontal: 12,
+    paddingHorizontal: 16,
     position: "absolute",
     right: 0,
     zIndex: 20,
   },
-  addButton: {
-    alignItems: "center",
-    borderRadius: 29,
-    flexDirection: "row",
-    gap: 10,
-    height: 58,
-    justifyContent: "center",
-    overflow: "hidden",
-  },
+  saveBase: { borderRadius: 10 },
   nameInput: {
     fontSize: 17,
   },
   amountInput: {
     flex: 1,
-    fontFamily: "Huninn_400Regular",
+    fontFamily: "Geist_600SemiBold",
     fontSize: 32,
     height: 56,
     minWidth: 0,
@@ -1273,7 +1227,7 @@ const styles = StyleSheet.create({
   },
   lastFour: {
     flex: 1,
-    fontFamily: "Huninn_400Regular",
+    fontFamily: "Geist_600SemiBold",
     fontSize: 20,
     height: 56,
     letterSpacing: 4,

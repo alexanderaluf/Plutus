@@ -1,5 +1,6 @@
 import { DateTimePicker } from "@expo/ui/community/datetime-picker";
-import { Button, Switch as HeroSwitch } from "heroui-native";
+import { Switch as HeroSwitch } from "heroui-native";
+import { Button } from "@/shared/ui/clerk/button";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, Pressable, View } from "react-native";
@@ -32,11 +33,18 @@ import {
   PinSetupSheet,
   type PinSheetMode,
 } from "@/features/security/components/pin-setup-sheet";
-import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
+import { useAppThemeColors } from "@/shared/theme/app-theme";
 import { haptics } from "@/shared/lib/haptics";
 import { Text } from "@/shared/ui/app-text";
 import { DateTimePopover } from "@/shared/ui/date-time-popover";
 import { EdgeToEdgeScrollView } from "@/shared/ui/edge-to-edge-layout";
+import { CheckRing, Chip } from "@/shared/ui/clerk/controls";
+import {
+  Keycap,
+  PageIntro,
+  SectionLabel,
+  TrayCard,
+} from "@/shared/ui/clerk/surfaces";
 import { FilledIcon, type FilledIconName } from "@/shared/ui/filled-icon";
 
 const NOTIFICATION_ICONS: Record<NotificationKind, FilledIconName> = {
@@ -70,32 +78,14 @@ function Section({
 }) {
   return (
     <View className="gap-3">
-      <View className="gap-1 px-1">
-        <Text
-          accessibilityRole="header"
-          className="font-manrope-bold text-lg text-foreground"
-        >
-          {title}
-        </Text>
-        <Text className="font-sans text-sm leading-5 text-muted">
-          {description}
-        </Text>
-      </View>
+      <PageIntro description={description} title={title} />
       {children}
     </View>
   );
 }
 
 function IconTile({ icon }: { icon: FilledIconName }) {
-  const c = useAppThemeColors();
-  return (
-    <View
-      className="size-11 items-center justify-center rounded-[14px]"
-      style={{ backgroundColor: colorWithAlpha(c.accent, 0.16) }}
-    >
-      <FilledIcon name={icon} size={24} tone="accent" />
-    </View>
-  );
+  return <Keycap icon={icon} size={38} />;
 }
 
 function ToggleRow({
@@ -125,17 +115,21 @@ function ToggleRow({
         accessibilityHint={description}
         disabled={disabled}
         onPress={onToggle}
-        className="min-h-[76px] flex-row items-center gap-4 px-4 py-4"
+        className="min-h-16 flex-row items-center gap-3.5 px-3.5 py-3"
         style={({ pressed }) => ({
           opacity: disabled ? 0.5 : pressed ? 0.72 : 1,
         })}
       >
         <IconTile icon={icon} />
         <View className="min-w-0 flex-1 gap-0.5">
-          <Text className="font-manrope-semibold text-base text-foreground">
+          <Text variant="cardTitle">
             {title}
           </Text>
-          <Text className="font-sans text-sm leading-5 text-muted">
+          <Text
+            style={{ fontSize: 12.5, lineHeight: 17 }}
+            tone="secondary"
+            variant="caption"
+          >
             {description}
           </Text>
         </View>
@@ -144,10 +138,7 @@ function ToggleRow({
           isSelected={value}
           isDisabled={disabled}
           onSelectedChange={onToggle}
-          style={{ width: 60, height: 28 }}
-        >
-          <HeroSwitch.Thumb style={{ width: 36, height: 24 }} />
-        </HeroSwitch>
+        />
       </Pressable>
       {children}
     </View>
@@ -176,25 +167,25 @@ function OptionTile({
       accessibilityHint={description}
       disabled={disabled}
       onPress={onPress}
-      className={`min-h-[104px] flex-1 gap-2 rounded-2xl border p-3 ${
-        selected ? "border-accent bg-accent/10" : "border-border bg-surface"
+      className={`min-h-[104px] flex-1 gap-1.5 rounded-2xl border p-3.5 ${
+        selected ? "border-brand-solid bg-brand-soft" : "border-border bg-surface"
       }`}
       style={({ pressed }) => ({
         opacity: disabled ? 0.5 : pressed ? 0.72 : 1,
       })}
     >
       <View className="flex-row items-center justify-between">
-        <FilledIcon
-          name={icon}
-          size={26}
-          tone={selected ? "accent" : "muted"}
-        />
-        {selected ? <FilledIcon name="check" size={20} tone="accent" /> : null}
+        <Keycap icon={icon} size={34} />
+        <CheckRing checked={selected} />
       </View>
-      <Text className="font-manrope-semibold text-sm text-foreground">
+      <Text className="mt-1" variant="cardTitle">
         {label}
       </Text>
-      <Text className="font-sans text-xs leading-4 text-muted">
+      <Text
+        style={{ fontSize: 12.5, lineHeight: 17 }}
+        tone="secondary"
+        variant="caption"
+      >
         {description}
       </Text>
     </Pressable>
@@ -387,7 +378,7 @@ export function SecuritySettingsPage() {
               : "security.settings.lockDescriptionAndroid",
           )}
         >
-          <View className="overflow-hidden rounded-[28px] bg-surface">
+          <TrayCard>
             <ToggleRow
               icon="lock"
               title={t("security.settings.lockToggle")}
@@ -405,13 +396,13 @@ export function SecuritySettingsPage() {
               disabled={busy}
               onToggle={toggleLock}
             />
-          </View>
+          </TrayCard>
 
           {settings.enabled ? (
             <>
-              <Text className="px-1 pt-2 font-manrope-semibold text-sm text-muted">
-                {t("security.settings.methodTitle")}
-              </Text>
+              <View className="pt-2">
+                <SectionLabel>{t("security.settings.methodTitle")}</SectionLabel>
+              </View>
               <View className="flex-row gap-3">
                 <OptionTile
                   icon={biometricIcon(lock.biometric.kind)}
@@ -446,48 +437,33 @@ export function SecuritySettingsPage() {
                   isDisabled={busy}
                   onPress={changePin}
                 >
-                  <FilledIcon name="pencil" size={18} tone="accent" />
+                  <FilledIcon name="pencil" size={16} />
                   <Button.Label>
                     {t("security.settings.changePin")}
                   </Button.Label>
                 </Button>
               ) : null}
 
-              <Text className="px-1 pt-2 font-manrope-semibold text-sm text-muted">
-                {t("security.settings.relockTitle")}
-              </Text>
+              <View className="pt-2">
+                <SectionLabel>{t("security.settings.relockTitle")}</SectionLabel>
+              </View>
               <View className="flex-row flex-wrap gap-2">
                 {RELOCK_DELAYS.map((delay) => {
                   const selected = delay === settings.relockAfterSeconds;
                   return (
-                    <Pressable
+                    <Chip
                       key={delay}
                       accessibilityRole="radio"
-                      accessibilityState={{ checked: selected, disabled: busy }}
-                      disabled={busy}
-                      onPress={() => chooseDelay(delay)}
-                      className={`min-h-11 flex-row items-center gap-1.5 rounded-full border px-4 ${
-                        selected
-                          ? "border-accent bg-accent/10"
-                          : "border-border bg-surface"
-                      }`}
-                      style={({ pressed }) => ({ opacity: pressed ? 0.72 : 1 })}
-                    >
-                      {selected ? (
-                        <FilledIcon name="check" size={16} tone="accent" />
-                      ) : null}
-                      <Text
-                        className={`font-manrope-semibold text-sm ${
-                          selected ? "text-accent" : "text-foreground"
-                        }`}
-                      >
-                        {relockLabel(delay)}
-                      </Text>
-                    </Pressable>
+                      label={relockLabel(delay)}
+                      onPress={() => {
+                        if (!busy) chooseDelay(delay);
+                      }}
+                      selected={selected}
+                    />
                   );
                 })}
               </View>
-              <Text className="px-1 font-sans text-xs leading-5 text-muted">
+              <Text className="px-1 font-sans text-[12.5px] leading-[18px] text-foreground-secondary">
                 {settings.method === "pin" && lock.biometric.deviceSecure
                   ? t("security.settings.pinRecovery")
                   : t("security.settings.relockHint")}
@@ -507,9 +483,9 @@ export function SecuritySettingsPage() {
             </Text>
           ) : null}
           {notificationsBlocked ? (
-            <View className="gap-3 rounded-[22px] border border-danger/40 bg-danger/10 p-4">
+            <View className="gap-3 rounded-2xl border border-danger/30 bg-danger/5 p-3.5">
               <View className="flex-row items-center gap-3">
-                <FilledIcon name="bell" size={22} tone="danger" />
+                <FilledIcon name="bell" size={18} tone="danger" />
                 <Text className="flex-1 font-sans text-sm leading-5 text-foreground">
                   {t("security.notifications.blocked")}
                 </Text>
@@ -525,7 +501,7 @@ export function SecuritySettingsPage() {
               </Button>
             </View>
           ) : null}
-          <View className="overflow-hidden rounded-[28px] bg-surface">
+          <TrayCard>
             {NOTIFICATION_KINDS.map((kind, index) => {
               const preference = preferences[kind];
               return (
@@ -549,20 +525,15 @@ export function SecuritySettingsPage() {
                         },
                       )}
                       onPress={() => setTimePicker(kind)}
-                      className="mx-4 mb-4 flex-row items-center gap-3 rounded-2xl bg-background px-4 py-3"
+                      className="mx-3.5 mb-3.5 flex-row items-center gap-2.5 rounded-xl border border-border bg-surface-secondary px-3 py-2.5"
                       style={({ pressed }) => ({ opacity: pressed ? 0.72 : 1 })}
                     >
-                      <FilledIcon name="clock" size={20} tone="muted" />
+                      <FilledIcon name="clock" size={16} tone="muted" />
                       <Text className="flex-1 font-sans text-sm text-muted">
                         {t("security.notifications.deliveredAt")}
                       </Text>
-                      <Text
-                        className="font-manrope-bold text-base text-accent"
-                        style={{ fontVariant: ["tabular-nums"] }}
-                      >
-                        {formatTime(preference.time)}
-                      </Text>
-                      <FilledIcon name="chevron-right" size={20} tone="muted" />
+                      <Text variant="mono">{formatTime(preference.time)}</Text>
+                      <FilledIcon name="chevron-right" size={15} tone="muted" />
                       <DateTimePopover
                         accentColor={c.accent}
                         isDark={c.isDark}
@@ -584,8 +555,8 @@ export function SecuritySettingsPage() {
                 </ToggleRow>
               );
             })}
-          </View>
-          <Text className="px-1 font-sans text-xs leading-5 text-muted">
+          </TrayCard>
+          <Text className="px-1 font-sans text-[12.5px] leading-[18px] text-foreground-secondary">
             {t("security.notifications.privacy")}
           </Text>
         </Section>

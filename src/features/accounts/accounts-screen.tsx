@@ -16,7 +16,10 @@ import {
   CollapsingHeaderSpacer,
   useCollapsingHeader,
 } from "@/shared/ui/collapsing-header";
-import { FilledIcon } from "@/shared/ui/filled-icon";
+import { HeaderDots } from "@/shared/ui/clerk/backgrounds";
+import { ClerkEmptyState } from "@/shared/ui/clerk/controls";
+import { CodePill, Keycap, SectionLabel } from "@/shared/ui/clerk/surfaces";
+import { useAppThemeColors } from "@/shared/theme/app-theme";
 import { TAB_HEADER_HEIGHT, TabHeader } from "@/shared/navigation/tab-header";
 import { useTabEntryKey } from "@/shared/navigation/tab-entry";
 import {
@@ -24,8 +27,8 @@ import {
   listEntranceDelay,
 } from "@/shared/ui/entrance-motion";
 import {
-  AccountGroupCard,
-  accountGroupCardCount,
+  AccountFeatureCard,
+  AccountLedgerCard,
 } from "./components/account-list-card";
 import { AccountsOverview } from "./components/accounts-overview";
 import type { Account } from "./types";
@@ -50,6 +53,9 @@ export function AccountsScreen() {
   const { t } = useTranslation();
   const { document, paymentError, reconcileCardPayments } = useLocalData();
   const router = useRouter();
+  const theme = useAppThemeColors();
+  const openAccount = (account: Account) =>
+    router.push({ pathname: "/accounts/[id]", params: { id: account.id } });
   const insets = useSafeAreaInsets();
   const now = useLocalDayClock();
   const accounts = selectAccounts(document, now);
@@ -72,7 +78,8 @@ export function AccountsScreen() {
       accounts: members,
       firstEntranceIndex: entranceIndex,
     });
-    entranceIndex += accountGroupCardCount(members);
+    // Everyday accounts share one card; every other account has its own.
+    entranceIndex += group === "everyday" ? 1 : members.length;
   }
   const { headerHidden, onScroll, scrollY } = useCollapsingHeader();
   // Tabs stay mounted; keying the animated views on each navbar entry
@@ -81,6 +88,7 @@ export function AccountsScreen() {
 
   return (
     <View style={{ flex: 1 }}>
+      <HeaderDots />
       <NativeAnimated.FlatList
         data={sections}
         keyExtractor={(item) => item.key}
@@ -101,15 +109,10 @@ export function AccountsScreen() {
               <Animated.View
                 key={`error:${entryKey}`}
                 entering={entranceAnimation()}
-                className="mb-3 flex-row items-center gap-3 rounded-[24px] border border-border bg-surface p-4"
+                className="mb-3 flex-row items-center gap-3 clerk-card p-4"
                 style={{ borderCurve: "continuous" }}
               >
-                <View
-                  className="size-10 shrink-0 items-center justify-center rounded-2xl bg-surface-secondary"
-                  style={{ borderCurve: "continuous" }}
-                >
-                  <FilledIcon name="help" size={18} tone="danger" />
-                </View>
+                <Keycap icon="help" tone={theme.danger} />
                 <View className="min-w-0 flex-1 gap-2">
                   <Text
                     accessibilityRole="alert"
@@ -122,10 +125,10 @@ export function AccountsScreen() {
                     onPress={() => {
                       void reconcileCardPayments();
                     }}
-                    className="min-h-9 self-start rounded-full border border-border bg-surface-secondary px-3.5 py-1.5"
+                    className="clerk-key h-9 justify-center self-start px-3"
                     style={({ pressed }) => ({ opacity: pressed ? 0.68 : 1 })}
                   >
-                    <Text className="font-manrope-semibold text-[12px] leading-[16px] text-accent">
+                    <Text className="font-manrope-medium text-[12.5px] leading-[16px] text-foreground">
                       {t("accounts.list.retryCardPayments")}
                     </Text>
                   </Pressable>
@@ -145,63 +148,59 @@ export function AccountsScreen() {
             )}
           </View>
         }
-        renderItem={({ item }) => (
-          <View className="gap-2.5">
+        renderItem={({ item }) =>
+          item.key === "everyday" ? (
             <Animated.View
-              key={`title:${entryKey}`}
+              key={`ledger:${entryKey}`}
               entering={entranceAnimation(
                 listEntranceDelay(item.firstEntranceIndex),
               )}
-              className="flex-row items-center justify-between gap-3 px-0.5"
             >
-              <Text
-                accessibilityRole="header"
-                numberOfLines={1}
-                className="min-w-0 flex-1 font-manrope-bold text-[19px] leading-[24px] tracking-[-0.2px] text-foreground"
-              >
-                {t(`accounts.list.groups.${item.key}`)}
-              </Text>
-              <View className="shrink-0 rounded-full border border-border/70 bg-surface px-2.5 py-0.5">
-                <Text
-                  className="font-manrope-semibold text-[11px] leading-[15px] text-muted"
-                  style={{ fontVariant: ["tabular-nums"] }}
-                >
-                  {t("accounts.list.count", { count: item.accounts.length })}
-                </Text>
-              </View>
+              <AccountLedgerCard
+                title={t(`accounts.list.groups.${item.key}`)}
+                accounts={item.accounts}
+                onAccountPress={openAccount}
+              />
             </Animated.View>
-            <AccountGroupCard
-              accounts={item.accounts}
-              entryKey={entryKey}
-              firstEntranceIndex={item.firstEntranceIndex}
-              onAccountPress={(account) =>
-                router.push({
-                  pathname: "/accounts/[id]",
-                  params: { id: account.id },
-                })
-              }
-            />
-          </View>
-        )}
+          ) : (
+            <View className="gap-3">
+              <Animated.View
+                key={`title:${entryKey}`}
+                entering={entranceAnimation(
+                  listEntranceDelay(item.firstEntranceIndex),
+                )}
+              >
+                <SectionLabel
+                  trailing={<CodePill>{item.accounts.length}</CodePill>}
+                >
+                  {t(`accounts.list.groups.${item.key}`)}
+                </SectionLabel>
+              </Animated.View>
+              {item.accounts.map((account, index) => (
+                <Animated.View
+                  key={`${account.id}:${entryKey}`}
+                  entering={entranceAnimation(
+                    listEntranceDelay(item.firstEntranceIndex + index),
+                  )}
+                >
+                  <AccountFeatureCard
+                    account={account}
+                    onPress={() => openAccount(account)}
+                  />
+                </Animated.View>
+              ))}
+            </View>
+          )
+        }
         ListEmptyComponent={
           <Animated.View
             key={`empty:${entryKey}`}
             entering={entranceAnimation(listEntranceDelay(0))}
           >
-            <View
-              className="items-center gap-3 rounded-[24px] border border-border bg-surface px-6 py-8"
-              style={{ borderCurve: "continuous" }}
-            >
-              <View
-                className="size-12 items-center justify-center rounded-2xl bg-surface-secondary"
-                style={{ borderCurve: "continuous" }}
-              >
-                <FilledIcon name="wallet" size={22} tone="accent" />
-              </View>
-              <Text className="text-center font-sans text-[14px] leading-[20px] text-muted">
-                {t("accounts.common.empty")}
-              </Text>
-            </View>
+            <ClerkEmptyState
+              description={t("accounts.common.empty")}
+              icon="wallet"
+            />
           </Animated.View>
         }
       />

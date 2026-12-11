@@ -37,7 +37,15 @@ export function CashFlowCard({ flow }: { flow: ConsumptionFlow }) {
         : null;
 
   return (
-    <ReportCard>
+    <ReportCard
+      footer={
+        footnote ? (
+          <Text style={{ fontSize: 12.5 }} tone="secondary" variant="caption">
+            {footnote}
+          </Text>
+        ) : undefined
+      }
+    >
       <ReportCardHeader
         icon="swap-horizontal"
         title={t("reports.overview.cashFlow")}
@@ -50,7 +58,7 @@ export function CashFlowCard({ flow }: { flow: ConsumptionFlow }) {
             minimumFontScale={0.68}
             numberOfLines={1}
             selectable={!amountsHidden}
-            className={`font-manrope-bold text-[34px] leading-[40px] tracking-[-0.6px] ${
+            className={`font-manrope-bold text-[30px] leading-[37px] tracking-[-0.9px] ${
               isNegative ? "text-danger" : "text-foreground"
             }`}
             style={TABULAR}
@@ -58,7 +66,7 @@ export function CashFlowCard({ flow }: { flow: ConsumptionFlow }) {
             {isNegative ? "−" : ""}
             {money(flow.net)}
           </Text>
-          <Text className="font-sans text-[12px] leading-[16px] text-muted">
+          <Text className="font-sans text-[12.5px] leading-[17px] text-foreground-secondary">
             {t("reports.overview.netCaption")}
           </Text>
         </View>
@@ -68,25 +76,18 @@ export function CashFlowCard({ flow }: { flow: ConsumptionFlow }) {
       </View>
       <View className="flex-row gap-2.5">
         <FigureTile
-          dotColor={theme.success}
+          dotColor={theme.successSolid}
           label={t("reports.kpi.income")}
           value={money(flow.income)}
           toneClass="text-success"
         />
         <FigureTile
-          dotColor={theme.danger}
+          dotColor={theme.dangerSolid}
           label={t("reports.overview.expenses")}
           value={money(flow.expense)}
           toneClass="text-danger"
         />
       </View>
-      {footnote ? (
-        <View className="border-t border-border/70 pt-3">
-          <Text className="font-sans text-[12px] leading-[17px] text-muted">
-            {footnote}
-          </Text>
-        </View>
-      ) : null}
     </ReportCard>
   );
 }

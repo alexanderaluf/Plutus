@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { Button } from "heroui-native";
+import { Button } from "@/shared/ui/clerk/button";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
@@ -23,13 +23,18 @@ export function ProfileScreenHeader({
       <Button
         accessibilityLabel={t("common.back")}
         isIconOnly
-        size="sm"
         variant="ghost"
         onPress={onBack ?? (() => router.back())}
       >
-        <FilledIcon name="arrow-left" size={24} />
+        <FilledIcon name="arrow-left" size={19} />
       </Button>
-      <Text className="ms-2 font-manrope-bold text-xl text-foreground">
+      <Text
+        accessibilityRole="header"
+        className="ms-3 flex-1"
+        numberOfLines={1}
+        style={{ fontSize: 21, lineHeight: 27 }}
+        variant="title"
+      >
         {title}
       </Text>
     </View>

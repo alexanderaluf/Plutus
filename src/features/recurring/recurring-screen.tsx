@@ -1,6 +1,5 @@
-import { BlurTargetView } from "expo-blur";
 import { useRouter } from "expo-router";
-import { Button } from "heroui-native";
+import { Button } from "@/shared/ui/clerk/button";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Animated, AppState, View, type ViewInstance } from "react-native";
@@ -30,6 +29,9 @@ import {
   CollapsingHeaderSpacer,
   useCollapsingHeader,
 } from "@/shared/ui/collapsing-header";
+import { HeaderDots } from "@/shared/ui/clerk/backgrounds";
+import { ClerkEmptyState } from "@/shared/ui/clerk/controls";
+import { ClerkCard, Keycap } from "@/shared/ui/clerk/surfaces";
 import { FilledIcon, type FilledIconName } from "@/shared/ui/filled-icon";
 import { CONTINUOUS } from "@/shared/ui/form-ui";
 import { GlassSegmentedControl } from "@/shared/ui/glass-segmented-control";
@@ -94,27 +96,14 @@ function EmptyState({
   hint: string;
   action?: { label: string; onPress: () => void };
 }) {
-  const c = useAppThemeColors();
   return (
-    <View className="items-center gap-3 px-6 py-14">
-      <View
-        className="size-20 items-center justify-center rounded-[26px]"
-        style={{ ...CONTINUOUS, backgroundColor: colorWithAlpha(c.accent, 0.12) }}
-      >
-        <FilledIcon name={icon} size={40} tone="accent" />
-      </View>
-      <Text className="mt-2 text-center font-manrope-bold text-xl text-foreground">
-        {title}
-      </Text>
-      <Text className="text-center text-[15px] leading-6 text-muted">
-        {hint}
-      </Text>
-      {action && (
-        <Button className="mt-2" onPress={action.onPress}>
-          <Button.Label>{action.label}</Button.Label>
-        </Button>
-      )}
-    </View>
+    <ClerkEmptyState
+      actionLabel={action?.label}
+      description={hint}
+      icon={icon}
+      onAction={action?.onPress}
+      title={title}
+    />
   );
 }
 
@@ -210,7 +199,8 @@ export function RecurringScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
-      <BlurTargetView ref={target} style={{ flex: 1 }}>
+      <View ref={target} style={{ flex: 1 }}>
+        <HeaderDots />
         <Animated.ScrollView
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{
@@ -227,10 +217,11 @@ export function RecurringScreen() {
           <EntranceSections key={tab} style={{ gap: 20 }}>
           {!!error && (
             <View
-              className="flex-row items-center gap-3 rounded-[20px] p-3 ps-4"
+              className="flex-row items-center gap-3 rounded-xl border p-3 ps-4"
               style={{
                 ...CONTINUOUS,
-                backgroundColor: colorWithAlpha(c.danger, 0.1),
+                backgroundColor: colorWithAlpha(c.danger, 0.08),
+                borderColor: colorWithAlpha(c.danger, 0.24),
               }}
             >
               <Text
@@ -241,7 +232,7 @@ export function RecurringScreen() {
               </Text>
               <Button
                 size="sm"
-                variant="ghost"
+                variant="secondary"
                 onPress={() => {
                   setRetryError("");
                   void reconcileRecurringPayments().catch(() =>
@@ -281,7 +272,7 @@ export function RecurringScreen() {
                           <BusyButtonLabel
                             label={t("recurring.processAll")}
                             busy={actions.processingAll}
-                            spinnerColor={c.accentForeground}
+                            spinnerColor="#ffffff"
                           />
                         </Button>
                       ) : undefined
@@ -370,10 +361,10 @@ export function RecurringScreen() {
             ))}
           </EntranceSections>
         </Animated.ScrollView>
-      </BlurTargetView>
+      </View>
 
       <CollapsingHeader
-        horizontalInset={12}
+        horizontalInset={16}
         headerHidden={headerHidden}
         scrollY={scrollY}
         topInset={insets.top}
@@ -386,7 +377,7 @@ export function RecurringScreen() {
               accessibilityLabel={t("recurring.sort")}
               onPress={() => setSheet("sort")}
             >
-              <FilledIcon name="sort" size={25} />
+              <FilledIcon name="sort" size={19} />
             </Button>
           )}
           <Button
@@ -395,7 +386,7 @@ export function RecurringScreen() {
             accessibilityLabel={t("recurring.info")}
             onPress={() => setSheet("info")}
           >
-            <FilledIcon name="help" size={25} />
+            <FilledIcon name="help" size={19} />
           </Button>
         </BudgetHeader>
       </CollapsingHeader>
@@ -405,8 +396,8 @@ export function RecurringScreen() {
         slot={1}
         style={{
           position: "absolute",
-          left: 12,
-          right: 12,
+          left: 16,
+          right: 16,
           bottom,
           zIndex: 20,
         }}
@@ -430,18 +421,18 @@ export function RecurringScreen() {
         slot={1}
         style={{
           position: "absolute",
-          ...(isRTL ? { left: 20 } : { right: 20 }),
-          bottom: bottom + 76,
+          ...(isRTL ? { left: 16 } : { right: 16 }),
+          bottom: bottom + 66,
           zIndex: 20,
         }}
       >
         <Button
           isIconOnly
           accessibilityLabel={t("recurring.add")}
-          className="size-16 rounded-full bg-accent"
+          className="size-14"
           onPress={() => router.push("/recurring/create")}
         >
-          <FilledIcon name="plus" size={32} tone="accent-foreground" />
+          <FilledIcon color="#ffffff" name="plus" size={23} weight={600} />
         </Button>
       </EntranceView>
 
@@ -468,26 +459,19 @@ export function RecurringScreen() {
       )}
       {sheet === "info" && (
         <BudgetSheet title={t("recurring.info")} onClose={() => setSheet(null)}>
-          <Text className="text-base leading-7 text-foreground">
-            {t("recurring.infoBody")}
-          </Text>
-          <View
-            className="flex-row gap-3 rounded-[20px] bg-surface p-4"
-            style={CONTINUOUS}
-          >
-            <FilledIcon
-              name={recurringBackgroundAvailable ? "shield-check" : "clock"}
-              size={22}
-              tone="accent"
+          <Text variant="body">{t("recurring.infoBody")}</Text>
+          <ClerkCard className="flex-row items-center gap-3 p-3.5">
+            <Keycap
+              icon={recurringBackgroundAvailable ? "shield-check" : "clock"}
             />
-            <Text className="flex-1 text-[15px] leading-6 text-muted">
+            <Text className="flex-1" tone="secondary" variant="caption">
               {t(
                 recurringBackgroundAvailable
                   ? "recurring.background"
                   : "recurring.foreground",
               )}
             </Text>
-          </View>
+          </ClerkCard>
         </BudgetSheet>
       )}
       {transaction && (

@@ -7,13 +7,11 @@ import Animated from "react-native-reanimated";
 import { categoryEntrance, categoryLayout } from "./components/category-motion";
 import { CategoryDeleteSheet } from "./components/category-delete-sheet";
 import type { Category } from "@/data/selectors/category-selectors";
-import { DeleteFill } from "@material-symbols-svg/react-native/rounded/icons/delete";
-import { ReceiptLongFill } from "@material-symbols-svg/react-native/rounded/icons/receipt-long";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Button } from "heroui-native";
+import { Button } from "@/shared/ui/clerk/button";
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ScrollView, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { queryScopedTransactionsAsync } from "@/data/database/fast-store-client";
 import { getDocumentWindowState } from "@/data/database/month-index";
 import { useLocalData } from "@/data/local-data-provider";
@@ -30,12 +28,16 @@ import type { AccountPeriod } from "@/features/accounts/types";
 import { useCurrencyFormat } from "@/shared/lib/use-currency-format";
 import { useAppDate } from "@/shared/lib/use-app-date";
 import { Text } from "@/shared/ui/app-text";
+import { useAppThemeColors } from "@/shared/theme/app-theme";
+import { elevation } from "@/shared/theme/elevation";
+import { ClerkEmptyState, IconKey } from "@/shared/ui/clerk/controls";
+import { Hairline } from "@/shared/ui/clerk/surfaces";
+import { TrayRowCell } from "@/shared/ui/clerk/tray-list";
 import { FilledIcon } from "@/shared/ui/filled-icon";
 import {
   CategoryBadge,
   CategoryChip,
   CategoryHeader,
-  TYPE_COLORS,
 } from "./components/category-ui";
 import { useCategoryClock } from "./use-category-clock";
 import { useListEntrance } from "@/shared/ui/page-entrance";
@@ -128,6 +130,7 @@ export function CategoryDetailsScreen() {
   const { rowKey, rowEntering } = useListEntrance(3, {
     replayKey: `${selectedId}:${period}:${allTime ? "all" : startTime}`,
   });
+  const theme = useAppThemeColors();
   function movePeriod(direction: number) {
     const next = new Date(start);
     if (period === "Yearly") next.setFullYear(next.getFullYear() + direction);
@@ -160,7 +163,7 @@ export function CategoryDetailsScreen() {
                     })
                   }
                 >
-                  <FilledIcon name="plus" size={27} />
+                  <FilledIcon name="plus" size={19} />
                 </Button>
               )}
               <Button
@@ -170,7 +173,7 @@ export function CategoryDetailsScreen() {
                 accessibilityLabel={t("categories.details.deleteAccessibility")}
                 onPress={() => setDeleteTarget(category)}
               >
-                <DeleteFill color="#ef666d" size={26} />
+                <FilledIcon name="delete" size={18} tone="danger" />
               </Button>
             </>
           )}
@@ -184,7 +187,7 @@ export function CategoryDetailsScreen() {
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
-                contentContainerStyle={{ padding: 16, gap: 8 }}
+                contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 10, gap: 7 }}
               >
                 <CategoryChip
                   selected={!selectedId}
@@ -207,37 +210,43 @@ export function CategoryDetailsScreen() {
             </Animated.View>
             <Animated.View
               entering={categoryEntrance(2)}
-              className="flex-row items-center px-3"
+              className="mx-4 flex-row items-center rounded-[14px] p-1.5"
+              style={[
+                { backgroundColor: theme.surface },
+                elevation("raised", theme.isDark),
+              ]}
             >
-              <Button
-                isIconOnly
-                variant="ghost"
+              <IconKey
                 accessibilityLabel={t("categories.details.previousPeriod")}
+                icon="chevron-left"
                 onPress={() => movePeriod(-1)}
-              >
-                <FilledIcon name="arrow-left" size={20} tone="muted" />
-              </Button>
-              <Button
-                variant="ghost"
-                className="flex-1"
+                size={36}
+              />
+              <Pressable
+                accessibilityRole="button"
+                className="min-h-9 flex-1 items-center justify-center"
                 onPress={() => setAllTime((value) => !value)}
+                style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
               >
-                <Button.Label className="text-sm text-muted">
+                <Text variant="mono">
                   {allTime
                     ? t("categories.details.allHistory")
                     : formatDateRange(start, new Date(end.getTime() - 1))}
-                </Button.Label>
-              </Button>
-              <Button
-                isIconOnly
-                variant="ghost"
+                </Text>
+              </Pressable>
+              <IconKey
                 accessibilityLabel={t("categories.details.nextPeriod")}
+                icon="chevron-right"
                 onPress={() => movePeriod(1)}
-              >
-                <FilledIcon name="chevron-right" size={22} tone="muted" />
-              </Button>
+                size={36}
+              />
             </Animated.View>
-            <Text className="px-5 pb-2 font-sans text-xs text-muted">
+            <Text
+              className="px-5 pb-1.5 pt-2"
+              style={{ fontSize: 12.5 }}
+              tone="secondary"
+              variant="caption"
+            >
               {selectedId
                 ? t("categories.details.directTransactions")
                 : t("categories.details.includesChildren")}
@@ -260,9 +269,10 @@ export function CategoryDetailsScreen() {
                     params: { id: selectedId ?? id },
                   })
                 }
-                className="rounded-2xl px-6"
+                size="lg"
+                className="px-6"
               >
-                <FilledIcon name="pencil" size={22} tone="accent-foreground" />
+                <FilledIcon color="#ffffff" name="pencil" size={17} />
                 <Button.Label>
                   {selectedId && selectedId !== id
                     ? t("categories.details.editChild")
@@ -311,51 +321,65 @@ export function CategoryDetailsScreen() {
                   <Animated.View
                     entering={rowEntering(index)}
                     layout={categoryLayout}
-                    className="flex-row items-center gap-3 border-b border-border py-4"
                   >
-                    <CategoryBadge
-                      small
-                      category={
-                        categories.find(
-                          (member) => member.id === item.categoryId,
-                        ) ?? category
-                      }
-                    />
-                    <View className="flex-1 gap-1">
-                      <Text className="font-manrope-semibold text-base text-foreground">
-                        {item.name}
-                      </Text>
-                      <Text className="font-sans text-xs text-muted">
-                        {item.categoryName} · {item.accountName}
-                      </Text>
-                      <Text className="font-sans text-xs text-muted">
-                        {item.timestamp == null
-                          ? t("categories.details.unknownDate")
-                          : formatDate(new Date(item.timestamp))}
-                      </Text>
-                    </View>
-                    <Text
-                      className="font-manrope-bold text-sm"
-                      style={{ color: TYPE_COLORS[item.type] }}
+                    <TrayRowCell
+                      capped
+                      first={index === 0}
+                      last={index === visible.length - 1}
                     >
-                      {item.type === 0 ? "−" : item.type === 1 ? "+" : ""}
-                      {formatCurrency(item.amount, item.currencyCode)}
-                    </Text>
+                      {index > 0 ? <Hairline inset={62} /> : null}
+                      <View className="flex-row items-center gap-3 px-3.5 py-2.5">
+                        <CategoryBadge
+                          small
+                          category={
+                            categories.find(
+                              (member) => member.id === item.categoryId,
+                            ) ?? category
+                          }
+                        />
+                        <View className="min-w-0 flex-1">
+                          <Text numberOfLines={1} variant="bodyMedium">
+                            {item.name}
+                          </Text>
+                          <Text
+                            numberOfLines={1}
+                            style={{ fontSize: 12.5, lineHeight: 17 }}
+                            tone="secondary"
+                            variant="caption"
+                          >
+                            {item.categoryName} · {item.accountName}
+                          </Text>
+                          <Text tone="secondary" variant="monoSm">
+                            {item.timestamp == null
+                              ? t("categories.details.unknownDate")
+                              : formatDate(new Date(item.timestamp))}
+                          </Text>
+                        </View>
+                        <Text
+                          className="max-w-[42%] shrink-0"
+                          numberOfLines={1}
+                          style={{ fontVariant: ["tabular-nums"] }}
+                          tone={item.type === 1 ? "success" : "foreground"}
+                          variant="cardTitle"
+                        >
+                          {item.type === 0 ? "−" : item.type === 1 ? "+" : ""}
+                          {formatCurrency(item.amount, item.currencyCode)}
+                        </Text>
+                      </View>
+                    </TrayRowCell>
                   </Animated.View>
                 )}
                 ListEmptyComponent={
                   <Animated.View
                     key={rowKey}
                     entering={rowEntering(0)}
-                    className="flex-1 items-center justify-center gap-3 py-16"
+                    className="pt-4"
                   >
-                    <ReceiptLongFill color="#555555" size={70} />
-                    <Text className="font-manrope-semibold text-xl text-foreground">
-                      {t("categories.details.emptyTitle")}
-                    </Text>
-                    <Text className="px-8 text-center font-sans text-base text-muted">
-                      {t("categories.details.emptyDescription")}
-                    </Text>
+                    <ClerkEmptyState
+                      description={t("categories.details.emptyDescription")}
+                      icon="receipt"
+                      title={t("categories.details.emptyTitle")}
+                    />
                   </Animated.View>
                 }
               />

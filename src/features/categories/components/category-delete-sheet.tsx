@@ -1,5 +1,4 @@
-import { WarningFill } from "@material-symbols-svg/react-native/rounded/icons/warning";
-import { Button } from "heroui-native";
+import { Button } from "@/shared/ui/clerk/button";
 import { BottomSheet } from "@/shared/ui/app-bottom-sheet";
 import { haptics } from "@/shared/lib/haptics";
 import { useEffect, useRef, useState } from "react";
@@ -11,6 +10,7 @@ import { deleteCategory } from "@/data/model/category-record";
 import type { Category } from "@/data/selectors/category-selectors";
 import { selectCategories } from "@/data/selectors/document-selectors";
 import { Text } from "@/shared/ui/app-text";
+import { SheetHeader } from "@/shared/ui/clerk/sheet";
 import { AppBottomSheetPortal } from "@/shared/ui/app-bottom-sheet-portal";
 import { useBottomSheetInitialPositionFix } from "@/shared/ui/use-bottom-sheet-initial-position-fix";
 
@@ -101,8 +101,8 @@ export function CategoryDeleteSheet({
           enableHandlePanningGesture={!busy}
           enableContentPanningGesture={!busy}
           contentContainerClassName="px-5 pb-0 pt-2"
-          backgroundClassName="rounded-t-[28px] bg-surface"
-          handleIndicatorClassName="w-10 bg-muted/40"
+          backgroundClassName="rounded-t-[22px] bg-overlay"
+          handleIndicatorClassName="h-1 w-9 bg-muted/40"
           onClose={() => {
             // Ignore the native sheet's initial closed position during mount.
             if (!closing.current) return;
@@ -115,22 +115,21 @@ export function CategoryDeleteSheet({
             className="gap-5"
             style={{ paddingBottom: Math.max(insets.bottom, 16) + 12 }}
           >
-            <View className="items-center gap-3">
-              <View className="size-14 items-center justify-center rounded-full bg-danger/10">
-                <WarningFill size={30} color="#ef666d" />
-              </View>
-              <BottomSheet.Title className="text-center text-danger">
-                {category.parentId
+            <SheetHeader
+              description={t("categories.delete.description", {
+                name: category.name,
+              })}
+              icon="warning"
+              danger
+              title={
+                category.parentId
                   ? t("categories.delete.subcategoryTitle")
-                  : t("categories.delete.parentTitle")}
-              </BottomSheet.Title>
-            </View>
-            <BottomSheet.Description className="font-sans text-base leading-6">
-              {t("categories.delete.description", { name: category.name })}
-            </BottomSheet.Description>
+                  : t("categories.delete.parentTitle")
+              }
+            />
             {children.length > 0 && (
-              <View className="gap-2 rounded-2xl bg-danger/10 p-4">
-                <Text className="font-manrope-semibold text-sm text-foreground">
+              <View className="gap-1.5 rounded-[14px] border border-danger/20 bg-danger/5 p-3.5">
+                <Text className="font-manrope-medium text-sm text-foreground">
                   {t("categories.delete.childrenHeading")}
                 </Text>
                 {children.slice(0, 4).map((child) => (

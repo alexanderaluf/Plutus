@@ -1,5 +1,6 @@
 import { EntranceSections } from "@/shared/ui/page-entrance";
-import { Button } from "heroui-native";
+import { IconKey, StatusBadge } from "@/shared/ui/clerk/controls";
+import { ClerkShellCard, CodePill, PageIntro } from "@/shared/ui/clerk/surfaces";
 import { Pressable, View } from "react-native";
 
 import { Text } from "@/shared/ui/app-text";
@@ -50,72 +51,71 @@ function ProfileCard({
       accessibilityState={{ selected: isActive }}
       onPress={() => onSelect(profile.id)}
       style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
-      className={`gap-4 rounded-3xl border bg-surface p-4 ${
-        isActive ? "border-accent" : "border-border"
-      }`}
     >
-      <View className="flex-row items-center gap-3">
+      <ClerkShellCard
+        footer={
+          <View className="flex-row items-center justify-between gap-3">
+            <View className="min-w-0 flex-1 flex-row flex-wrap items-center gap-1.5">
+              <CodePill>
+                {t("profile.manage.card.accounts", { count: counts.accounts })}
+              </CodePill>
+              <CodePill>
+                {t("profile.manage.card.transactions", {
+                  count: counts.transactions,
+                })}
+              </CodePill>
+            </View>
+            <View className="flex-row items-center gap-2">
+              <IconKey
+                accessibilityLabel={t("profile.manage.edit", {
+                  name: profile.name,
+                })}
+                icon="pencil"
+                iconSize={15}
+                onPress={() => onEdit(profile)}
+                size={34}
+              />
+              <IconKey
+                accessibilityLabel={t("profile.manage.delete.accessibility", {
+                  name: profile.name,
+                })}
+                onPress={() => onDelete(profile)}
+                size={34}
+              >
+                <FilledIcon name="delete" size={15} tone="danger" />
+              </IconKey>
+            </View>
+          </View>
+        }
+        innerClassName="flex-row items-center gap-3 p-3.5"
+        prismatic={isActive}
+      >
         <ProfileAvatar
           color={profile.color}
           imageUri={profile.imageUri}
           initials={profile.initials}
           size="md"
         />
-        <View className="flex-1">
-          <Text
-            numberOfLines={1}
-            className="font-manrope-bold text-base text-foreground"
-          >
+        <View className="min-w-0 flex-1">
+          <Text numberOfLines={1} variant="cardTitle">
             {profile.name}
           </Text>
-          <Text numberOfLines={1} className="mt-0.5 font-sans text-sm text-muted">
+          <Text
+            numberOfLines={1}
+            style={{ fontSize: 12.5 }}
+            tone="secondary"
+            variant="caption"
+          >
             {`${roleLabel} · ${profile.currencyCode.toUpperCase()}`}
           </Text>
         </View>
         {isActive ? (
-          <View className="flex-row items-center gap-1 rounded-full bg-accent/15 px-2.5 py-1">
-            <FilledIcon name="check" size={14} tone="accent" />
-            <Text className="font-manrope-semibold text-xs text-accent">
-              {t("profile.manage.card.active")}
-            </Text>
-          </View>
+          <StatusBadge
+            label={t("profile.manage.card.active")}
+            tone="accent"
+          />
         ) : null}
-      </View>
-
-      <View className="flex-row items-center justify-between border-t border-border pt-3">
-        <View className="flex-1 flex-row items-center gap-4">
-          <Text className="font-sans text-xs text-muted">
-            {t("profile.manage.card.accounts", { count: counts.accounts })}
-          </Text>
-          <Text className="font-sans text-xs text-muted">
-            {t("profile.manage.card.transactions", {
-              count: counts.transactions,
-            })}
-          </Text>
-        </View>
-        <View className="flex-row items-center">
-          <Button
-            accessibilityLabel={t("profile.manage.edit", { name: profile.name })}
-            isIconOnly
-            size="sm"
-            variant="ghost"
-            onPress={() => onEdit(profile)}
-          >
-            <FilledIcon name="pencil" size={18} tone="muted" />
-          </Button>
-          <Button
-            accessibilityLabel={t("profile.manage.delete.accessibility", {
-              name: profile.name,
-            })}
-            isIconOnly
-            size="sm"
-            variant="ghost"
-            onPress={() => onDelete(profile)}
-          >
-            <FilledIcon name="delete" size={18} tone="danger" />
-          </Button>
-        </View>
-      </View>
+      </ClerkShellCard>
     </Pressable>
   );
 }
@@ -135,22 +135,16 @@ export function ProfileList({
     <EntranceSections className="gap-4">
       <View className="flex-row items-center justify-between gap-3">
         <View className="flex-1">
-          <Text className="font-manrope-bold text-lg text-foreground">
-            {t("profile.manage.profiles")}
-          </Text>
-          <Text className="mt-1 font-sans text-sm text-muted">
-            {t("profile.manage.description")}
-          </Text>
+          <PageIntro
+            description={t("profile.manage.description")}
+            title={t("profile.manage.profiles")}
+          />
         </View>
-        <Button
+        <IconKey
           accessibilityLabel={t("profile.manage.create")}
-          isIconOnly
-          size="sm"
-          variant="primary"
+          icon="plus"
           onPress={onCreate}
-        >
-          <FilledIcon name="plus" size={20} tone="accent-foreground" />
-        </Button>
+        />
       </View>
 
       {profiles.map((profile) => (

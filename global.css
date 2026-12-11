@@ -5,85 +5,205 @@
 @source "./src/**/*.{ts,tsx}";
 @source "./node_modules/heroui-native/lib";
 
+/*
+ * Plutus design system: Clerk design language, adapted from the Robert app.
+ * See docs/design-system.md.
+ *
+ * HeroUI reads --accent for its primary fills (Button, Switch):
+ *   light: Clerk charcoal | dark: the chosen accent's solid colour.
+ * --brand is the chosen accent, legible as text and icons.
+ * --brand-solid is its vivid fill for dots, badges and progress.
+ * Accent values below are Clerk violet; AppThemeController replaces them.
+ *
+ * --success/--warning/--danger pass 4.5:1 as text on a card. Their -solid
+ * twins are Clerk's brighter hues, for dots and bars only.
+ */
 @theme {
-  --font-sans: "Huninn_400Regular";
-  --font-manrope-medium: "Huninn_400Regular";
-  --font-manrope-semibold: "Huninn_400Regular";
-  --font-manrope-bold: "Huninn_400Regular";
+  --font-sans: "Geist_400Regular";
+  --font-normal: "Geist_400Regular";
+  --font-medium: "Geist_500Medium";
+  --font-semibold: "Geist_600SemiBold";
+  --font-bold: "Geist_700Bold";
+  --font-mono: "GeistMono_400Regular";
+  --font-mono-medium: "GeistMono_500Medium";
+  --font-manrope-medium: "Geist_500Medium";
+  --font-manrope-semibold: "Geist_600SemiBold";
+  --font-manrope-bold: "Geist_700Bold";
+}
+
+@theme inline static {
+  --color-shell: var(--shell);
+  --color-foreground-secondary: var(--foreground-secondary);
+  --color-brand: var(--brand);
+  --color-brand-solid: var(--brand-solid);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-soft: var(--brand-soft);
+  --color-sky: var(--sky);
+  --color-success-solid: var(--success-solid);
+  --color-warning-solid: var(--warning-solid);
+  --color-danger-solid: var(--danger-solid);
 }
 
 @layer theme {
   :root {
     @variant light {
-      --background: #dce7e0;
-      --foreground: #17231c;
-      --surface: #edf3ef;
-      --surface-foreground: #17231c;
-      --surface-secondary: #cfddd4;
-      --surface-secondary-foreground: #22332a;
-      --surface-tertiary: #becfc4;
-      --surface-tertiary-foreground: #22332a;
-      --overlay: #f2f6f3;
-      --overlay-foreground: #17231c;
-      --backdrop: rgba(16, 34, 25, 0.28);
-      --muted: #566a5f;
-      --default: #c7d7cd;
-      --default-foreground: #2b4035;
-      --accent: #087e8b;
+      --background: #f7f7f8;
+      --shell: #f1f1f4;
+      --foreground: #131316;
+      --foreground-secondary: #5e5f6e;
+      --surface: #ffffff;
+      --surface-foreground: #131316;
+      --surface-secondary: #f7f7f8;
+      --surface-secondary-foreground: #131316;
+      --surface-tertiary: #eeeef0;
+      --surface-tertiary-foreground: #131316;
+      --overlay: #ffffff;
+      --overlay-foreground: #131316;
+      --backdrop: rgba(19, 19, 22, 0.34);
+      --muted: #6f7180;
+      --default: #eeeef0;
+      --default-foreground: #131316;
+      --accent: #2f3037;
       --accent-foreground: #ffffff;
-      --field-background: #e8f0eb;
-      --field-foreground: #17231c;
-      --field-placeholder: #65786d;
-      --field-border: #adc1b5;
-      --success: #21885b;
+      --brand: #6c47ff;
+      --brand-solid: #6c47ff;
+      --brand-foreground: #ffffff;
+      --brand-soft: #f4f1ff;
+      --sky: #00aee3;
+      --field-background: #ffffff;
+      --field-foreground: #131316;
+      --field-placeholder: #8e90a0;
+      --field-border: #d9d9de;
+      --success: #15803d;
+      --success-solid: #16a34a;
       --success-foreground: #ffffff;
-      --warning: #a96900;
+      --warning: #b45309;
+      --warning-solid: #d97706;
       --warning-foreground: #ffffff;
-      --danger: #c7473b;
+      --danger: #ce2c31;
+      --danger-solid: #e5484d;
       --danger-foreground: #ffffff;
-      --segment: #cfddd4;
-      --segment-foreground: #22332a;
-      --border: #adc1b5;
-      --separator: #9db3a6;
-      --focus: var(--accent);
-      --link: var(--accent);
+      --segment: #eeeef0;
+      --segment-foreground: #131316;
+      --border: #e3e3e7;
+      --separator: #ececef;
+      --focus: #6c47ff;
+      --link: #6c47ff;
       --radius: 0.5rem;
+      --card-shadow: 0px 0px 0px 1px rgba(19, 19, 22, 0.065), 0px 1px 1px -0.5px rgba(19, 19, 22, 0.05), 0px 3px 3px -1.5px rgba(19, 19, 22, 0.045), 0px 6px 6px -3px rgba(19, 19, 22, 0.04), 0px 12px 12px -6px rgba(19, 19, 22, 0.03);
+      --key-surface: #ffffff;
+      --key-shadow: 0px 0px 0px 1px rgba(19, 19, 22, 0.09), 0px 1px 2px 0px rgba(19, 19, 22, 0.06);
     }
 
     @variant dark {
-      --background: #000000;
-      --foreground: #f2f2f2;
-      --surface: #171717;
-      --surface-foreground: #f2f2f2;
-      --surface-secondary: #202020;
-      --surface-secondary-foreground: #f2f2f2;
-      --surface-tertiary: #2d2d2d;
-      --surface-tertiary-foreground: #f2f2f2;
-      --overlay: #202020;
-      --overlay-foreground: #f2f2f2;
-      --backdrop: rgba(0, 0, 0, 0.62);
-      --muted: #a3a3a3;
-      --default: #292929;
-      --default-foreground: #f2f2f2;
-      --accent: #70d2eb;
-      --accent-foreground: #083442;
-      --field-background: #202020;
-      --field-foreground: #f2f2f2;
-      --field-placeholder: #a3a3a3;
-      --field-border: #303030;
-      --success: #78d6a3;
-      --success-foreground: #103a27;
-      --warning: #f2c66d;
-      --warning-foreground: #17120a;
-      --danger: #ef8175;
-      --danger-foreground: #220b08;
-      --segment: #202020;
-      --segment-foreground: #f2f2f2;
-      --border: #303030;
-      --separator: #3b3b3b;
-      --focus: var(--accent);
-      --link: var(--accent);
+      --background: #131316;
+      --shell: #17171c;
+      --foreground: #fafafb;
+      --foreground-secondary: #a1a2b0;
+      --surface: #1e1e23;
+      --surface-foreground: #fafafb;
+      --surface-secondary: #25252b;
+      --surface-secondary-foreground: #fafafb;
+      --surface-tertiary: #2f3038;
+      --surface-tertiary-foreground: #fafafb;
+      --overlay: #1c1c21;
+      --overlay-foreground: #fafafb;
+      --backdrop: rgba(0, 0, 0, 0.68);
+      --muted: #8b8c9b;
+      --default: #27272e;
+      --default-foreground: #fafafb;
+      --accent: #6c47ff;
+      --accent-foreground: #ffffff;
+      --brand: #9785ff;
+      --brand-solid: #6c47ff;
+      --brand-foreground: #ffffff;
+      --brand-soft: #231d3d;
+      --sky: #5de3ff;
+      --field-background: #1a1a1f;
+      --field-foreground: #fafafb;
+      --field-placeholder: #747686;
+      --field-border: #33333e;
+      --success: #4ade80;
+      --success-solid: #4ade80;
+      --success-foreground: #052e16;
+      --warning: #fbbf24;
+      --warning-solid: #fbbf24;
+      --warning-foreground: #1d1404;
+      --danger: #ff6369;
+      --danger-solid: #ff6369;
+      --danger-foreground: #ffffff;
+      --segment: #19191e;
+      --segment-foreground: #fafafb;
+      --border: #2b2b34;
+      --separator: #26262f;
+      --focus: #9785ff;
+      --link: #9785ff;
       --radius: 0.5rem;
+      --card-shadow: 0px 2px 6px 0px rgba(0, 0, 0, 0.38), 0px 0px 0px 1px rgba(255, 255, 255, 0.075), inset 0px 1px 0px 0px rgba(255, 255, 255, 0.07);
+      --key-surface: #26262e;
+      --key-shadow: 0px 0px 0px 1px rgba(255, 255, 255, 0.11), 0px 1px 3px 0px rgba(0, 0, 0, 0.42), inset 0px 1px 0px 0px rgba(255, 255, 255, 0.1);
     }
   }
+}
+
+/* A Clerk bento card, for cards written as plain Views. */
+@utility clerk-card {
+  background-color: var(--surface);
+  border-radius: 16px;
+  box-shadow: var(--card-shadow);
+}
+
+/* A small ceramic button. */
+@utility clerk-key {
+  background-color: var(--key-surface);
+  border-radius: 10px;
+  box-shadow: var(--key-shadow);
+}
+
+/* HeroUI components in Clerk geometry. */
+.button__root--size-sm,
+.button__background--size-sm {
+  border-radius: 8px;
+}
+.button__root--size-md,
+.button__background--size-md,
+.button__root--size-lg,
+.button__background--size-lg {
+  border-radius: 10px;
+}
+.button__root--size-sm {
+  height: 36px;
+}
+.button__root--size-md {
+  height: 44px;
+}
+.button__root--size-lg {
+  height: 50px;
+}
+.button__label--size-md {
+  font-size: 14.5px;
+  line-height: 19px;
+}
+.button__label--size-lg {
+  font-size: 15.5px;
+  line-height: 20px;
+}
+.button__label--variant-secondary {
+  color: var(--color-foreground);
+}
+.bottom-sheet__label,
+.dialog__label {
+  font-family: "Geist_700Bold";
+  font-size: 19px;
+  line-height: 24px;
+}
+.bottom-sheet__description {
+  font-family: "Geist_400Regular";
+  font-size: 13.5px;
+  line-height: 19px;
+}
+.bottom-sheet__content-background,
+.bottom-sheet__background {
+  border-top-left-radius: 22px;
+  border-top-right-radius: 22px;
 }

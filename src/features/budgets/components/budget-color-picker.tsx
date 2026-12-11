@@ -9,8 +9,8 @@ import Svg, {
   Stop,
 } from "react-native-svg";
 import { ICON_COLORS, colorForeground } from "@/shared/icons/colors";
-import { useAppThemeColors } from "@/shared/theme/app-theme";
 import { Text } from "@/shared/ui/app-text";
+import { FormTabs } from "@/shared/ui/form-ui";
 import { FilledIcon } from "@/shared/ui/filled-icon";
 import { BudgetField } from "./budget-ui";
 
@@ -34,8 +34,7 @@ export function BudgetColorPicker({
 }) {
   const { t } = useTranslation();
   const tabs = ["primary", "accent", "wheel"] as const;
-  const [tab, setTab] = useState<(typeof tabs)[number]>("primary"),
-    c = useAppThemeColors();
+  const [tab, setTab] = useState<(typeof tabs)[number]>("primary");
   const palette =
     tab === "accent"
       ? ICON_COLORS.map((color) => {
@@ -58,39 +57,17 @@ export function BudgetColorPicker({
     );
   }
   return (
-    <View className="gap-5">
-      <View
-        accessibilityRole="tablist"
-        className="flex-row rounded-2xl bg-surface-secondary p-1"
-      >
-        {tabs.map((tabId) => (
-          <Pressable
-            key={tabId}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: tab === tabId }}
-            onPress={() => setTab(tabId)}
-            style={{
-              flex: 1,
-              minHeight: 44,
-              borderRadius: 12,
-              backgroundColor: tab === tabId ? c.accent : "transparent",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Text
-              style={{
-                color:
-                  tab === tabId ? colorForeground(c.accent) : c.foreground,
-              }}
-            >
-              {t(`budgets.colorPicker.tabs.${tabId}`)}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
+    <View className="gap-4">
+      <FormTabs
+        onChange={setTab}
+        options={tabs.map((tabId) => ({
+          value: tabId,
+          label: t(`budgets.colorPicker.tabs.${tabId}`),
+        }))}
+        value={tab}
+      />
       {tab !== "wheel" ? (
-        <View className="flex-row flex-wrap gap-3">
+        <View className="flex-row flex-wrap gap-2.5">
           {palette.map((color) => (
             <Pressable
               key={color}
@@ -99,9 +76,9 @@ export function BudgetColorPicker({
               accessibilityState={{ selected: value.toLowerCase() === color }}
               onPress={() => onChange(color)}
               style={{
-                width: 48,
-                height: 48,
-                borderRadius: 14,
+                width: 40,
+                height: 40,
+                borderRadius: 10,
                 backgroundColor: color,
                 alignItems: "center",
                 justifyContent: "center",
@@ -110,7 +87,7 @@ export function BudgetColorPicker({
               {value.toLowerCase() === color && (
                 <FilledIcon
                   name="check"
-                  size={26}
+                  size={18}
                   color={colorForeground(color)}
                 />
               )}
@@ -151,7 +128,7 @@ export function BudgetColorPicker({
           </Svg>
         </View>
       )}
-      <Text className="text-muted">{t("budgets.colorPicker.customHex")}</Text>
+      <Text variant="captionMedium">{t("budgets.colorPicker.customHex")}</Text>
       <BudgetField
         accessibilityLabel={t("budgets.colorPicker.customHex")}
         placeholder={t("budgets.colorPicker.hexPlaceholder")}

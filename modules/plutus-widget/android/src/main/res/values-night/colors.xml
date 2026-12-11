@@ -1,24 +1,24 @@
 <resources>
-  <!-- Dark mode sleek obsidian palette matching the reference widget designs -->
-  <color name="plutus_widget_surface_start">#121918</color>
-  <color name="plutus_widget_surface_end">#0B0F0E</color>
-  <color name="plutus_widget_border">#253230</color>
-  <color name="plutus_widget_inner_surface">#182220</color>
-  <color name="plutus_widget_inner_border">#263532</color>
-  <color name="plutus_widget_pill_bg">#1E2B28</color>
-  <color name="plutus_widget_pill_border">#2E403C</color>
-  <color name="plutus_widget_badge_bg">#19353B</color>
-  <color name="plutus_widget_foreground">#F4F7F5</color>
-  <color name="plutus_widget_muted">#94A69E</color>
-  <color name="plutus_widget_accent">#70D2EB</color>
-  <color name="plutus_widget_progress_track">#22302D</color>
-  <color name="plutus_widget_progress_start">#34D399</color>
-  <color name="plutus_widget_progress_end">#70D2EB</color>
-  <color name="plutus_widget_income_text">#6EE7B7</color>
-  <color name="plutus_widget_income_btn_bg">#163329</color>
-  <color name="plutus_widget_income_btn_border">#235342</color>
-  <color name="plutus_widget_expense_text">#FDA4AF</color>
-  <color name="plutus_widget_expense_btn_bg">#361B1D</color>
-  <color name="plutus_widget_expense_btn_border">#592B2E</color>
+  <!-- Clerk dark palette matching the app theme -->
+  <color name="plutus_widget_surface_start">#1E1E23</color>
+  <color name="plutus_widget_surface_end">#17171C</color>
+  <color name="plutus_widget_border">#2E2E36</color>
+  <color name="plutus_widget_inner_surface">#26262E</color>
+  <color name="plutus_widget_inner_border">#34343D</color>
+  <color name="plutus_widget_pill_bg">#26262E</color>
+  <color name="plutus_widget_pill_border">#34343D</color>
+  <color name="plutus_widget_badge_bg">#2B2547</color>
+  <color name="plutus_widget_foreground">#FFFFFF</color>
+  <color name="plutus_widget_muted">#9394A1</color>
+  <color name="plutus_widget_accent">#9785FF</color>
+  <color name="plutus_widget_progress_track">#141418</color>
+  <color name="plutus_widget_progress_start">#6C47FF</color>
+  <color name="plutus_widget_progress_end">#9785FF</color>
+  <color name="plutus_widget_income_text">#4ADE80</color>
+  <color name="plutus_widget_income_btn_bg">#18301F</color>
+  <color name="plutus_widget_income_btn_border">#26502F</color>
+  <color name="plutus_widget_expense_text">#FF6369</color>
+  <color name="plutus_widget_expense_btn_bg">#391A1D</color>
+  <color name="plutus_widget_expense_btn_border">#5C2A2E</color>
 </resources>
 

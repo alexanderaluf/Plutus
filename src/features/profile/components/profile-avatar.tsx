@@ -23,7 +23,7 @@ export function ProfileAvatar({
   const theme = useAppThemeColors();
   const backgroundColor = imageUri
     ? theme.surfaceTertiary
-    : (color ?? theme.accent);
+    : (color ?? theme.accentSolid);
 
   return (
     <Avatar
@@ -41,7 +41,7 @@ export function ProfileAvatar({
           allowFontScaling: false,
           style: {
             color: colorForeground(backgroundColor),
-            fontFamily: "Huninn_400Regular",
+            fontFamily: "Geist_600SemiBold",
           },
         }}
       >

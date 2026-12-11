@@ -3,14 +3,15 @@ import type {
   CategoryTotal,
 } from "@/data/selectors/category-selectors";
 import type { HomeCategoryRow } from "@/data/selectors/home-section-selectors";
-import { colorForeground } from "@/shared/icons/colors";
 import { useCurrencyFormat } from "@/shared/lib/use-currency-format";
-import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
+import { useAppThemeColors } from "@/shared/theme/app-theme";
 import { Text } from "@/shared/ui/app-text";
+import { Hairline, RecordTile } from "@/shared/ui/clerk/surfaces";
+import { TrayHeaderCell, TrayRowCell } from "@/shared/ui/clerk/tray-list";
 import { RecordIcon } from "@/shared/ui/record-icon";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { HomeSectionAction } from "./home-section-header";
 
@@ -48,14 +49,9 @@ export function CategoryListRow({
   const hasNonZero = displayAmounts.some(([, amount]) => amount !== 0);
 
   const toneColor =
-    category.type === 0
-      ? theme.danger
-      : category.type === 1
-        ? theme.success
-        : theme.foreground;
+    category.type === 1 ? theme.success : theme.foreground;
   const amountColor = hasNonZero ? toneColor : theme.muted;
 
-  const indent = depth ? 14 + Math.min(depth, 5) * 14 : 16;
   const txLabel = total?.count
     ? t("categories.list.transactionCount", { count: total.count })
     : t("categories.list.noTransactions");
@@ -65,109 +61,75 @@ export function CategoryListRow({
       : category.description
     : txLabel;
 
-  return (
-    <View
-      style={{
-        backgroundColor: theme.surface,
-        borderColor: theme.border,
-        borderTopWidth: depth === 0 ? 1 : 0,
-        borderLeftWidth: 1,
-        borderRightWidth: 1,
-        borderBottomWidth: last ? 1 : 0,
-        borderTopLeftRadius: depth === 0 ? 24 : 0,
-        borderTopRightRadius: depth === 0 ? 24 : 0,
-        borderBottomLeftRadius: last ? 24 : 0,
-        borderBottomRightRadius: last ? 24 : 0,
-        borderCurve: "continuous",
-        overflow: "hidden",
-        marginBottom: last ? 12 : 0,
-      }}
+  const isRoot = depth === 0;
+  const content = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t("categories.list.openWithTransactions", {
+        name: category.name,
+        count: total?.count ?? 0,
+      })}
+      onPress={() => onPress(category)}
+      className="flex-row items-center gap-3 pe-3.5"
+      style={({ pressed }) => ({
+        opacity: pressed ? 0.68 : 1,
+        paddingStart: isRoot ? 11 : 11 + (Math.min(depth, 5) - 1) * 16,
+        paddingVertical: isRoot ? 11 : 9,
+      })}
     >
-      {depth > 0 ? (
-        <View
-          style={{
-            height: StyleSheet.hairlineWidth,
-            backgroundColor: theme.border,
-            marginStart: indent,
-            marginEnd: 16,
-          }}
+      <RecordTile color={category.color} size={isRoot ? 38 : 30}>
+        <RecordIcon
+          name={category.icon}
+          pathData={category.iconPath}
+          color={category.color}
+          size={isRoot ? 18 : 15}
         />
-      ) : null}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t("categories.list.openWithTransactions", {
-          name: category.name,
-          count: total?.count ?? 0,
-        })}
-        onPress={() => onPress(category)}
-        className="flex-row items-center gap-3 py-3.5 pe-4"
-        style={({ pressed }) => ({
-          paddingStart: indent,
-          opacity: pressed ? 0.68 : 1,
-        })}
-      >
-        {depth > 0 ? (
-          <View
-            className="w-0.5 self-stretch rounded-full"
-            style={{
-              backgroundColor: colorWithAlpha(category.color, 0.35),
-              marginVertical: 2,
-            }}
-          />
-        ) : null}
-        <View
-          className={
-            depth > 0
-              ? "size-8 shrink-0 items-center justify-center rounded-xl"
-              : "size-11 shrink-0 items-center justify-center rounded-2xl"
-          }
-          style={{
-            backgroundColor: category.color,
-            borderCurve: "continuous",
-          }}
+      </RecordTile>
+
+      <View className="min-w-0 flex-1">
+        <Text numberOfLines={1} variant={isRoot ? "cardTitle" : "bodyMedium"}>
+          {category.name}
+        </Text>
+        <Text
+          numberOfLines={1}
+          style={{ fontSize: 12.5, lineHeight: 17 }}
+          tone="secondary"
+          variant="caption"
         >
-          <RecordIcon
-            name={category.icon}
-            pathData={category.iconPath}
-            color={colorForeground(category.color)}
-            size={depth > 0 ? 16 : 21}
-          />
-        </View>
+          {subtitle}
+        </Text>
+      </View>
 
-        <View className="min-w-0 flex-1 gap-0.5">
+      <View className="ms-2 max-w-[40%] shrink-0 items-end gap-0.5">
+        {displayAmounts.map(([currency, amount]) => (
           <Text
+            key={currency}
+            adjustsFontSizeToFit
+            minimumFontScale={0.78}
             numberOfLines={1}
-            className={
-              depth > 0
-                ? "font-manrope-semibold text-[14px] leading-[19px] text-foreground"
-                : "font-manrope-bold text-[15px] leading-[20px] text-foreground"
-            }
+            className="text-right font-manrope-semibold text-[14.5px] leading-[19px]"
+            style={{ color: amountColor, fontVariant: ["tabular-nums"] }}
           >
-            {category.name}
+            {formatCurrency(amount, currency)}
           </Text>
-          <Text
-            numberOfLines={1}
-            className="font-sans text-[12px] leading-[16px] text-muted"
-          >
-            {subtitle}
-          </Text>
-        </View>
+        ))}
+      </View>
+    </Pressable>
+  );
 
-        <View className="ms-2 max-w-[36%] shrink-0 items-end gap-0.5">
-          {displayAmounts.map(([currency, amount]) => (
-            <Text
-              key={currency}
-              adjustsFontSizeToFit
-              minimumFontScale={0.78}
-              numberOfLines={1}
-              className="text-right font-manrope-bold text-[14px] leading-[19px]"
-              style={{ color: amountColor, fontVariant: ["tabular-nums"] }}
-            >
-              {formatCurrency(amount, currency)}
-            </Text>
-          ))}
-        </View>
-      </Pressable>
+  // A root with subcategories titles the tray that holds them.
+  if (isRoot && !last)
+    return (
+      <TrayHeaderCell isFirst opensPanel>
+        {content}
+      </TrayHeaderCell>
+    );
+  return (
+    <View collapsable={false} style={{ marginBottom: last ? 12 : 0 }}>
+      <TrayRowCell capped={isRoot} first={isRoot} last={last}>
+        {content}
+        {last ? null : <Hairline inset={isRoot ? 0 : 52} />}
+      </TrayRowCell>
     </View>
   );
 }

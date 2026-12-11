@@ -8,27 +8,22 @@ import Reanimated, {
   withTiming,
 } from "react-native-reanimated";
 
-import { CONTINUOUS, TABULAR } from "@/features/reports/components/report-primitives";
+import { TABULAR } from "@/features/reports/components/report-primitives";
 import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
 import { Text } from "@/shared/ui/app-text";
+import { StatusBadge } from "@/shared/ui/clerk/controls";
+import { Keycap } from "@/shared/ui/clerk/surfaces";
 import { FilledIcon, type FilledIconName } from "@/shared/ui/filled-icon";
 
-/** Tinted icon square used by every row on the account details page. */
+/** Keycap used by every row on the account details page. */
 export function RowIcon({
   name,
   color,
 }: {
   name: FilledIconName;
-  color: string;
+  color?: string;
 }) {
-  return (
-    <View
-      className="size-10 shrink-0 items-center justify-center rounded-xl"
-      style={{ ...CONTINUOUS, backgroundColor: colorWithAlpha(color, 0.14) }}
-    >
-      <FilledIcon name={name} size={20} color={color} />
-    </View>
-  );
+  return <Keycap icon={name} size={38} tone={color} />;
 }
 
 /** Small capsule for facts and states: last digits, owner, currency, flags. */
@@ -45,21 +40,29 @@ export function InfoChip({
   const theme = useAppThemeColors();
   return (
     <View
-      className="max-w-full flex-row items-center gap-1.5 rounded-full border px-2.5 py-1"
+      className="max-w-full flex-row items-center gap-1.5 rounded-md px-2 py-1"
       style={{
+        borderWidth: 1,
         borderColor: color ? colorWithAlpha(color, 0.3) : theme.border,
         backgroundColor: color
           ? colorWithAlpha(color, theme.isDark ? 0.14 : 0.08)
-          : theme.surface,
+          : theme.isDark
+            ? "#26262e"
+            : "#f4f4f6",
       }}
     >
       {icon ? (
-        <FilledIcon name={icon} size={13} color={color ?? theme.muted} />
+        <FilledIcon
+          name={icon}
+          size={12}
+          color={color ?? theme.foregroundSecondary}
+        />
       ) : null}
       <Text
         numberOfLines={1}
-        className="shrink font-manrope-semibold text-[12px] leading-[16px]"
-        style={{ ...TABULAR, color: color ?? theme.muted }}
+        className="shrink"
+        style={{ color: color ?? theme.foregroundSecondary }}
+        variant="code"
       >
         {label}
       </Text>
@@ -69,25 +72,7 @@ export function InfoChip({
 
 /** Pill on the reading-end of a card header: a count or a short status. */
 export function CountPill({ label, color }: { label: string; color?: string }) {
-  const theme = useAppThemeColors();
-  return (
-    <View
-      className="shrink-0 rounded-full px-2.5 py-1"
-      style={{
-        backgroundColor: color
-          ? colorWithAlpha(color, 0.14)
-          : theme.surfaceSecondary,
-      }}
-    >
-      <Text
-        numberOfLines={1}
-        className="font-manrope-bold text-[12px] leading-[16px]"
-        style={{ ...TABULAR, color: color ?? theme.muted }}
-      >
-        {label}
-      </Text>
-    </View>
-  );
+  return <StatusBadge color={color} dot={!!color} label={label} />;
 }
 
 /** A label on the start edge and its value on the end edge. */
@@ -96,13 +81,13 @@ export function DetailLine({ label, value }: { label: string; value: string }) {
     <View className="flex-row items-center justify-between gap-4">
       <Text
         numberOfLines={1}
-        className="min-w-0 shrink font-sans text-[14px] leading-[20px] text-muted"
+        className="min-w-0 shrink font-sans text-[13.5px] leading-[20px] text-foreground-secondary"
       >
         {label}
       </Text>
       <Text
         numberOfLines={1}
-        className="shrink-0 font-manrope-semibold text-[14px] leading-[20px] text-foreground"
+        className="shrink-0 font-manrope-medium text-[14px] leading-[20px] text-foreground"
         style={TABULAR}
       >
         {value}
@@ -142,7 +127,7 @@ export function AnimatedMeter({
       accessibilityLabel={accessibilityLabel}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(clamped * 100) }}
       className="h-2 w-full overflow-hidden rounded-full"
-      style={{ backgroundColor: theme.surfaceSecondary }}
+      style={{ backgroundColor: theme.isDark ? "#141418" : "#eeeef2" }}
     >
       <Reanimated.View
         className="h-full rounded-full"

@@ -2,8 +2,7 @@ import { BottomSafeAreaGradient } from "@/shared/ui/safe-area-gradients";
 import { useReorderKey } from "@/shared/lib/use-list-order";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "expo-router";
-import { BlurTargetView } from "expo-blur";
-import { Button } from "heroui-native";
+import { Button } from "@/shared/ui/clerk/button";
 import { BottomSheet } from "@/shared/ui/app-bottom-sheet";
 import { Animated, I18nManager, View, type ViewInstance } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -18,6 +17,10 @@ import { useAppThemeColors } from "@/shared/theme/app-theme";
 import { useCurrencyFormat } from "@/shared/lib/use-currency-format";
 import { Text } from "@/shared/ui/app-text";
 import { AppBottomSheetPortal } from "@/shared/ui/app-bottom-sheet-portal";
+import { HeaderDots, TopGlow } from "@/shared/ui/clerk/backgrounds";
+import { ClerkEmptyState, IconKey, ListRow } from "@/shared/ui/clerk/controls";
+import { SheetGroup, SheetHeader } from "@/shared/ui/clerk/sheet";
+import { ClerkShellCard, Hairline } from "@/shared/ui/clerk/surfaces";
 import { FilledIcon } from "@/shared/ui/filled-icon";
 import { GlassSegmentedControl } from "@/shared/ui/glass-segmented-control";
 import { useBottomSheetInitialPositionFix } from "@/shared/ui/use-bottom-sheet-initial-position-fix";
@@ -28,8 +31,6 @@ import {
 } from "@/shared/ui/collapsing-header";
 import {
   BudgetHeader,
-  BudgetOption,
-  BudgetPanel,
   BudgetRing,
   BudgetSheet,
   useBudgetLabels,
@@ -82,27 +83,24 @@ function BudgetSortSheet({
           enableOverDrag={false}
           topInset={insets.top}
           contentContainerClassName="h-full px-5 pb-0 pt-2"
-          backgroundClassName="rounded-t-[28px] bg-surface"
-          handleIndicatorClassName="w-10 bg-muted/40"
+          backgroundClassName="rounded-t-[22px] bg-overlay"
+          handleIndicatorClassName="h-1 w-9 bg-muted/40"
         >
           <View className="flex-1 gap-3">
-            <View className="border-b border-border pb-4">
-              <BottomSheet.Title>
-                {t("budgets.list.sortTitle")}
-              </BottomSheet.Title>
-            </View>
-            <View
-              className="gap-2"
-              style={{ paddingBottom: Math.max(insets.bottom, 16) + 16 }}
-            >
-              {options.map(([option, title]) => (
-                <BudgetOption
-                  key={option}
-                  title={title}
-                  selected={value === option}
-                  onPress={() => onChange(option)}
-                />
-              ))}
+            <SheetHeader icon="sort" title={t("budgets.list.sortTitle")} />
+            <View style={{ paddingBottom: Math.max(insets.bottom, 16) + 16 }}>
+              <SheetGroup>
+                {options.map(([option, title], index) => (
+                  <View key={option}>
+                    {index > 0 ? <Hairline inset={14} /> : null}
+                    <ListRow
+                      title={title}
+                      selected={value === option}
+                      onPress={() => onChange(option)}
+                    />
+                  </View>
+                ))}
+              </SheetGroup>
             </View>
           </View>
         </BottomSheet.Content>
@@ -174,7 +172,8 @@ export function BudgetsScreen() {
   });
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
-      <BlurTargetView ref={target} style={{ flex: 1 }}>
+      <View ref={target} style={{ flex: 1 }}>
+        <HeaderDots />
         <Animated.FlatList
           data={budgets}
           keyExtractor={(b) => `${b.id}:${rowKey}:${rowOrderKey}`}
@@ -204,35 +203,63 @@ export function BudgetsScreen() {
                 <Reanimated.View
                   key={`${total.currency}:${rowKey}`}
                   entering={rowEntering(-2)}
-                  className="flex-row items-center gap-4"
                 >
-                  <BudgetRing
-                    percent={
-                      total.limit ? (total.tracked / total.limit) * 100 : 0
-                    }
-                    color={c.accent}
-                  />
-                  <View className="flex-1 gap-2">
-                    {[
-                      [t("budgets.list.total"), total.limit],
-                      [labels.tracked[type], total.tracked],
-                      [
-                        t("budgets.list.remaining"),
-                        total.limit - total.tracked,
-                      ],
-                    ].map(([label, value]) => (
-                      <View
-                        key={String(label)}
-                        className="rounded-2xl border border-border bg-surface px-3 py-2"
-                      >
-                        <Text className="text-xs text-muted">{label}</Text>
-                        <Text className="font-manrope-bold text-base text-foreground">
-                          {Number(value) < 0 ? "−" : ""}
-                          {formatCurrency(Number(value), total.currency)}
-                        </Text>
-                      </View>
-                    ))}
-                  </View>
+                  <ClerkShellCard
+                    background={<TopGlow />}
+                    innerClassName="flex-row items-center gap-4 p-4"
+                    prismatic
+                  >
+                    <BudgetRing
+                      percent={
+                        total.limit ? (total.tracked / total.limit) * 100 : 0
+                      }
+                      color={
+                        type === 0 && total.tracked > total.limit
+                          ? c.dangerSolid
+                          : c.accentSolid
+                      }
+                    />
+                    <View className="min-w-0 flex-1 gap-2.5">
+                      {(
+                        [
+                          [t("budgets.list.total"), total.limit],
+                          [labels.tracked[type], total.tracked],
+                          [
+                            t("budgets.list.remaining"),
+                            total.limit - total.tracked,
+                          ],
+                        ] as const
+                      ).map(([label, value], index) => (
+                        <View key={label} className="gap-2.5">
+                          {index > 0 ? <Hairline /> : null}
+                          <View>
+                            <Text
+                              style={{ fontSize: 12, lineHeight: 16 }}
+                              tone="secondary"
+                              variant="captionMedium"
+                            >
+                              {label}
+                            </Text>
+                            <Text
+                              adjustsFontSizeToFit
+                              minimumFontScale={0.75}
+                              numberOfLines={1}
+                              style={{ fontVariant: ["tabular-nums"] }}
+                              tone={
+                                index === 2 && value < 0
+                                  ? "danger"
+                                  : "foreground"
+                              }
+                              variant="cardTitle"
+                            >
+                              {value < 0 ? "−" : ""}
+                              {formatCurrency(value, total.currency)}
+                            </Text>
+                          </View>
+                        </View>
+                      ))}
+                    </View>
+                  </ClerkShellCard>
                 </Reanimated.View>
               ))}
               <Reanimated.View
@@ -240,43 +267,36 @@ export function BudgetsScreen() {
                 entering={rowEntering(-1)}
                 className="flex-row items-center justify-between"
               >
-                <Text className="font-manrope-semibold text-lg text-accent">
+                <Text tone="secondary" variant="overline" className="px-1">
                   {t("budgets.list.count", { count: budgets.length })}
                 </Text>
-                <View className="flex-row gap-1">
-                  <Button
-                    isIconOnly
-                    variant="secondary"
-                    accessibilityLabel={t("budgets.list.sortAccessibility")}
-                    onPress={() => setSheet("sort")}
-                  >
-                    <FilledIcon name="filter" size={22} />
-                  </Button>
-                </View>
+                <IconKey
+                  accessibilityLabel={t("budgets.list.sortAccessibility")}
+                  icon="sort"
+                  iconSize={17}
+                  onPress={() => setSheet("sort")}
+                  size={36}
+                />
               </Reanimated.View>
             </View>
           }
           ListEmptyComponent={
             <Reanimated.View key={rowKey} entering={rowEntering(0)}>
-            <BudgetPanel>
-              <Text className="font-manrope-bold text-xl text-foreground">
-                {t("budgets.list.emptyTitle")}
-              </Text>
-              <Text className="text-base leading-6 text-muted">
-                {t("budgets.list.emptyDescription", {
+              <ClerkEmptyState
+                actionLabel={t("budgets.list.create")}
+                description={t("budgets.list.emptyDescription", {
                   type: labels.types[type].toLocaleLowerCase(
                     i18n.resolvedLanguage,
                   ),
                 })}
-              </Text>
-              <Button onPress={() => router.push("/budgets/create")}>
-                {t("budgets.list.create")}
-              </Button>
-            </BudgetPanel>
+                icon="chart-donut-variant"
+                onAction={() => router.push("/budgets/create")}
+                title={t("budgets.list.emptyTitle")}
+              />
             </Reanimated.View>
           }
         />
-      </BlurTargetView>
+      </View>
       <CollapsingHeader
         headerHidden={headerHidden}
         scrollY={scrollY}
@@ -289,7 +309,7 @@ export function BudgetsScreen() {
             accessibilityLabel={t("budgets.list.about")}
             onPress={() => setSheet("info")}
           >
-            <FilledIcon name="help" size={25} />
+            <FilledIcon name="help" size={19} />
           </Button>
         </BudgetHeader>
       </CollapsingHeader>
@@ -298,8 +318,8 @@ export function BudgetsScreen() {
         slot={1}
         style={{
           position: "absolute",
-          left: 12,
-          right: 12,
+          left: 16,
+          right: 16,
           bottom: Math.max(insets.bottom, 10),
         }}
       >
@@ -315,17 +335,17 @@ export function BudgetsScreen() {
         slot={1}
         style={{
           position: "absolute",
-          ...(I18nManager.isRTL ? { left: 20 } : { right: 20 }),
-          bottom: Math.max(insets.bottom, 10) + 76,
+          ...(I18nManager.isRTL ? { left: 16 } : { right: 16 }),
+          bottom: Math.max(insets.bottom, 10) + 66,
         }}
       >
         <Button
           isIconOnly
           accessibilityLabel={t("budgets.list.add")}
-          className="size-16 rounded-full"
+          className="size-14"
           onPress={() => router.push("/budgets/create")}
         >
-          <FilledIcon name="plus" size={30} tone="accent-foreground" />
+          <FilledIcon color="#ffffff" name="plus" size={23} weight={600} />
         </Button>
       </EntranceView>
       {sheet === "info" && (
@@ -333,13 +353,13 @@ export function BudgetsScreen() {
           title={t("budgets.list.howItWorks")}
           onClose={() => setSheet(null)}
         >
-          <Text className="text-base leading-7 text-foreground">
+          <Text variant="body">
             {t("budgets.list.infoTracking")}
           </Text>
-          <Text className="text-base leading-7 text-muted">
+          <Text tone="secondary" variant="body">
             {t("budgets.list.infoTotals")}
           </Text>
-          <Text className="text-base leading-7 text-muted">
+          <Text tone="secondary" variant="body">
             {t("budgets.list.infoPeriods")}
           </Text>
         </BudgetSheet>

@@ -1,8 +1,6 @@
 import { EdgeToEdgeScrollView } from "@/shared/ui/edge-to-edge-layout";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
-
-import { Text } from "@/shared/ui/app-text";
+import { PageIntro } from "@/shared/ui/clerk/surfaces";
 
 import { BackupManagement } from "./backup-management";
 
@@ -18,14 +16,10 @@ export function DataBackupPage() {
       contentInsetAdjustmentBehavior="never"
       showsVerticalScrollIndicator={false}
     >
-      <View className="gap-1">
-        <Text className="font-manrope-bold text-lg text-foreground">
-          {t("backup.exportSection")}
-        </Text>
-        <Text className="font-sans text-sm leading-5 text-muted">
-          {t("backup.pageDescription")}
-        </Text>
-      </View>
+      <PageIntro
+        description={t("backup.pageDescription")}
+        title={t("backup.exportSection")}
+      />
       <BackupManagement />
     </EdgeToEdgeScrollView>
   );
