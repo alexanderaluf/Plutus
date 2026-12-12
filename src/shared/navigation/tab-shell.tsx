@@ -11,34 +11,68 @@ import {
 import { useEffect, useState, type ReactNode } from "react";
 import { Freeze } from "react-freeze";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, View } from "react-native";
+import {
+  StyleSheet,
+  useWindowDimensions,
+  View,
+  type ViewInstance,
+} from "react-native";
+import { LayoutAnimationConfig } from "react-native-reanimated";
 import { Screen } from "react-native-screens";
 
 import { BottomNavigation } from "./bottom-navigation";
-import { getTabFromPathname, navigationItems } from "./navigation-config";
+import {
+  getTabFromPathname,
+  navigationItems,
+  tabIndex,
+  tabRouteName,
+} from "./navigation-config";
 import { ProjectionPrewarm } from "./projection-prewarm";
 import { TabActionProvider, useTabActionRegistry } from "./tab-actions";
 import { TabEntryProvider, useTabEntryRegistry } from "./tab-entry";
+import { TabPagerPage, useTabPager, type TabPagerValues } from "./tab-pager";
 import type { TabId } from "./types";
+import { useAppLocalization } from "@/localization/localization-provider";
+import { MOTION_SHAPE } from "@/shared/motion/motion-tokens";
+import { navigateFromView } from "@/shared/motion/transition-origin";
 import { useAppThemeColors } from "@/shared/theme/app-theme";
 import {
   AmountPrivacyPage,
   AmountPrivacyProvider,
 } from "@/shared/ui/amount-privacy";
 
+type TabPagerRender = {
+  pager: TabPagerValues;
+  /** The tab sliding out, visible only while the pages slide. */
+  leavingRoute: string | null;
+  /** The tab shown at launch; only its first mount plays the entrance. */
+  initialRoute: string;
+};
+
 /**
  * Visited tabs stay mounted, so switching back is instant: no remount, no
- * recomputed projections, no replayed entrance animations, and scroll/filter
- * state is preserved. Hidden tabs are frozen, so a save re-renders only the
- * visible tab; a frozen tab catches up once, from shared per-document caches,
- * when it is shown again.
+ * recomputed projections and scroll/filter state is preserved. Hidden tabs
+ * are frozen, so a save re-renders only the visible tab; a frozen tab catches
+ * up once, from shared per-document caches, when it is shown again.
+ *
+ * Switching tabs slides the pages past each other (see tab-pager.tsx): for the
+ * length of the slide the old tab stays visible, attached and unfrozen as the
+ * leaving tab, laid over the same area as the new one.
  */
-const renderTab: NonNullable<TabSlotProps["renderFn"]> = (
-  descriptor,
-  { isFocused, loaded, detachInactiveScreens },
-) => {
+function renderTabScreen(
+  descriptor: Parameters<NonNullable<TabSlotProps["renderFn"]>>[0],
+  {
+    isFocused,
+    loaded,
+    detachInactiveScreens,
+  }: Parameters<NonNullable<TabSlotProps["renderFn"]>>[1],
+  { pager, leavingRoute, initialRoute }: TabPagerRender,
+) {
   // Lazy: a tab is mounted on its first visit, then kept.
   if (!loaded && !isFocused) return null;
+  const route = descriptor.route.name;
+  const isLeaving = !isFocused && route === leavingRoute;
+  const isVisible = isFocused || isLeaving;
   // The Screen must stay a direct child of the native ScreenContainer, and it
   // must never be frozen itself: react-native-screens' `freezeOnBlur` wraps the
   // Screen (including its `style`) in DelayedFreeze, whose flag lags one tick.
@@ -50,18 +84,29 @@ const renderTab: NonNullable<TabSlotProps["renderFn"]> = (
     <Screen
       key={descriptor.route.key}
       enabled={detachInactiveScreens}
-      activityState={isFocused ? 2 : 0}
+      activityState={isVisible ? 2 : 0}
       freezeOnBlur={false}
-      style={[styles.screen, isFocused ? styles.focused : styles.unfocused]}
+      style={[
+        styles.screen,
+        isFocused ? styles.focused : isLeaving ? styles.leaving : styles.unfocused,
+      ]}
     >
-      <TabContentFreeze frozen={!isFocused}>
-        <AmountPrivacyPage id={descriptor.route.key ?? descriptor.route.name}>
-          {descriptor.render()}
-        </AmountPrivacyPage>
-      </TabContentFreeze>
+      <TabPagerPage pager={pager} route={route}>
+        {/* Tabs first opened from the navbar arrive by sliding in; their
+            content does not play the page entrance on top of the slide. */}
+        <LayoutAnimationConfig skipEntering={route !== initialRoute}>
+          <TabContentFreeze frozen={!isVisible}>
+            <AmountPrivacyPage
+              id={descriptor.route.key ?? descriptor.route.name}
+            >
+              {descriptor.render()}
+            </AmountPrivacyPage>
+          </TabContentFreeze>
+        </LayoutAnimationConfig>
+      </TabPagerPage>
     </Screen>
   );
-};
+}
 
 /**
  * Freezes a hidden tab's content one tick after it is hidden, so the hide
@@ -105,28 +150,47 @@ export function TabShell() {
 function TabShellContent() {
   const { t } = useTranslation();
   const theme = useAppThemeColors();
+  const { isRTL } = useAppLocalization();
+  const { width } = useWindowDimensions();
   const pathname = usePathname();
   const router = useRouter();
   const activeItem = getTabFromPathname(pathname);
   const tabActions = useTabActionRegistry();
   const tabEntries = useTabEntryRegistry();
   const { switchTab } = useTabTrigger({ name: activeItem });
+  const { values: pager, leavingRoute, prepare, start } = useTabPager();
+  const [initialRoute] = useState(() => tabRouteName(activeItem));
+
+  useEffect(() => {
+    pager.distance.set(width + MOTION_SHAPE.pageGap);
+  }, [pager, width]);
+
+  // The new tab is committed (and mounted, on a first visit): slide now.
+  useEffect(() => {
+    start();
+  }, [activeItem, start]);
 
   function handleTabChange(tabId: TabId) {
     if (tabId === activeItem) return;
-    // Before the switch, so the hidden tab renders its entrance from the
-    // first visible frame.
-    tabEntries.announce(tabId);
+    // Pages enter from the side of the tab that was pressed. The navbar
+    // mirrors in RTL, so the slide does too.
+    const towardsEnd = tabIndex(tabId) > tabIndex(activeItem);
+    prepare(
+      tabRouteName(activeItem),
+      tabRouteName(tabId),
+      isRTL ? !towardsEnd : towardsEnd,
+    );
     switchTab(tabId, {});
   }
 
-  function handleActionPress(tabId: TabId) {
+  function handleActionPress(tabId: TabId, actionKey: ViewInstance | null) {
+    // Editors grow out of the action button and shrink back into it.
     if (tabId === "home") {
-      router.push("/transactions/create");
+      navigateFromView(actionKey, () => router.push("/transactions/create"));
       return;
     }
     if (tabId === "accounts") {
-      router.push("/accounts/create");
+      navigateFromView(actionKey, () => router.push("/accounts/create"));
       return;
     }
     const screenAction = tabActions.get(tabId);
@@ -148,7 +212,15 @@ function TabShellContent() {
           <TabActionProvider registry={tabActions}>
             <TabEntryProvider registry={tabEntries}>
               <AmountPrivacyProvider>
-                <TabSlot renderFn={renderTab} />
+                <TabSlot
+                  renderFn={(descriptor, props) =>
+                    renderTabScreen(descriptor, props, {
+                      pager,
+                      leavingRoute,
+                      initialRoute,
+                    })
+                  }
+                />
               </AmountPrivacyProvider>
             </TabEntryProvider>
           </TabActionProvider>
@@ -170,4 +242,14 @@ const styles = StyleSheet.create({
   screen: { flex: 1, position: "relative", height: "100%" },
   focused: { zIndex: 1, display: "flex", flexShrink: 0, flexGrow: 1 },
   unfocused: { zIndex: -1, display: "none", flexShrink: 1, flexGrow: 0 },
+  // Laid over the focused tab's area while the two pages slide past each other.
+  leaving: {
+    zIndex: 0,
+    display: "flex",
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+  },
 });

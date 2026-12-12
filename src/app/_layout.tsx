@@ -6,18 +6,24 @@ import * as ScreenOrientation from "expo-screen-orientation";
 import {
   DarkTheme,
   DefaultTheme,
-  Stack,
   ThemeProvider,
   type Theme,
 } from "expo-router";
+import { Stack } from "expo-router/js-stack";
 import { SQLiteProvider } from "expo-sqlite";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import * as SystemUI from "expo-system-ui";
 import { HeroUINativeProvider } from "heroui-native";
-import { useEffect, type PropsWithChildren } from "react";
+import {
+  useCallback,
+  useEffect,
+  type PropsWithChildren,
+  type ReactElement,
+} from "react";
 import { Dimensions, View, type ScaledSize } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { LayoutAnimationConfig } from "react-native-reanimated";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { LayoutDirection, useUniwind } from "uniwind";
 
@@ -28,6 +34,11 @@ import { LocalDataProvider } from "@/data/local-data-provider";
 import { ProfileProvider } from "@/features/profile/profile-provider";
 import { AppLockProvider } from "@/features/security/app-lock-provider";
 import { NotificationNavigation } from "@/shared/navigation/notification-navigation";
+import { rootScreenOptions } from "@/shared/navigation/stack-transitions";
+import {
+  markTransitionEnd,
+  markTransitionStart,
+} from "@/shared/motion/transition-tracker";
 import { WidgetNavigation } from "@/shared/navigation/widget-navigation";
 import {
   LocalizationProvider,
@@ -97,6 +108,35 @@ function LocalizedHeroUIProvider({ children }: PropsWithChildren) {
   );
 }
 
+/** Lets work wait for a page transition to finish (transition-tracker.ts). */
+function trackTransitions({ route }: { route: { key: string } }) {
+  return {
+    transitionStart: () => markTransitionStart(route.key),
+    transitionEnd: () => markTransitionEnd(route.key),
+  };
+}
+
+/**
+ * A pushed page arrives by sliding in or growing from its icon; its content
+ * does not also play the page entrance on top of that. Two motions at once
+ * cost weak phones frames, and the reference design moves the page as one.
+ * Entrances replayed later inside a page still play. The tabs screen keeps
+ * its launch entrance.
+ */
+function pageLayout({
+  route,
+  children,
+}: {
+  route: { name: string };
+  children: ReactElement;
+}) {
+  return (
+    <LayoutAnimationConfig skipEntering={route.name !== "(tabs)"}>
+      {children}
+    </LayoutAnimationConfig>
+  );
+}
+
 function AppNavigation() {
   const { theme } = useUniwind();
   const { accent, background, border, danger, foreground } =
@@ -116,14 +156,24 @@ function AppNavigation() {
     },
   };
 
+  // JS stack, so every platform shares the app's own transitions: pages slide
+  // in, shrink away on back and grow out of the icon they were opened from
+  // (see stack-transitions.ts).
+  const screenOptions = useCallback(
+    (props: { route: { key?: string; name?: string } }) => ({
+      ...rootScreenOptions(props),
+      cardStyle: { backgroundColor: background },
+    }),
+    [background],
+  );
+
   return (
     <ThemeProvider value={navigationTheme}>
       <View style={{ flex: 1, backgroundColor: background }}>
         <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: background },
-          }}
+          screenLayout={pageLayout}
+          screenListeners={trackTransitions}
+          screenOptions={screenOptions}
         />
       </View>
     </ThemeProvider>

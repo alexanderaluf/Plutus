@@ -102,7 +102,8 @@ test("haptics never throw, even without the native module", async () => {
 test("the navbar quick-action button plays the action feel", () => {
   assert.match(
     read("src/shared/navigation/bottom-navigation.tsx"),
-    /onPress=\{\(\) => \{\s*haptics\.action\(\);\s*onActionPress\(activeItem\);/,
+    // The second argument is the button itself, for pages that grow out of it.
+    /onPress=\{\(\) => \{\s*haptics\.action\(\);\s*onActionPress\(activeItem(, actionKey\.current)?\);/,
   );
 });
 

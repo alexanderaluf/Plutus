@@ -82,8 +82,8 @@ export function AccountsScreen() {
     entranceIndex += group === "everyday" ? 1 : members.length;
   }
   const { headerHidden, onScroll, scrollY } = useCollapsingHeader();
-  // Tabs stay mounted; keying the animated views on each navbar entry
-  // remounts them, so the entrance plays every time the page is opened.
+  // Tabs stay mounted; keying the animated views on each entrance replay
+  // remounts them, so the entrance plays again (see TabEntryRegistry).
   const entryKey = useTabEntryKey("accounts");
 
   return (

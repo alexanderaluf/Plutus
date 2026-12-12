@@ -22,6 +22,8 @@ const stubs = {
   "react/jsx-runtime": { jsx() {}, jsxs() {} },
   "react-native": { StyleSheet: { create: (styles) => styles } },
   "react-native-reanimated": { ReduceMotion: { System: "system" } },
+  "@/shared/motion/motion-tokens": { MOTION_DURATION: { tab: 340 } },
+  "@/shared/motion/with-motion": { withMotion: (value) => value },
 };
 new Function("require", "module", "exports", source)(
   (name) => stubs[name] ?? {},

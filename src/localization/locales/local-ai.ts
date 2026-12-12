@@ -20,6 +20,10 @@ const baseEn = {
     deleteTitle: "Delete chat?", deleteMessage: "“{{title}}” will be removed from this phone and from future backups.",
     actionFailed: "The chat could not be updated. Try again.", saveFailed: "This chat could not be saved to your chat history.",
   },
+  sidebar: {
+    open: "Open menu", close: "Close menu", settings: "AI settings",
+    localNote: "Chats with the on-device model stay private and aren't saved. Choose a ChatGPT model to keep a chat history.",
+  },
   modelInfo: "Model information",
   modelDetails:
     "Google's instruction-tuned Gemma 4 model runs privately on this device. It can reason about your finances and use the same Plutus AI tools and prompts. The model supports text, image and audio input; this chat currently uses text and voice. The LiteRT-LM file supports up to 32K tokens of context; this app loads 4K–8K based on available memory.",
@@ -113,6 +117,10 @@ const baseHe = {
     deleteTitle: "למחוק את השיחה?", deleteMessage: "“{{title}}” תימחק מהטלפון ומגיבויים עתידיים.",
     actionFailed: "לא ניתן לעדכן את השיחה. יש לנסות שוב.", saveFailed: "לא ניתן לשמור את השיחה בהיסטוריית השיחות.",
   },
+  sidebar: {
+    open: "פתיחת התפריט", close: "סגירת התפריט", settings: "הגדרות AI",
+    localNote: "שיחות עם המודל שבמכשיר נשארות פרטיות ולא נשמרות. כדי לשמור היסטוריית שיחות יש לבחור מודל ChatGPT.",
+  },
   modelInfo: "מידע על המודל",
   modelDetails:
     "Gemma 4 של Google פועל באופן פרטי במכשיר. הוא משתמש באותם כלים והנחיות של Plutus AI לניתוח הכספים. המודל תומך בטקסט, תמונות וקול; הצ׳אט הזה משתמש כעת בטקסט ובקול. הקובץ תומך בעד 32K טוקנים, והאפליקציה טוענת 4K–8K בהתאם לזיכרון הפנוי.",
@@ -205,6 +213,10 @@ const baseRu = {
     options: "Действия для «{{title}}»", pin: "Закрепить", unpin: "Открепить", rename: "Переименовать", save: "Сохранить название", delete: "Удалить",
     deleteTitle: "Удалить чат?", deleteMessage: "«{{title}}» будет удалён с телефона и из будущих резервных копий.",
     actionFailed: "Не удалось изменить чат. Повторите попытку.", saveFailed: "Не удалось сохранить этот чат в истории.",
+  },
+  sidebar: {
+    open: "Открыть меню", close: "Закрыть меню", settings: "Настройки AI",
+    localNote: "Чаты с моделью на устройстве остаются приватными и не сохраняются. Чтобы сохранять историю, выберите модель ChatGPT.",
   },
   modelInfo: "О модели",
   modelDetails:

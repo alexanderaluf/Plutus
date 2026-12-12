@@ -1,6 +1,12 @@
 import { LinearGradient } from "expo-linear-gradient";
-import type { ReactNode } from "react";
-import { Pressable, View, type StyleProp, type ViewStyle } from "react-native";
+import type { ReactNode, Ref } from "react";
+import {
+  Pressable,
+  View,
+  type StyleProp,
+  type ViewInstance,
+  type ViewStyle,
+} from "react-native";
 
 import { colorWithAlpha, useAppThemeColors } from "@/shared/theme/app-theme";
 import { elevation } from "@/shared/theme/elevation";
@@ -319,6 +325,7 @@ export function IconKey({
   disabled,
   style,
   children,
+  ref,
 }: {
   icon?: FilledIconName;
   onPress: () => void;
@@ -329,10 +336,13 @@ export function IconKey({
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   children?: ReactNode;
+  /** Lets a page grow out of this key (see `navigateFromView`). */
+  ref?: Ref<ViewInstance>;
 }) {
   const theme = useAppThemeColors();
   return (
     <Pressable
+      ref={ref}
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
       accessibilityState={{ disabled, selected }}

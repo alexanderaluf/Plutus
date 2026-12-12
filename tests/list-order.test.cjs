@@ -94,7 +94,7 @@ test("lists sorted by values a save can change remount instead of moving rows", 
     "src/features/categories/category-details-screen.tsx",
     "src/features/recurring/recurring-screen.tsx",
     "src/features/reports/reports-screen.tsx",
-    "src/features/local-ai/components/chat-history-sheet.tsx",
+    "src/features/local-ai/components/chat-history-list.tsx",
   ];
   for (const file of guarded) {
     const source = read(file);

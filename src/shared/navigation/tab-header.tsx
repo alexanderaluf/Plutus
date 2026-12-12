@@ -1,9 +1,10 @@
 import { useRouter } from "expo-router";
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { View, type ViewInstance } from "react-native";
 
 import { useProfiles } from "@/features/profile/profile-provider";
+import { navigateFromView } from "@/shared/motion/transition-origin";
 import { useAppDate } from "@/shared/lib/use-app-date";
 import { useLocalDayClock } from "@/shared/lib/use-local-day-clock";
 import { useTimeOfDayGreeting } from "@/shared/lib/use-time-of-day-greeting";
@@ -29,6 +30,9 @@ export function TabHeader() {
   const theme = useAppThemeColors();
   const greeting = useTimeOfDayGreeting();
   const now = useLocalDayClock();
+  // The AI chat and the profile grow out of their keys and shrink back into them.
+  const aiKey = useRef<ViewInstance | null>(null);
+  const profileKey = useRef<ViewInstance | null>(null);
   const date = useMemo(
     () =>
       // Weekday stays localized text; the date itself follows the user's format.
@@ -81,16 +85,24 @@ export function TabHeader() {
         />
 
         <IconKey
+          ref={aiKey}
           accessibilityLabel={t("localAI.open")}
-          onPress={() => router.push("/ai")}
+          onPress={() =>
+            navigateFromView(aiKey.current, () => router.push("/ai"))
+          }
           size={38}
         >
           <AIChatIcon color={theme.accent} size={21} />
         </IconKey>
         <IconKey
+          ref={profileKey}
           accessibilityLabel={t("home.openProfile")}
           icon="account"
-          onPress={() => router.push("/profile")}
+          onPress={() =>
+            navigateFromView(profileKey.current, () =>
+              router.push("/profile"),
+            )
+          }
           size={38}
         />
       </View>

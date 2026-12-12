@@ -1,50 +1,30 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  ActivityIndicator,
-  Animated,
-  Modal,
-  Pressable,
-  ScrollView,
-  TextInput,
-  useWindowDimensions,
-  View,
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ActivityIndicator, Pressable, TextInput, View } from "react-native";
 
 import type { AIChat } from "@/data/model/ai-chat-record";
-import { useAppLocalization } from "@/localization/localization-provider";
 import { useReorderKey } from "@/shared/lib/use-list-order";
 import { useAppThemeColors } from "@/shared/theme/app-theme";
 import { AppAlert } from "@/shared/ui/app-alert";
 import { Text } from "@/shared/ui/app-text";
-import { ActionButton } from "@/shared/ui/clerk/button";
 import { IconKey } from "@/shared/ui/clerk/controls";
 import { FilledIcon } from "@/shared/ui/filled-icon";
 
 type Props = {
+  /** The sidebar holding the list is open; closing it resets row menus. */
   open: boolean;
   chats: AIChat[];
   activeId: string | null;
-  onClose: () => void;
   onOpenChat: (chat: AIChat) => void;
-  onNewChat: () => void;
   onRename: (chat: AIChat, title: string) => Promise<void>;
   onTogglePin: (chat: AIChat) => Promise<void>;
   onDelete: (chat: AIChat) => Promise<void>;
 };
 
-/** Saved ChatGPT chats in a sheet that slides in from the start edge. */
-export function ChatHistorySheet({ open, chats, activeId, onClose, onOpenChat, onNewChat, onRename, onTogglePin, onDelete }: Props) {
+/** Saved ChatGPT chats, pinned first, with pin, rename and delete per chat. */
+export function ChatHistoryList({ open, chats, activeId, onOpenChat, onRename, onTogglePin, onDelete }: Props) {
   const { t, i18n } = useTranslation();
-  const { isRTL } = useAppLocalization();
   const colors = useAppThemeColors();
-  const insets = useSafeAreaInsets();
-  const { width: screenWidth } = useWindowDimensions();
-  const width = Math.min(360, Math.round(screenWidth * 0.86));
-  const [progress] = useState(() => new Animated.Value(0));
-  // Stays mounted while the closing animation runs.
-  const [mounted, setMounted] = useState(open);
   const [wasOpen, setWasOpen] = useState(open);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<{ id: string; title: string } | null>(null);
@@ -53,18 +33,12 @@ export function ChatHistorySheet({ open, chats, activeId, onClose, onOpenChat, o
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) {
-      setMounted(true);
       setError("");
     } else {
       setExpanded(null);
       setRenaming(null);
     }
   }
-
-  useEffect(() => {
-    Animated.timing(progress, { toValue: open ? 1 : 0, duration: open ? 220 : 180, useNativeDriver: true })
-      .start(({ finished }) => { if (finished && !open) setMounted(false); });
-  }, [open, progress]);
 
   const run = async (chat: AIChat, action: () => Promise<void>) => {
     setPending(chat.id);
@@ -97,11 +71,10 @@ export function ChatHistorySheet({ open, chats, activeId, onClose, onOpenChat, o
 
   const pinned = chats.filter((chat) => chat.pinned);
   const recent = chats.filter((chat) => !chat.pinned);
-  // New messages re-sort chats while the sheet stays mounted. A new key per
+  // New messages re-sort chats while the sidebar stays mounted. A new key per
   // reorder remounts rows instead of moving native views, which crashes
   // Android release builds (see list-order.ts).
   const rowOrderKey = useReorderKey(chats.map((chat) => chat.id));
-  const offscreen = isRTL ? width : -width;
 
   const row = (chat: AIChat) => {
     const isExpanded = expanded === chat.id;
@@ -178,50 +151,20 @@ export function ChatHistorySheet({ open, chats, activeId, onClose, onOpenChat, o
     );
   };
 
-  if (!mounted) return null;
   return (
-    <Modal visible transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
-      <View className="flex-1">
-        <Animated.View style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: "rgba(0,0,0,0.5)", opacity: progress }}>
-          <Pressable accessibilityRole="button" accessibilityLabel={t("localAI.history.close")} onPress={onClose} style={{ flex: 1 }} />
-        </Animated.View>
-        <Animated.View
-          accessibilityViewIsModal
-          style={{
-            position: "absolute",
-            top: 0,
-            bottom: 0,
-            start: 0,
-            width,
-            backgroundColor: colors.background,
-            paddingTop: insets.top + 8,
-            paddingBottom: insets.bottom + 8,
-            transform: [{ translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [offscreen, 0] }) }],
-          }}
-        >
-          <View className="flex-row items-center gap-2 px-4 pb-3">
-            <Text accessibilityRole="header" className="flex-1" style={{ fontSize: 20, lineHeight: 26 }} variant="heading">{t("localAI.history.title")}</Text>
-            <IconKey accessibilityLabel={t("localAI.history.close")} icon="close" onPress={onClose} />
-          </View>
-          <View className="px-3 pb-3">
-            <ActionButton icon="new-chat" label={t("localAI.newChat")} onPress={onNewChat} size="md" variant="secondary" />
-          </View>
-          {!!error && <Text accessibilityRole="alert" className="mx-4 mb-2 text-sm text-danger">{error}</Text>}
-          <ScrollView contentContainerClassName="gap-1 px-2 pb-4" keyboardShouldPersistTaps="handled">
-            {chats.length === 0 && (
-              <Text className="px-3 py-6 text-center text-sm leading-5 text-muted">{t("localAI.history.empty")}</Text>
-            )}
-            {pinned.length > 0 && (
-              <Text className="px-3 pb-1 pt-2" tone="secondary" variant="overline">{t("localAI.history.pinned")}</Text>
-            )}
-            {pinned.map(row)}
-            {pinned.length > 0 && recent.length > 0 && (
-              <Text className="px-3 pb-1 pt-4" tone="secondary" variant="overline">{t("localAI.history.recent")}</Text>
-            )}
-            {recent.map(row)}
-          </ScrollView>
-        </Animated.View>
-      </View>
-    </Modal>
+    <View className="gap-1">
+      {!!error && <Text accessibilityRole="alert" className="mx-2 mb-2 text-sm text-danger">{error}</Text>}
+      {chats.length === 0 && (
+        <Text className="px-3 py-6 text-center text-sm leading-5 text-muted">{t("localAI.history.empty")}</Text>
+      )}
+      {pinned.length > 0 && (
+        <Text className="px-3 pb-1 pt-2" tone="secondary" variant="overline">{t("localAI.history.pinned")}</Text>
+      )}
+      {pinned.map(row)}
+      {pinned.length > 0 && recent.length > 0 && (
+        <Text className="px-3 pb-1 pt-4" tone="secondary" variant="overline">{t("localAI.history.recent")}</Text>
+      )}
+      {recent.map(row)}
+    </View>
   );
 }

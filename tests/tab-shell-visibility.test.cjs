@@ -21,7 +21,7 @@ const read = (relative) => fs.readFileSync(path.join(root, relative), "utf8");
  */
 const renderTabSource = () => {
   const shell = read("src/shared/navigation/tab-shell.tsx");
-  return shell.slice(shell.indexOf("const renderTab"), shell.indexOf("function TabContentFreeze"));
+  return shell.slice(shell.indexOf("function renderTabScreen"), shell.indexOf("function TabContentFreeze"));
 };
 
 test("the Screen is the direct child returned to the ScreenContainer", () => {
@@ -35,10 +35,35 @@ test("the Screen is the direct child returned to the ScreenContainer", () => {
 
 test("the Screen is never frozen, so its visibility style always commits", () => {
   const renderTab = renderTabSource();
-  const screenOpen = renderTab.slice(renderTab.indexOf("<Screen"), renderTab.indexOf(">", renderTab.indexOf("style=")) + 1);
+  const screenOpen = renderTab.slice(renderTab.indexOf("<Screen"), renderTab.indexOf("<TabPagerPage"));
   assert.match(screenOpen, /freezeOnBlur=\{false\}/);
-  assert.match(screenOpen, /style=\{\[styles\.screen, isFocused \? styles\.focused : styles\.unfocused\]\}/);
-  assert.match(renderTab, /<TabContentFreeze frozen=\{!isFocused\}>/, "only the content is frozen");
+  assert.match(
+    screenOpen,
+    /style=\{\[\s*styles\.screen,\s*isFocused \? styles\.focused : isLeaving \? styles\.leaving : styles\.unfocused,?\s*\]\}/,
+  );
+  assert.match(renderTab, /<TabContentFreeze frozen=\{!isVisible\}>/, "only the content is frozen");
+});
+
+/**
+ * Tab switches slide the old page out while the new one slides in. The old
+ * tab must stay visible, attached and unfrozen until the slide ends: a frozen
+ * subtree is hidden by Suspense, and a detached Screen (activityState 0) is
+ * removed from the native hierarchy, so either would cut the slide short.
+ */
+test("the leaving tab stays visible, attached and unfrozen during the slide", () => {
+  const renderTab = renderTabSource();
+  assert.match(renderTab, /const isLeaving = !isFocused && route === leavingRoute;/);
+  assert.match(renderTab, /const isVisible = isFocused \|\| isLeaving;/);
+  assert.match(renderTab, /activityState=\{isVisible \? 2 : 0\}/);
+  const shell = read("src/shared/navigation/tab-shell.tsx");
+  assert.match(shell, /leaving: \{[^}]*display: "flex"[^}]*position: "absolute"/);
+  const pager = read("src/shared/navigation/tab-pager.tsx");
+  assert.match(pager, /if \(finished\) runOnJS\(finish\)\(id\);/, "the old tab is released only when the slide ends");
+  // Regression: releasing the old page's offset in `finish` snapped it back
+  // into view behind the new page for a frame before React hid it.
+  const finish = pager.slice(pager.indexOf("const finish"), pager.indexOf("const prepare"));
+  assert.doesNotMatch(finish.slice(0, finish.indexOf("useEffect")), /leaving\.set/);
+  assert.match(finish, /if \(leavingRoute === null\) leaving\.set\(""\);/);
 });
 
 test("the content freeze never freezes on a stale flag", () => {

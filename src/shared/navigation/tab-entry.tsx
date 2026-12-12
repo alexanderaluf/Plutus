@@ -12,17 +12,20 @@ import { useListEntrance } from "@/shared/ui/page-entrance";
 import type { TabId } from "./types";
 
 /**
- * Counts how many times each tab was opened from the bottom navigation. Tabs
- * stay mounted, so a tab that wants an entrance animation on every visit keys
- * its animated content on this count. Returning to a tab from a pushed screen
- * (such as account details) does not change it.
+ * Counts how many times each tab's entrance was replayed. Tabs stay mounted,
+ * so a tab keys its animated content on this count to replay its entrance.
+ *
+ * Tab switches from the bottom navigation slide the pages instead
+ * (tab-pager.tsx) and do not announce, so a tab's entrance plays once, when
+ * it first mounts at launch. Returning from a pushed screen (such as account
+ * details) does not change the count either.
  */
 export class TabEntryRegistry {
   private counts = new Map<TabId, number>();
   private times = new Map<TabId, number>();
   private listeners = new Set<() => void>();
 
-  /** Called by the navbar just before it switches to `tabId`. */
+  /** Replays `tabId`'s entrance (remounts content keyed on its count). */
   announce(tabId: TabId) {
     this.counts.set(tabId, (this.counts.get(tabId) ?? 0) + 1);
     this.times.set(tabId, Date.now());
@@ -33,7 +36,7 @@ export class TabEntryRegistry {
     return this.counts.get(tabId) ?? 0;
   }
 
-  /** When the navbar last opened `tabId` (0 if never). */
+  /** When `tabId`'s entrance was last replayed (0 if never). */
   enteredAt(tabId: TabId) {
     return this.times.get(tabId) ?? 0;
   }
@@ -66,7 +69,7 @@ export function useTabEntryRegistry() {
 
 const noSubscription = () => () => {};
 
-/** Changes each time the person opens `tabId` from the bottom navigation. */
+/** Changes each time `tabId`'s entrance is replayed (see TabEntryRegistry). */
 export function useTabEntryKey(tabId: TabId) {
   const registry = useContext(TabEntryContext);
   return useSyncExternalStore(
@@ -77,7 +80,7 @@ export function useTabEntryKey(tabId: TabId) {
 
 /**
  * Entrance state for a tab page. Key animated views on `entryKey` so they
- * remount (and replay their entrance) on each navbar visit. `rowEntering`
+ * remount (and replay their entrance) on each replay. `rowEntering`
  * returns an entrance only for list rows that mount as part of that visit
  * (see `useListEntrance`). `firstRowSlot` is the list position of the first
  * row after the header elements above it; a new `replayKey` replays only the

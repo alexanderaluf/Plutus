@@ -35,7 +35,8 @@ work roughly 10–30× slower than desktop Node, so every full-history scan coun
    turned ~100 ms of work into a second of spinners on slow devices.
 4. **Tabs stay mounted.** `TabShell` keeps visited tabs alive and freezes hidden
    ones (`freezeOnBlur`). A frozen tab re-renders once, from shared caches, when
-   shown. Switch tabs with `switchTab`, not `router.replace`.
+   shown. Switch tabs with `switchTab`, not `router.replace`. During a tab slide
+   the leaving tab stays unfrozen until the slide ends (`docs/motion-transitions.md`).
 5. **Stable clock.** `useLocalDayClock` returns the same `Date` until a commit,
    local midnight, or a focus more than 5 minutes later. Key memos on it. Do not
    create `new Date()` in render for projection inputs.

@@ -23,6 +23,7 @@ depends on state, and `docs/performance-architecture.md` before touching lists.
 | Trays in virtualized lists | `TrayHeaderCell`, `TrayRowCell` (`clerk/tray-list.tsx`) |
 | Editors | `EditorHero`, `IconTileButton`, `choicePillStyle` (`clerk/editor.tsx`), fields in `form-ui.tsx` |
 | Segmented control | `GlassSegmentedControl` (opaque; the name is historical) |
+| Navigation motion | `motion-tokens.ts`, `stack-transitions.ts`, `navigateFromView` (see `docs/motion-transitions.md`) |
 
 ## Colour rules
 

@@ -1,10 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Platform } from "react-native";
 
+import { runAfterTransitions } from "@/shared/motion/transition-tracker";
+
 /**
- * Returns `false` during the first synchronous render so navigation transitions
- * and critical above-the-fold UI can commit in a single tiny frame, then flips
- * to `true` on the very next animation frame (~16ms) to mount secondary sections.
+ * Returns `false` during the first synchronous render so the page and its
+ * critical above-the-fold UI commit in one small frame, then flips to `true`
+ * to mount secondary sections: on the next animation frame, or, while a page
+ * transition is running, once it has finished. Mounting during the slide
+ * would block the UI thread under the animation and make it stutter on weak
+ * phones.
  */
 export function usePostFrameReady(enabled = true): boolean {
   const [ready, setReady] = useState(
@@ -13,10 +18,15 @@ export function usePostFrameReady(enabled = true): boolean {
 
   useEffect(() => {
     if (!enabled || ready || typeof requestAnimationFrame !== "function") return;
+    let cancelWait: (() => void) | null = null;
+    // By the next frame the page's own transition has reported its start.
     const frameId = requestAnimationFrame(() => {
-      setReady(true);
+      cancelWait = runAfterTransitions(() => setReady(true));
     });
-    return () => cancelAnimationFrame(frameId);
+    return () => {
+      cancelAnimationFrame(frameId);
+      cancelWait?.();
+    };
   }, [enabled, ready]);
 
   return ready;

@@ -47,6 +47,7 @@ import ListFilterIcon from "lucide-react-native/icons/list-filter";
 import LockIcon from "lucide-react-native/icons/lock";
 import LockOpenIcon from "lucide-react-native/icons/lock-open";
 import MapPinIcon from "lucide-react-native/icons/map-pin";
+import MenuIcon from "lucide-react-native/icons/menu";
 import MessageCircleIcon from "lucide-react-native/icons/message-circle";
 import MicIcon from "lucide-react-native/icons/mic";
 import MoonIcon from "lucide-react-native/icons/moon";
@@ -146,6 +147,7 @@ const icons = {
   mic: MicIcon,
   "magnify-close": SearchXIcon,
   "map-marker": MapPinIcon,
+  menu: MenuIcon,
   notes: TextIcon,
   nfc: NfcIcon,
   "notifications-active": BellRingIcon,

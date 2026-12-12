@@ -7,17 +7,22 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, View } from "react-native";
+import {
+  Pressable,
+  StyleSheet,
+  View,
+  type ViewInstance,
+} from "react-native";
 import Animated, {
-  Easing,
   runOnJS,
   useAnimatedStyle,
   useSharedValue,
-  withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { haptics } from "@/shared/lib/haptics";
+import { MOTION_DURATION } from "@/shared/motion/motion-tokens";
+import { withMotion } from "@/shared/motion/with-motion";
 import { Text } from "@/shared/ui/app-text";
 import { FilledIcon, type FilledIconName } from "@/shared/ui/filled-icon";
 import { bevel, useAppThemeColors } from "@/shared/theme/app-theme";
@@ -35,8 +40,14 @@ import type { TabId } from "./types";
 type BottomNavigationProps = {
   activeItem: TabId;
   onChange: (item: TabId) => void;
-  onActionPress: (item: TabId) => void;
+  /** `actionKey` is the action button, for pages that grow out of it. */
+  onActionPress: (item: TabId, actionKey: ViewInstance | null) => void;
 };
+
+/** The action icon leaves during the first part of a tab slide... */
+const ACTION_ICON_OUT = Math.round(MOTION_DURATION.tab * 0.4);
+/** ...and the next one settles during the rest of it. */
+const ACTION_ICON_IN = MOTION_DURATION.tab - ACTION_ICON_OUT;
 
 const actionIcons = {
   home: "plus-thick",
@@ -59,6 +70,7 @@ export function BottomNavigation({
   const [displayedActionItem, setDisplayedActionItem] =
     useState<TabId>(activeItem);
   const targetActionItem = useRef(activeItem);
+  const actionKey = useRef<ViewInstance | null>(null);
   const actionIcon = actionIcons[displayedActionItem];
   const actionStops = colors.isDark ? bevel(colors.primary) : CHARCOAL_BEVEL;
   const tabLabels: Record<TabId, string> = {
@@ -79,18 +91,8 @@ export function BottomNavigation({
     actionTranslateY.set(-12);
 
     requestAnimationFrame(() => {
-      actionTranslateY.set(
-        withTiming(0, {
-          duration: 220,
-          easing: Easing.out(Easing.cubic),
-        }),
-      );
-      actionOpacity.set(
-        withTiming(1, {
-          duration: 190,
-          easing: Easing.out(Easing.quad),
-        }),
-      );
+      actionTranslateY.set(withMotion(0, ACTION_ICON_IN));
+      actionOpacity.set(withMotion(1, ACTION_ICON_IN));
     });
   }, [actionOpacity, actionTranslateY]);
 
@@ -98,20 +100,12 @@ export function BottomNavigation({
     if (activeItem === displayedActionItem) return;
 
     targetActionItem.current = activeItem;
-    actionTranslateY.set(
-      withTiming(12, {
-        duration: 150,
-        easing: Easing.in(Easing.cubic),
-      }),
-    );
+    actionTranslateY.set(withMotion(12, ACTION_ICON_OUT));
     actionOpacity.set(
-      withTiming(
-        0,
-        { duration: 120, easing: Easing.in(Easing.quad) },
-        (finished) => {
-          if (finished) runOnJS(showNextActionIcon)();
-        },
-      ),
+      withMotion(0, ACTION_ICON_OUT, (finished) => {
+        "worklet";
+        if (finished) runOnJS(showNextActionIcon)();
+      }),
     );
   }, [
     activeItem,
@@ -152,6 +146,7 @@ export function BottomNavigation({
           <View accessibilityRole="tablist" style={styles.tabsTrack}>
             <SlidingIndicator
               frame={tabFrames[activeItem]}
+              stretch
               style={[
                 styles.activeIndicator,
                 {
@@ -204,11 +199,12 @@ export function BottomNavigation({
         </View>
 
         <Pressable
+          ref={actionKey}
           accessibilityLabel={actionLabels[activeItem]}
           accessibilityRole="button"
           onPress={() => {
             haptics.action();
-            onActionPress(activeItem);
+            onActionPress(activeItem, actionKey.current);
           }}
           style={({ pressed }) => [
             styles.actionButton,

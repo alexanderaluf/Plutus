@@ -292,7 +292,7 @@ write gate (`database-safety.md`).
 | Settings | theme, language, security, amount visibility | `_local` preferences | settings rows with conditional borders pinned |
 | Backup | `backup-management.tsx` | restore (replace) | staged flow unchanged; whole tree re-renders under new data |
 | Onboarding | `onboarding-screen.tsx`, `onboarding-gate.tsx` | setup, demo, recovery reset | errors shown by the recovery screen |
-| AI | `local-ai-screen.tsx`, `chat-history-sheet.tsx`, `proposal-store.ts`, `ai-settings-screen.tsx` | chats, rename, pin, delete, AI-proposed changes, model | chat history keyed by order; active-row background pinned; proposal rows pinned |
+| AI | `local-ai-screen.tsx`, `chat-history-list.tsx` (was `chat-history-sheet.tsx`), `proposal-store.ts`, `ai-settings-screen.tsx` | chats, rename, pin, delete, AI-proposed changes, model | chat history keyed by order; active-row background pinned; proposal rows pinned |
 | Reports, Search | (read only) | — | breakdown, quick-filter chips and results keyed by order |
 
 Verified on a device (release APK, installed over the previous build):

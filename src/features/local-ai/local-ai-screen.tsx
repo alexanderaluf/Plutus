@@ -80,7 +80,7 @@ import {
   useChatKeyboard,
 } from "./components/chat-composer";
 import { LeaveChatDialog } from "./components/leave-chat-dialog";
-import { ChatHistorySheet } from "./components/chat-history-sheet";
+import { ChatSidebarLayout, ChatSidebarPanel } from "./components/chat-sidebar";
 import { ModelSelector } from "./components/model-selector";
 import { GeminiLogo } from "@/shared/ui/gemini-logo";
 import { EntranceView } from "@/shared/ui/page-entrance";
@@ -336,7 +336,7 @@ function LocalAIChatScreen() {
     null,
   );
   const [modelSelectorOpen, setModelSelectorOpen] = useState(false);
-  const [historyOpen, setHistoryOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   // ChatGPT chats are saved from their first message. `saved` is the transcript
   // last written, so opening or re-rendering a chat never rewrites or reorders it.
   const chat = useRef<{ id: string | null; saved: string }>({ id: null, saved: "" });
@@ -769,7 +769,7 @@ function LocalAIChatScreen() {
   /** Continues a saved chat; its earlier turns become ChatGPT's context again. */
   const openChat = async (saved: AIChat) => {
     if (busy) return;
-    setHistoryOpen(false);
+    setSidebarOpen(false);
     if (saved.id === chat.current.id) return;
     await newChat();
     const restored: ChatMessage[] = saved.messages.map((message) => ({
@@ -841,415 +841,433 @@ function LocalAIChatScreen() {
     return () => sub.remove();
   }, []);
 
+  const modelLabel = cloudSelected
+    ? (chatgpt.models.find((item) => item.slug === chatgpt.selectedModel)
+        ?.display_name ??
+      chatgpt.selectedModel ??
+      "")
+    : model.name;
+
   return (
-    <EdgeToEdgeLayout
-      header={
-        <View className="flex-row items-center gap-3 px-4 py-2">
-          <IconKey
-            accessibilityLabel={t("common.back")}
-            icon="arrow-left"
-            onPress={requestExit}
-          />
-          <Text
-            accessibilityRole="header"
-            className="min-w-0 flex-1"
-            numberOfLines={1}
-            style={{ fontSize: 20, lineHeight: 26 }}
-            variant="heading"
-          >
-            {t("localAI.title")}
-          </Text>
-          {cloudSelected && (
-            <IconKey
-              accessibilityLabel={t("localAI.history.title")}
-              disabled={busy}
-              icon="history"
-              onPress={() => {
-                Keyboard.dismiss();
-                setHistoryOpen(true);
-              }}
-            />
-          )}
-          <IconKey
-            accessibilityLabel={t("localAI.newChat")}
-            disabled={busy}
-            icon="new-chat"
-            onPress={() => void newChat()}
-          />
-        </View>
+    <ChatSidebarLayout
+      open={sidebarOpen}
+      onOpenChange={setSidebarOpen}
+      enabled={!busy}
+      panel={
+        <ChatSidebarPanel
+          open={sidebarOpen}
+          cloud={cloudSelected}
+          busy={busy}
+          chats={savedChats}
+          activeId={chatId}
+          modelLabel={modelLabel}
+          onNewChat={() => {
+            setSidebarOpen(false);
+            void newChat();
+          }}
+          onOpenChat={(saved) => void openChat(saved)}
+          onRename={renameChat}
+          onTogglePin={togglePinnedChat}
+          onDelete={deleteChat}
+          onOpenModels={() => {
+            setSidebarOpen(false);
+            setModelSelectorOpen(true);
+          }}
+          onOpenSettings={() => {
+            setSidebarOpen(false);
+            router.push("/settings/ai");
+          }}
+        />
       }
-      bottomFade={!nativeAI}
     >
-      {(insets) => (
-        <>
-          <View className="flex-1">
-            <EdgeToEdgeHeaderScrollView
-              ref={scroll}
-              className="flex-1"
-              contentContainerClassName="gap-4 px-4"
-              // The header floats above the viewport; start content below it.
-              contentContainerStyle={{
-                paddingTop: insets.top + 8,
-                paddingBottom: nativeAI ? 0 : insets.bottom + 24,
-              }}
-              keyboardShouldPersistTaps="handled"
-              keyboardDismissMode="interactive"
-              scrollEventThrottle={32}
-              // Touching the list pauses following so the user can read.
-              onTouchStart={() => {
-                if (busy || messages.some((message) => message.typing))
-                  following.current = false;
-              }}
-              onScrollBeginDrag={() => {
-                userScrolling.current = true;
-                following.current = false;
-              }}
-              onMomentumScrollEnd={() => {
-                userScrolling.current = false;
-              }}
-              onScroll={({ nativeEvent }) => {
-                if (!userScrolling.current) return;
-                const distance =
-                  nativeEvent.contentSize.height -
-                  (nativeEvent.contentOffset.y +
-                    nativeEvent.layoutMeasurement.height);
-                // Scrolling back to the end resumes following the answer.
-                following.current = distance < 56;
-              }}
-              onContentSizeChange={() => {
-                if (following.current && (messages.length > 0 || busy))
-                  scroll.current?.scrollToEnd({ animated: false });
-              }}
+      <EdgeToEdgeLayout
+        header={
+          <View className="flex-row items-center gap-3 px-4 py-2">
+            <IconKey
+              accessibilityLabel={t("common.back")}
+              icon="arrow-left"
+              onPress={requestExit}
+            />
+            <Text
+              accessibilityRole="header"
+              className="min-w-0 flex-1"
+              numberOfLines={1}
+              style={{ fontSize: 20, lineHeight: 26 }}
+              variant="heading"
             >
-              {/* Introduces the private model only until the first chat message. */}
-              {!cloudSelected && !document._local.aiFirstChatAt && (
-                <EntranceView slot={0}>
-                  <ClerkCard className="flex-row items-start gap-3 p-4">
-                    <Keycap icon="shield-check" />
-                    <View className="min-w-0 flex-1 gap-1">
-                      <Text variant="cardTitle">
-                        {t("localAI.privacyTitle")}
-                      </Text>
-                      <Text tone="secondary" variant="caption">
-                        {t("localAI.privacyDescription")}
-                      </Text>
-                    </View>
-                  </ClerkCard>
-                </EntranceView>
-              )}
-              {chatgpt.hydrated && !cloudSelected && (!chatgpt.connected || !installed) && (
-                <EntranceView slot={1} className="gap-3">
-                  {!Object.values(download.states).some((state) => state?.status === "installed") && (
-                    <PageIntro
-                      title={t("localAI.settings.choose")}
-                      description={t("localAI.settings.chooseDescription")}
-                    />
-                  )}
-                  <ChatGPTConnectionCard busy={busy} onSelect={selectChatGPT} />
-                </EntranceView>
-              )}
-              {!chatgpt.hydrated || (!cloudSelected && compatibility === null) ? (
-                <ActivityIndicator />
-              ) : !cloudSelected && incompatibilityReasons.length > 0 ? (
-                <EntranceView slot={2}>
-                  <ClerkCard className="flex-row items-start gap-3 p-4">
-                    <Keycap icon="warning" tone={theme.warning} />
-                    <View className="min-w-0 flex-1 gap-1.5">
-                      <Text variant="cardTitle">
-                        {t("localAI.deviceUnsupported")}
-                      </Text>
-                      {incompatibilityReasons.map((reason) => (
-                        <Text key={reason} tone="secondary" variant="caption">
-                          {t(`localAI.reasons.${reason}`)}
-                        </Text>
-                      ))}
-                    </View>
-                  </ClerkCard>
-                </EntranceView>
-              ) : !cloudSelected && (!nativeAI || compatibility?.isExpoGo) ? (
-                <EntranceView slot={2}>
-                  <ClerkCard className="gap-1.5 p-4">
-                    <Text variant="cardTitle">
-                      {t("localAI.deviceSupported")}
-                    </Text>
-                    <Text tone="secondary" variant="caption">
-                      {t("localAI.expoGoUnavailable")}
-                    </Text>
-                  </ClerkCard>
-                </EntranceView>
-              ) : !cloudSelected && !installed ? (
-                <EntranceView slot={2}>
-                  <ClerkShellCard
-                    innerClassName="gap-3 p-4"
-                    footer={
-                      download.active ? (
-                        <Text tone="secondary" variant="caption">
-                          {t("localAI.backgroundDownload")}
-                        </Text>
-                      ) : undefined
-                    }
-                  >
-                    <View className="flex-row items-center gap-3">
-                      <Keycap size={42}>
-                        <GeminiLogo size={22} />
-                      </Keycap>
-                      <View className="min-w-0 flex-1 gap-0.5">
+              {t("localAI.title")}
+            </Text>
+            <IconKey
+              accessibilityLabel={t("localAI.sidebar.open")}
+              disabled={busy}
+              icon="menu"
+              onPress={() => setSidebarOpen(true)}
+            />
+            <IconKey
+              accessibilityLabel={t("localAI.newChat")}
+              disabled={busy}
+              icon="new-chat"
+              onPress={() => void newChat()}
+            />
+          </View>
+        }
+        bottomFade={!nativeAI}
+      >
+        {(insets) => (
+          <>
+            <View className="flex-1">
+              <EdgeToEdgeHeaderScrollView
+                ref={scroll}
+                className="flex-1"
+                contentContainerClassName="gap-4 px-4"
+                // The header floats above the viewport; start content below it.
+                contentContainerStyle={{
+                  paddingTop: insets.top + 8,
+                  paddingBottom: nativeAI ? 0 : insets.bottom + 24,
+                }}
+                keyboardShouldPersistTaps="handled"
+                keyboardDismissMode="interactive"
+                scrollEventThrottle={32}
+                // Touching the list pauses following so the user can read.
+                onTouchStart={() => {
+                  if (busy || messages.some((message) => message.typing))
+                    following.current = false;
+                }}
+                onScrollBeginDrag={() => {
+                  userScrolling.current = true;
+                  following.current = false;
+                }}
+                onMomentumScrollEnd={() => {
+                  userScrolling.current = false;
+                }}
+                onScroll={({ nativeEvent }) => {
+                  if (!userScrolling.current) return;
+                  const distance =
+                    nativeEvent.contentSize.height -
+                    (nativeEvent.contentOffset.y +
+                      nativeEvent.layoutMeasurement.height);
+                  // Scrolling back to the end resumes following the answer.
+                  following.current = distance < 56;
+                }}
+                onContentSizeChange={() => {
+                  if (following.current && (messages.length > 0 || busy))
+                    scroll.current?.scrollToEnd({ animated: false });
+                }}
+              >
+                {/* Introduces the private model only until the first chat message. */}
+                {!cloudSelected && !document._local.aiFirstChatAt && (
+                  <EntranceView slot={0}>
+                    <ClerkCard className="flex-row items-start gap-3 p-4">
+                      <Keycap icon="shield-check" />
+                      <View className="min-w-0 flex-1 gap-1">
                         <Text variant="cardTitle">
-                          {t("localAI.deviceSupported")}
+                          {t("localAI.privacyTitle")}
                         </Text>
-                        <Text tone="secondary" variant="monoSm">
-                          {model.name}
+                        <Text tone="secondary" variant="caption">
+                          {t("localAI.privacyDescription")}
                         </Text>
                       </View>
-                    </View>
-                    <Text tone="secondary" variant="caption">
-                      {t("localAI.modelRequirements", {
-                        size: (model.sizeBytes / 1_000_000_000).toFixed(1),
-                      })}
-                    </Text>
-                    {download.active && <MetricBar value={download.progress} />}
-                    <ActionButton
-                      disabled={!download.state || download.active}
-                      label={
-                        download.state?.status === "downloading"
-                          ? `${t("localAI.downloading")} ${Math.round(download.progress * 100)}%`
-                          : download.state?.status === "paused"
-                            ? `${t("localAI.downloadPaused")} ${Math.round(download.progress * 100)}%`
-                            : download.state?.status === "verifying"
-                              ? t("localAI.verifying")
-                              : download.state?.status === "failed"
-                                ? t("localAI.retryDownload")
-                                : t("localAI.download")
-                      }
-                      onPress={() =>
-                        void startModelDownload(modelKey).catch((cause) =>
-                          setError(String(cause)),
-                        )
-                      }
-                    />
-                    {!!download.error && (
-                      <Text tone="danger" variant="caption">
-                        {download.error}
-                      </Text>
+                    </ClerkCard>
+                  </EntranceView>
+                )}
+                {chatgpt.hydrated && !cloudSelected && (!chatgpt.connected || !installed) && (
+                  <EntranceView slot={1} className="gap-3">
+                    {!Object.values(download.states).some((state) => state?.status === "installed") && (
+                      <PageIntro
+                        title={t("localAI.settings.choose")}
+                        description={t("localAI.settings.chooseDescription")}
+                      />
                     )}
-                  </ClerkShellCard>
-                </EntranceView>
-              ) : (
-                <>
-                  {!cloudSelected && engine.status === "loading" && (
-                    <ActivityIndicator
-                      accessibilityLabel={t("localAI.loadingModel")}
-                    />
-                  )}
-                  {!cloudSelected && engine.status === "failed" && (
-                    <ActionButton
-                      label={t("localAI.retry")}
-                      onPress={engine.retry}
-                      size="md"
-                      variant="secondary"
-                    />
-                  )}
-                  {messages.length === 0 && (
-                    <EntranceView slot={2} className="items-center gap-4 py-6">
-                      <Keycap size={52} iconSize={24} icon="smart-toy" tone={theme.accent} />
-                      <Text
-                        className="px-3 text-center"
-                        tone="secondary"
-                        variant="body"
-                      >
-                        {t("localAI.chatWelcome")}
-                      </Text>
-                      <View className="flex-row flex-wrap justify-center gap-2">
-                        {SUGGESTIONS.map((key) => (
-                          <Pressable
-                            key={key}
-                            accessibilityRole="button"
-                            disabled={!ready || busy}
-                            onPress={() =>
-                              void send(t(`localAI.suggestions.${key}`))
-                            }
-                            className="justify-center rounded-full bg-surface px-3.5"
-                            style={[
-                              { minHeight: 38, opacity: ready ? 1 : 0.5 },
-                              elevation("secondary", theme.isDark),
-                            ]}
-                          >
-                            <Text variant="chip" style={{ fontSize: 13 }}>
-                              {t(`localAI.suggestions.${key}`)}
-                            </Text>
-                          </Pressable>
+                    <ChatGPTConnectionCard busy={busy} onSelect={selectChatGPT} />
+                  </EntranceView>
+                )}
+                {!chatgpt.hydrated || (!cloudSelected && compatibility === null) ? (
+                  <ActivityIndicator />
+                ) : !cloudSelected && incompatibilityReasons.length > 0 ? (
+                  <EntranceView slot={2}>
+                    <ClerkCard className="flex-row items-start gap-3 p-4">
+                      <Keycap icon="warning" tone={theme.warning} />
+                      <View className="min-w-0 flex-1 gap-1.5">
+                        <Text variant="cardTitle">
+                          {t("localAI.deviceUnsupported")}
+                        </Text>
+                        {incompatibilityReasons.map((reason) => (
+                          <Text key={reason} tone="secondary" variant="caption">
+                            {t(`localAI.reasons.${reason}`)}
+                          </Text>
                         ))}
                       </View>
-                    </EntranceView>
-                  )}
-                  {messages.map((message) => (
-                    <View
-                      key={message.id}
-                      className={`gap-2 ${message.role === "user" ? "items-end" : "items-start"}`}
+                    </ClerkCard>
+                  </EntranceView>
+                ) : !cloudSelected && (!nativeAI || compatibility?.isExpoGo) ? (
+                  <EntranceView slot={2}>
+                    <ClerkCard className="gap-1.5 p-4">
+                      <Text variant="cardTitle">
+                        {t("localAI.deviceSupported")}
+                      </Text>
+                      <Text tone="secondary" variant="caption">
+                        {t("localAI.expoGoUnavailable")}
+                      </Text>
+                    </ClerkCard>
+                  </EntranceView>
+                ) : !cloudSelected && !installed ? (
+                  <EntranceView slot={2}>
+                    <ClerkShellCard
+                      innerClassName="gap-3 p-4"
+                      footer={
+                        download.active ? (
+                          <Text tone="secondary" variant="caption">
+                            {t("localAI.backgroundDownload")}
+                          </Text>
+                        ) : undefined
+                      }
                     >
-                      {message.role === "user" ? (
-                        <UserBubble text={message.text} />
-                      ) : (
-                        <AssistantMessage
-                          message={message}
-                          data={entityData}
-                          onTransaction={setSelectedTransaction}
-                          onDone={() => finishTyping(message.id)}
-                        />
-                      )}
-                      {AUDIT_ANSWERS && !!message.audit?.unsupported.length && (
-                        <Text className="px-2 text-[11px] text-muted">
-                          {`dev audit: ${message.audit.unsupported.length} number(s) not in the evidence: ${message.audit.unsupported.slice(0, 5).join(", ")}`}
+                      <View className="flex-row items-center gap-3">
+                        <Keycap size={42}>
+                          <GeminiLogo size={22} />
+                        </Keycap>
+                        <View className="min-w-0 flex-1 gap-0.5">
+                          <Text variant="cardTitle">
+                            {t("localAI.deviceSupported")}
+                          </Text>
+                          <Text tone="secondary" variant="monoSm">
+                            {model.name}
+                          </Text>
+                        </View>
+                      </View>
+                      <Text tone="secondary" variant="caption">
+                        {t("localAI.modelRequirements", {
+                          size: (model.sizeBytes / 1_000_000_000).toFixed(1),
+                        })}
+                      </Text>
+                      {download.active && <MetricBar value={download.progress} />}
+                      <ActionButton
+                        disabled={!download.state || download.active}
+                        label={
+                          download.state?.status === "downloading"
+                            ? `${t("localAI.downloading")} ${Math.round(download.progress * 100)}%`
+                            : download.state?.status === "paused"
+                              ? `${t("localAI.downloadPaused")} ${Math.round(download.progress * 100)}%`
+                              : download.state?.status === "verifying"
+                                ? t("localAI.verifying")
+                                : download.state?.status === "failed"
+                                  ? t("localAI.retryDownload")
+                                  : t("localAI.download")
+                        }
+                        onPress={() =>
+                          void startModelDownload(modelKey).catch((cause) =>
+                            setError(String(cause)),
+                          )
+                        }
+                      />
+                      {!!download.error && (
+                        <Text tone="danger" variant="caption">
+                          {download.error}
                         </Text>
                       )}
-                      {message.cards.length > 0 &&
-                        !message.typing &&
-                        // Answers show their records inline; the list below is
-                        // only a fallback when the answer mentioned none.
-                        (!message.mentions ||
-                          !MENTION_USE.test(message.text)) && (
-                          <View className="w-full gap-2">
-                            {message.mentions && (
-                              <SectionLabel>
-                                {t("localAI.relatedRecords")}
-                              </SectionLabel>
-                            )}
-                            <ChatCards
-                              cards={
-                                message.mentions
-                                  ? message.cards.slice(0, 4)
-                                  : message.cards
+                    </ClerkShellCard>
+                  </EntranceView>
+                ) : (
+                  <>
+                    {!cloudSelected && engine.status === "loading" && (
+                      <ActivityIndicator
+                        accessibilityLabel={t("localAI.loadingModel")}
+                      />
+                    )}
+                    {!cloudSelected && engine.status === "failed" && (
+                      <ActionButton
+                        label={t("localAI.retry")}
+                        onPress={engine.retry}
+                        size="md"
+                        variant="secondary"
+                      />
+                    )}
+                    {messages.length === 0 && (
+                      <EntranceView slot={2} className="items-center gap-4 py-6">
+                        <Keycap size={52} iconSize={24} icon="smart-toy" tone={theme.accent} />
+                        <Text
+                          className="px-3 text-center"
+                          tone="secondary"
+                          variant="body"
+                        >
+                          {t("localAI.chatWelcome")}
+                        </Text>
+                        <View className="flex-row flex-wrap justify-center gap-2">
+                          {SUGGESTIONS.map((key) => (
+                            <Pressable
+                              key={key}
+                              accessibilityRole="button"
+                              disabled={!ready || busy}
+                              onPress={() =>
+                                void send(t(`localAI.suggestions.${key}`))
                               }
-                              data={entityData}
-                              onTransaction={setSelectedTransaction}
-                              renderProposal={renderProposal}
-                            />
-                          </View>
+                              className="justify-center rounded-full bg-surface px-3.5"
+                              style={[
+                                { minHeight: 38, opacity: ready ? 1 : 0.5 },
+                                elevation("secondary", theme.isDark),
+                              ]}
+                            >
+                              <Text variant="chip" style={{ fontSize: 13 }}>
+                                {t(`localAI.suggestions.${key}`)}
+                              </Text>
+                            </Pressable>
+                          ))}
+                        </View>
+                      </EntranceView>
+                    )}
+                    {messages.map((message) => (
+                      <View
+                        key={message.id}
+                        className={`gap-2 ${message.role === "user" ? "items-end" : "items-start"}`}
+                      >
+                        {message.role === "user" ? (
+                          <UserBubble text={message.text} />
+                        ) : (
+                          <AssistantMessage
+                            message={message}
+                            data={entityData}
+                            onTransaction={setSelectedTransaction}
+                            onDone={() => finishTyping(message.id)}
+                          />
                         )}
-                    </View>
-                  ))}
-                  {thinkingStage && <ThinkingIndicator stage={thinkingStage} />}
-                </>
-              )}
-              {!!(error || engine.error || engine.memoryLimited) && (
-                <SheetGroup tone="danger" style={{ padding: 12 }}>
-                  <Text tone="danger" variant="caption">
-                    {error ||
-                      (engine.memoryLimited
-                        ? t("localAI.memoryUnavailable")
-                        : engine.error)}
-                  </Text>
-                </SheetGroup>
-              )}
-              {cloudSelected && !!chatgpt.errorMessage && (
-                <SheetGroup tone="danger" style={{ padding: 12 }}>
-                  <Text accessibilityRole="alert" tone="danger" variant="caption">
-                    {chatgpt.errorMessage}
-                  </Text>
-                </SheetGroup>
-              )}
-              {cloudSelected && /usage_limit_exceeded/.test(chatgpt.error) && (
-                <ActionButton
-                  label={t("localAI.chatgpt.manageUsage")}
-                  onPress={chatgpt.manageUsage}
-                />
+                        {AUDIT_ANSWERS && !!message.audit?.unsupported.length && (
+                          <Text className="px-2 text-[11px] text-muted">
+                            {`dev audit: ${message.audit.unsupported.length} number(s) not in the evidence: ${message.audit.unsupported.slice(0, 5).join(", ")}`}
+                          </Text>
+                        )}
+                        {message.cards.length > 0 &&
+                          !message.typing &&
+                          // Answers show their records inline; the list below is
+                          // only a fallback when the answer mentioned none.
+                          (!message.mentions ||
+                            !MENTION_USE.test(message.text)) && (
+                            <View className="w-full gap-2">
+                              {message.mentions && (
+                                <SectionLabel>
+                                  {t("localAI.relatedRecords")}
+                                </SectionLabel>
+                              )}
+                              <ChatCards
+                                cards={
+                                  message.mentions
+                                    ? message.cards.slice(0, 4)
+                                    : message.cards
+                                }
+                                data={entityData}
+                                onTransaction={setSelectedTransaction}
+                                renderProposal={renderProposal}
+                              />
+                            </View>
+                          )}
+                      </View>
+                    ))}
+                    {thinkingStage && <ThinkingIndicator stage={thinkingStage} />}
+                  </>
+                )}
+                {!!(error || engine.error || engine.memoryLimited) && (
+                  <SheetGroup tone="danger" style={{ padding: 12 }}>
+                    <Text tone="danger" variant="caption">
+                      {error ||
+                        (engine.memoryLimited
+                          ? t("localAI.memoryUnavailable")
+                          : engine.error)}
+                    </Text>
+                  </SheetGroup>
+                )}
+                {cloudSelected && !!chatgpt.errorMessage && (
+                  <SheetGroup tone="danger" style={{ padding: 12 }}>
+                    <Text accessibilityRole="alert" tone="danger" variant="caption">
+                      {chatgpt.errorMessage}
+                    </Text>
+                  </SheetGroup>
+                )}
+                {cloudSelected && /usage_limit_exceeded/.test(chatgpt.error) && (
+                  <ActionButton
+                    label={t("localAI.chatgpt.manageUsage")}
+                    onPress={chatgpt.manageUsage}
+                  />
+                )}
+                {!!nativeAI && (
+                  <KeyboardSpacer
+                    keyboard={keyboard}
+                    bottomInset={insets.bottom}
+                    base={composerHeight + insets.bottom + 24}
+                  />
+                )}
+              </EdgeToEdgeHeaderScrollView>
+              {!!nativeAI && (
+                <BottomSafeAreaGradient fadeHeight={composerHeight + 24} />
               )}
               {!!nativeAI && (
-                <KeyboardSpacer
+                <ChatComposer
                   keyboard={keyboard}
                   bottomInset={insets.bottom}
-                  base={composerHeight + insets.bottom + 24}
+                  draft={draft}
+                  onChangeDraft={setDraft}
+                  onSend={() => void send(draft)}
+                  onOpenCommands={() => {
+                    Keyboard.dismiss();
+                    setCommandSheet({ query: "" });
+                  }}
+                  modelName={cloudSelected ? chatgpt.models.find((item) => item.slug === chatgpt.selectedModel)?.display_name ?? chatgpt.selectedModel ?? "" : model.name}
+                  provider={cloudSelected ? "chatgpt" : "gemma"}
+                  onOpenModels={() => {
+                    Keyboard.dismiss();
+                    setModelSelectorOpen(true);
+                  }}
+                  inputRef={composerInput}
+                  voice={voice.state}
+                  levels={voice.levels}
+                  maxSeconds={VOICE_LIMITS.maxDurationMs / 1000}
+                  voiceAvailable={!cloudSelected && engine.audioCapable}
+                  onStartRecording={() => {
+                    setError("");
+                    void voice.start();
+                  }}
+                  onStopRecording={() => void voice.stop()}
+                  onCancelRecording={() => void voice.cancel()}
+                  ready={ready}
+                  busy={busy}
+                  onLayoutHeight={setComposerHeight}
                 />
               )}
-            </EdgeToEdgeHeaderScrollView>
-            {!!nativeAI && (
-              <BottomSafeAreaGradient fadeHeight={composerHeight + 24} />
-            )}
-            {!!nativeAI && (
-              <ChatComposer
-                keyboard={keyboard}
-                bottomInset={insets.bottom}
-                draft={draft}
-                onChangeDraft={setDraft}
-                onSend={() => void send(draft)}
-                onOpenCommands={() => {
-                  Keyboard.dismiss();
-                  setCommandSheet({ query: "" });
-                }}
-                modelName={cloudSelected ? chatgpt.models.find((item) => item.slug === chatgpt.selectedModel)?.display_name ?? chatgpt.selectedModel ?? "" : model.name}
-                provider={cloudSelected ? "chatgpt" : "gemma"}
-                onOpenModels={() => {
-                  Keyboard.dismiss();
-                  setModelSelectorOpen(true);
-                }}
-                inputRef={composerInput}
-                voice={voice.state}
-                levels={voice.levels}
-                maxSeconds={VOICE_LIMITS.maxDurationMs / 1000}
-                voiceAvailable={!cloudSelected && engine.audioCapable}
-                onStartRecording={() => {
-                  setError("");
-                  void voice.start();
-                }}
-                onStopRecording={() => void voice.stop()}
-                onCancelRecording={() => void voice.cancel()}
-                ready={ready}
-                busy={busy}
-                onLayoutHeight={setComposerHeight}
+            </View>
+            {commandSheet && (
+              <CommandSheet
+                initialQuery={commandSheet.query}
+                onSelect={runCommand}
+                onDismiss={() => setCommandSheet(null)}
               />
             )}
-          </View>
-          {commandSheet && (
-            <CommandSheet
-              initialQuery={commandSheet.query}
-              onSelect={runCommand}
-              onDismiss={() => setCommandSheet(null)}
+            {modelSelectorOpen && (
+              <ModelSelector
+                selected={modelKey}
+                states={download.states}
+                busy={busy}
+                error={download.error || error}
+                onClose={() => setModelSelectorOpen(false)}
+                onSelect={selectModel}
+                onSelectChatGPT={selectChatGPT}
+                onDownload={startModelDownload}
+                onDelete={deleteModel}
+              />
+            )}
+            {selectedTransaction && (
+              <TransactionDetailSheet
+                transaction={selectedTransaction}
+                onDismiss={() => setSelectedTransaction(null)}
+              />
+            )}
+            <LeaveChatDialog
+              isOpen={exitWarning}
+              doNotShowAgain={doNotShowAgain}
+              onDoNotShowAgainChange={setDoNotShowAgain}
+              onStay={() => setExitWarning(false)}
+              onLeave={() => void confirmExit()}
             />
-          )}
-          {modelSelectorOpen && (
-            <ModelSelector
-              selected={modelKey}
-              states={download.states}
-              busy={busy}
-              error={download.error || error}
-              onClose={() => setModelSelectorOpen(false)}
-              onSelect={selectModel}
-              onSelectChatGPT={selectChatGPT}
-              onDownload={startModelDownload}
-              onDelete={deleteModel}
-            />
-          )}
-          {cloudSelected && (
-            <ChatHistorySheet
-              open={historyOpen}
-              chats={savedChats}
-              activeId={chatId}
-              onClose={() => setHistoryOpen(false)}
-              onOpenChat={(saved) => void openChat(saved)}
-              onNewChat={() => {
-                setHistoryOpen(false);
-                void newChat();
-              }}
-              onRename={renameChat}
-              onTogglePin={togglePinnedChat}
-              onDelete={deleteChat}
-            />
-          )}
-          {selectedTransaction && (
-            <TransactionDetailSheet
-              transaction={selectedTransaction}
-              onDismiss={() => setSelectedTransaction(null)}
-            />
-          )}
-          <LeaveChatDialog
-            isOpen={exitWarning}
-            doNotShowAgain={doNotShowAgain}
-            onDoNotShowAgainChange={setDoNotShowAgain}
-            onStay={() => setExitWarning(false)}
-            onLeave={() => void confirmExit()}
-          />
-        </>
-      )}
-    </EdgeToEdgeLayout>
+          </>
+        )}
+      </EdgeToEdgeLayout>
+    </ChatSidebarLayout>
   );
 }

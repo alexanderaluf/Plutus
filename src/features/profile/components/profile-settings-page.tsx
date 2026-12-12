@@ -21,32 +21,26 @@ type SettingsItem = {
   badge?: string;
 };
 
-type ProfileSettingsPageProps = {
-  onOpenBackup: () => void;
-  onOpenConverter: () => void;
-  onOpenLanguage: () => void;
-  onOpenSecurity: () => void;
-  onOpenTheme: () => void;
-};
+// Settings pages are stack routes: each one slides in over Settings.
+const SETTINGS_ROUTES = {
+  "local-ai": "/settings/ai",
+  theme: "/profile/settings/theme",
+  language: "/profile/settings/language",
+  backup: "/profile/settings/backup",
+  converter: "/profile/settings/converter",
+  security: "/profile/settings/security",
+} as const;
 
-function SettingsRow({
-  item,
-  onPress,
-}: {
-  item: SettingsItem;
-  onPress?: () => void;
-}) {
+function SettingsRow({ item }: { item: SettingsItem }) {
   const { t } = useTranslation();
   const router = useRouter();
   const theme = useAppThemeColors();
 
   function handlePress() {
-    if (item.id === "local-ai") {
-      router.push("/settings/ai");
-      return;
-    }
-    if (onPress) {
-      onPress();
+    const route =
+      SETTINGS_ROUTES[item.id as keyof typeof SETTINGS_ROUTES] ?? null;
+    if (route) {
+      router.push(route);
       return;
     }
     AppAlert.alert(item.title, t("settings.unavailableMessage"));
@@ -85,42 +79,13 @@ function SettingsRow({
   );
 }
 
-function SettingsGroup({
-  items,
-  onOpenBackup,
-  onOpenConverter,
-  onOpenLanguage,
-  onOpenSecurity,
-  onOpenTheme,
-}: {
-  items: SettingsItem[];
-  onOpenBackup?: () => void;
-  onOpenConverter?: () => void;
-  onOpenLanguage?: () => void;
-  onOpenSecurity?: () => void;
-  onOpenTheme?: () => void;
-}) {
+function SettingsGroup({ items }: { items: SettingsItem[] }) {
   return (
     <TrayCard>
       {items.map((item, index) => (
         <View key={item.id}>
-        {index > 0 ? <Hairline inset={66} /> : null}
-        <SettingsRow
-          item={item}
-          onPress={
-            item.id === "theme"
-              ? onOpenTheme
-              : item.id === "language"
-                ? onOpenLanguage
-                : item.id === "backup"
-                  ? onOpenBackup
-                  : item.id === "converter"
-                    ? onOpenConverter
-                    : item.id === "security"
-                      ? onOpenSecurity
-                      : undefined
-          }
-        />
+          {index > 0 ? <Hairline inset={66} /> : null}
+          <SettingsRow item={item} />
         </View>
       ))}
     </TrayCard>
@@ -131,13 +96,7 @@ function createRevealAnimation(_delay: number) {
   return undefined;
 }
 
-export function ProfileSettingsPage({
-  onOpenBackup,
-  onOpenConverter,
-  onOpenLanguage,
-  onOpenSecurity,
-  onOpenTheme,
-}: ProfileSettingsPageProps) {
+export function ProfileSettingsPage() {
   const { t } = useTranslation();
   const primarySettings: SettingsItem[] = [
     {
@@ -233,16 +192,10 @@ export function ProfileSettingsPage({
       showsVerticalScrollIndicator={false}
     >
       <Animated.View entering={createRevealAnimation(45)}>
-        <SettingsGroup
-          items={primarySettings}
-          onOpenBackup={onOpenBackup}
-          onOpenLanguage={onOpenLanguage}
-          onOpenSecurity={onOpenSecurity}
-          onOpenTheme={onOpenTheme}
-        />
+        <SettingsGroup items={primarySettings} />
       </Animated.View>
       <Animated.View entering={createRevealAnimation(130)}>
-        <SettingsGroup items={toolSettings} onOpenConverter={onOpenConverter} />
+        <SettingsGroup items={toolSettings} />
       </Animated.View>
       <Animated.View entering={createRevealAnimation(205)}>
         <CreditsFooter />
